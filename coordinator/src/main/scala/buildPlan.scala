@@ -238,7 +238,18 @@ private def tagRank(tag: String, version: String): (exact: Int, length: Int, tag
   val exact = if body == version || tag == version then 0 else 1
   (exact = exact, length = tag.length, tag = tag)
 
-def findTag(repoUrl: String, version: String): Option[String] = {
+private val remoteTagsCache = scala.collection.concurrent.TrieMap.empty[String, Option[Seq[String]]]
+
+def findTag(repoUrl: String, version: String): Option[String] =
+  remoteTagsCache
+    .getOrElseUpdate(repoUrl, listRemoteTags(repoUrl))
+    .flatMap { tags =>
+      tags
+        .filter(tag => tag.contains(version) && tagDenotesVersion(tag, version))
+        .minByOption(tagRank(_, version))
+    }
+
+private def listRemoteTags(repoUrl: String): Option[Seq[String]] = {
   val timeout = CoordinatorRuntime.gitLsRemoteTimeoutSeconds.seconds
 
   def retryWithBackoff(
@@ -293,14 +304,11 @@ def findTag(repoUrl: String, version: String): Option[String] = {
 
   retryConnect(10)
     .filter(_.exitCode == 0)
-    .flatMap { lsRemote =>
-      val tags = lsRemote.out
+    .map { lsRemote =>
+      lsRemote.out
         .lines()
-        .filter(_.contains(version))
         .collect { case TagRef(tag) => tag.stripSuffix("^{}") }
         .distinct
-        .filter(tagDenotesVersion(_, version))
-      tags.minByOption(tagRank(_, version))
     }
 }
 
@@ -436,12 +444,7 @@ def makeDependenciesBasedBuildPlan(
   def traverseLimited[A, B](items: List[A], parallelism: Int)(
       f: A => Future[B]
   )(using ExecutionContext): Future[List[B]] =
-    val limit = parallelism.max(1)
-    items
-      .grouped(limit)
-      .foldLeft(Future.successful(List.empty[B])) { (accF, batch) =>
-        accF.flatMap(acc => Future.traverse(batch)(f).map(acc ++ _))
-      }
+    traverseBounded(items.iterator, parallelism)((item, _) => f(item)).map(_.toList)
 
   val projectBuildParallelism = CoordinatorRuntime.gitCloneParallelism
 

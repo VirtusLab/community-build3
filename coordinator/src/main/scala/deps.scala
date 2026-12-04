@@ -10,7 +10,7 @@ import Scaladex.ProjectArtifact
 def loadProjects(scalaBinaryVersion: String)(using scaladex: Scaladex): Seq[StarredProject] =
   scaladex.starredProjects(scalaBinaryVersion)
 
-case class ModuleInVersion(version: String, modules: Seq[String])
+case class ModuleInVersion(version: String, modules: Seq[String], groupIds: Map[String, String] = Map.empty)
 enum CandidateProject:
   def project: Project
   case BuildAll(project: Project)
@@ -55,12 +55,13 @@ private def modulesForVersions(
 ): Seq[ModuleInVersion] =
   versions
     .map { version =>
+      val modules = artifactsByVersion(version)
+        .map(a => a.artifactId.stripSuffix("_3") -> a.groupId)
+        .filter((module, _) => isTestableModuleName(module))
       ModuleInVersion(
         version = version,
-        modules = artifactsByVersion(version)
-          .map(_.artifactId.stripSuffix("_3"))
-          .filter(isTestableModuleName)
-          .distinct
+        modules = modules.map(_._1).distinct,
+        groupIds = modules.toMap
       )
     }
     .filter(_.modules.nonEmpty)
@@ -157,6 +158,9 @@ private def modulesAfterScaladexGaveUp(project: Project, err: Scaladex.GaveUp)(u
       CoordinatorLog.exclude(project, "Scaladex lookup failed", err.getMessage)
       ProjectModules(project, Nil)
 
+private def hasGroupIds(pm: ProjectModules): Boolean =
+  pm.mvs.forall(mv => mv.modules.forall(mv.groupIds.contains))
+
 /** Cached project modules with a cheap Scaladex version check before skipping the full load. */
 def loadProjectModulesWithVersionCheck(releaseCutOffDate: Option[LocalDate] = None)(
     project: Project
@@ -166,8 +170,10 @@ def loadProjectModulesWithVersionCheck(releaseCutOffDate: Option[LocalDate] = No
     .flatMap { artifacts =>
       val freshVersions = testableArtifactVersions(artifacts)
       readCachedProjectModules(project) match
-        case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions =>
+        case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions && hasGroupIds(cached) =>
           Future.successful(cached)
+        case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions =>
+          refreshProjectModules(releaseCutOffDate, project, artifacts, "cache without groupIds")
         case Some(cached) =>
           val cachedVersions = cached.mvs.map(_.version).toSet
           val added = freshVersions -- cachedVersions
@@ -223,7 +229,7 @@ def loadProjectModulesOffline(
   }
 
 case class VersionedModules(modules: ModuleInVersion, semVersion: SemVersion)
-case class ModuleVersion(name: String, version: String, p: Project)
+case class ModuleVersion(name: String, version: String, p: Project, groupId: Option[String] = None)
 
 private val MaxMavenInfoAttempts = 5
 
@@ -237,9 +243,10 @@ def loadMavenInfo(scalaBinaryVersion: String, buildConfigSeed: BuildConfigSeedIn
     s"Empty modules list in ${projectModules.project}"
   )
   val byRelease = projectModules.mvs.sortBy(mv => versionSortKey(mv.version)).reverse
-  val ModuleInVersion(version, modules) = byRelease
+  val selected = byRelease
     .find(v => findTag(repoName, v.version).isDefined)
     .getOrElse(byRelease.head)
+  import selected.{version, modules}
 
   val tasks = modules.map { module =>
     def tryFetch(backoffSeconds: Int, attempt: Int): AsyncResponse[Option[Target]] = {
@@ -261,7 +268,7 @@ def loadMavenInfo(scalaBinaryVersion: String, buildConfigSeed: BuildConfigSeedIn
       Future({
         val target = cached {
           Maven.asTarget(scalaBinaryVersion, buildConfigSeed)(_)
-        }(ModuleVersion(module, version, projectModules.project))
+        }(ModuleVersion(module, version, projectModules.project, selected.groupIds.get(module)))
         Some(target)
       })
         .recoverWith {
@@ -356,46 +363,33 @@ def loadDepenenecyGraph(
   def optional(from: Int, limit: Option[Int]) =
     limit.foldLeft(optionalStream.drop(from))(_.take(_))
 
-  val projectLoadBatchSize = 4
+  val projectLoadParallelism = 8
   def load(
       candidates: LazyList[() => AsyncResponse[CandidateProject]]
   ): Future[Seq[Option[LoadedProject]]] =
-    def runBatch(
-        rest: LazyList[() => AsyncResponse[CandidateProject]],
-        acc: Vector[Option[LoadedProject]],
-        idx: Int
-    ): Future[Seq[Option[LoadedProject]]] =
-      if rest.isEmpty then Future.successful(acc.toSeq)
-      else
-        val (batch, tail) = rest.splitAt(projectLoadBatchSize)
-        val started = batch.toList.zipWithIndex.map { (start, offset) =>
-          val projectIndex = idx + offset
-          start().flatMap { project =>
-            val name = s"${project.project.organization}/${project.project.repository}"
-            project match
-              case CandidateProject.BuildAll(buildAll) =>
-                Future.successful(Some(LoadedProject(buildAll, "HEAD", Seq(Target.BuildAll))))
-              case CandidateProject.BuildSelected(_, mvs) if mvs.isEmpty =>
-                Future.successful(None)
-              case candidate: CandidateProject.BuildSelected =>
-                CoordinatorProgress.setDetail(s"maven $name")
-                loadMavenInfo(scalaBinaryVersion, buildConfigSeed)(candidate)
-                  .map { result =>
-                    CoordinatorProgress.mavenInfoLoaded()
-                    println(s"Loaded Maven info #${projectIndex + 1} for $name")
-                    Some(result)
-                  }
-                  .recover {
-                    case ex: org.jsoup.HttpStatusException if ex.getStatusCode() == 404 =>
-                      System.err.println(s"Missing Maven info: ${ex.getUrl()}")
-                      None
-                  }
-          }
-        }
-        Future.sequence(started).flatMap { rows =>
-          runBatch(tail, acc ++ rows, idx + rows.size)
-        }
-    runBatch(candidates, Vector.empty, 0)
+    traverseBounded(candidates.iterator, projectLoadParallelism) { (start, projectIndex) =>
+      start().flatMap { project =>
+        val name = s"${project.project.organization}/${project.project.repository}"
+        project match
+          case CandidateProject.BuildAll(buildAll) =>
+            Future.successful(Some(LoadedProject(buildAll, "HEAD", Seq(Target.BuildAll))))
+          case CandidateProject.BuildSelected(_, mvs) if mvs.isEmpty =>
+            Future.successful(None)
+          case candidate: CandidateProject.BuildSelected =>
+            CoordinatorProgress.setDetail(s"maven $name")
+            loadMavenInfo(scalaBinaryVersion, buildConfigSeed)(candidate)
+              .map { result =>
+                CoordinatorProgress.mavenInfoLoaded()
+                println(s"Loaded Maven info #${projectIndex + 1} for $name")
+                Some(result)
+              }
+              .recover {
+                case ex: org.jsoup.HttpStatusException if ex.getStatusCode() == 404 =>
+                  System.err.println(s"Missing Maven info: ${ex.getUrl()}")
+                  None
+              }
+      }
+    }
 
   load(
     required #::: optional(
@@ -440,7 +434,7 @@ def projectModulesFilter(
   project.copy(mvs =
     project.mvs
       .collect {
-        case mvs @ ModuleInVersion(version, modules)
+        case mvs @ ModuleInVersion(version, modules, _)
             // Each entry is represented in form of `<organization>:<project/module>:<version>`
             // Filter out whole project for given version
             if !matchPatternAndLog(s"${p.organization}:${p.repository}:$version") =>

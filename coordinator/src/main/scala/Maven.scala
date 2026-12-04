@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets
 /** Maven Central coordinate resolution and POM loading (no Scaladex). */
 object Maven:
   private val HttpTimeoutMs = 60_000
+  private val SearchTimeoutMs = 15_000
   private val groupIdCache = TrieMap.empty[String, String]
 
   def scalaArtifactId(module: String, scalaBinaryVersion: String): String =
@@ -46,30 +47,35 @@ object Maven:
           val body = Jsoup
             .connect(url)
             .ignoreContentType(true)
-            .timeout(HttpTimeoutMs)
+            .timeout(SearchTimeoutMs)
             .execute()
             .body()
           val docs = ujson.read(body)("response")("docs").arr
-          docs
+          val groups = docs
             .map(_.obj)
-            .find(_.get("a").exists(_.str == artifactId))
+            .filter(_.get("a").exists(_.str == artifactId))
             .flatMap(_.get("g").map(_.str))
-            .getOrElse:
-              throw RuntimeException(s"No Maven Central artifact found for artifactId=$artifactId")
+            .distinct
+          groups.toList match
+            case groupId :: Nil => groupId
+            case Nil            => throw RuntimeException(s"No Maven Central artifact found for artifactId=$artifactId")
+            case many =>
+              throw RuntimeException(s"Ambiguous groupId for artifactId=$artifactId: ${many.mkString(", ")}")
         }
       )
 
   def resolveCoords(
       project: Project,
       module: String,
+      knownGroupId: Option[String],
       scalaBinaryVersion: String,
       buildConfigSeed: BuildConfigSeedIndex
   ): Try[(String, String)] =
-    coordsFromSeed(project, module, scalaBinaryVersion, buildConfigSeed) match
-      case Some(coords) => Success(coords)
-      case None =>
-        val artifactId = scalaArtifactId(module, scalaBinaryVersion)
-        lookupGroupId(artifactId).map(_ -> artifactId)
+    val artifactId = scalaArtifactId(module, scalaBinaryVersion)
+    knownGroupId
+      .map(groupId => Success(groupId -> artifactId))
+      .orElse(coordsFromSeed(project, module, scalaBinaryVersion, buildConfigSeed).map(Success(_)))
+      .getOrElse(lookupGroupId(artifactId).map(_ -> artifactId))
 
   def pomUrl(groupId: String, artifactId: String, version: String): String =
     val orgPath = groupId.split('.').mkString("/")
@@ -82,7 +88,7 @@ object Maven:
     import mv.*
     CoordinatorRuntime.withPermit(CoordinatorRuntime.mavenInfo) {
       val (groupId, artifactId) =
-        resolveCoords(p, name, scalaBinaryVersion, buildConfigSeed).get
+        resolveCoords(p, name, mv.groupId, scalaBinaryVersion, buildConfigSeed).get
       val md = Jsoup.connect(pomUrl(groupId, artifactId, version)).timeout(HttpTimeoutMs).get
 
       val deps =
