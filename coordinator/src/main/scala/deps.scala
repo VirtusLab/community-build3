@@ -10,9 +10,6 @@ import Scaladex.ProjectArtifact
 def loadProjects(scalaBinaryVersion: String)(using scaladex: Scaladex): Seq[StarredProject] =
   scaladex.starredProjects(scalaBinaryVersion)
 
-/** @param groupIds
-  *   Maven groupId per module, as published on Scaladex. Missing for caches written before it was recorded.
-  */
 case class ModuleInVersion(version: String, modules: Seq[String], groupIds: Map[String, String] = Map.empty)
 enum CandidateProject:
   def project: Project
@@ -232,7 +229,6 @@ def loadProjectModulesOffline(
   }
 
 case class VersionedModules(modules: ModuleInVersion, semVersion: SemVersion)
-/** @param groupId Known groupId, so [[Maven.resolveCoords]] need not search for it. Not part of the cache key. */
 case class ModuleVersion(name: String, version: String, p: Project, groupId: Option[String] = None)
 
 private val MaxMavenInfoAttempts = 5
@@ -367,7 +363,6 @@ def loadDepenenecyGraph(
   def optional(from: Int, limit: Option[Int]) =
     limit.foldLeft(optionalStream.drop(from))(_.take(_))
 
-  // Sliding window, not fixed batches: one project with dozens of slow modules used to idle the other slots.
   val projectLoadParallelism = 8
   def load(
       candidates: LazyList[() => AsyncResponse[CandidateProject]]

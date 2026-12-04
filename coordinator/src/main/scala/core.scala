@@ -5,9 +5,6 @@ import scala.concurrent.Future
 
 type AsyncResponse[T] = ExecutionContext ?=> Future[T]
 
-/** Runs `f` with at most `parallelism` calls in flight; a new item starts as soon as any finishes. Results keep input
-  * order. `f` also gets the item's index.
-  */
 def traverseBounded[A, B](items: Iterator[A], parallelism: Int)(f: (A, Int) => Future[B])(using
     ExecutionContext
 ): Future[Seq[B]] =

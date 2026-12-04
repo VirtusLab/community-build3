@@ -238,9 +238,6 @@ private def tagRank(tag: String, version: String): (exact: Int, length: Int, tag
   val exact = if body == version || tag == version then 0 else 1
   (exact = exact, length = tag.length, tag = tag)
 
-/** `git ls-remote --tags` output per repository. Resolving a project tries several versions, and the build-plan phase
-  * asks again for the chosen one: list the tags once per run instead of once per question.
-  */
 private val remoteTagsCache = scala.collection.concurrent.TrieMap.empty[String, Option[Seq[String]]]
 
 def findTag(repoUrl: String, version: String): Option[String] =

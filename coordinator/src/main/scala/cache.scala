@@ -36,7 +36,7 @@ val dataPath = Paths.get("data")
 
 given CacheDriver[Project, ProjectModules] with
   def write(v: ProjectModules): String =
-    // `groupId:module`; plain `module` entries come from caches written before groupIds were kept.
+    // Entries without `groupId:` come from older caches.
     v.mvs
       .map { mv =>
         val modules = mv.modules.map(m => mv.groupIds.get(m).fold(m)(g => s"$g:$m"))

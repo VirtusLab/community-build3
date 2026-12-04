@@ -52,8 +52,7 @@ jobs:
           git config --global user.email "scala3-community-build@virtuslab.com"
 
       - name: Build project
-        # Project versions and configs are pinned in test-e2e-buildConfig.json, so pin Scala too:
-        # a new nightly can break a pinned project and fail CI for unrelated changes.
+        # Projects are pinned in test-e2e-buildConfig.json
         run:  SKIP_BUILD_SETUP=1 ./scripts/run.sh ${{ matrix.project }} 3.9.0
 
   test-build:

@@ -8,8 +8,6 @@ import java.nio.charset.StandardCharsets
 /** Maven Central coordinate resolution and POM loading (no Scaladex). */
 object Maven:
   private val HttpTimeoutMs = 60_000
-
-  /** search.maven.org is only a fallback now and often hangs; fail fast instead of holding a Maven permit for a minute. */
   private val SearchTimeoutMs = 15_000
   private val groupIdCache = TrieMap.empty[String, String]
 
@@ -39,11 +37,7 @@ object Maven:
             =>
           (group, artifactId)
 
-  /** Resolve Maven groupId via search.maven.org (artifactId → groupId).
-    *
-    * Last resort: its index lags behind Maven Central, and a generic artifactId (`core_3`) can belong to many groups.
-    * An ambiguous answer is an error rather than a guess.
-    */
+  /** Resolve Maven groupId via search.maven.org (artifactId → groupId). */
   def lookupGroupId(artifactId: String): Try[String] =
     Try:
       groupIdCache.getOrElseUpdate(
@@ -70,7 +64,6 @@ object Maven:
         }
       )
 
-  /** Scaladex groupId first, then buildConfig seed, then search.maven.org. */
   def resolveCoords(
       project: Project,
       module: String,
