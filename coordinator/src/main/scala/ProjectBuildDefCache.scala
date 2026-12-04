@@ -88,9 +88,10 @@ final class BuildConfigSeedIndex(path: os.Path):
   /** Best-effort modules list for `--offline-scaladex` when `data/projectModules` is missing. */
   def projectModules(project: Project): Option[ProjectModules] =
     byCoordinates.get(project.coordinates).flatMap { defn =>
-      val modules = targets(project).map(_._2).distinct
+      val seeded = targets(project)
+      val modules = seeded.map(_._2).distinct
       Option.when(modules.nonEmpty)(
-        ProjectModules(project, Seq(ModuleInVersion(defn.version, modules)))
+        ProjectModules(project, Seq(ModuleInVersion(defn.version, modules, seeded.map(_.swap).toMap)))
       )
     }
 

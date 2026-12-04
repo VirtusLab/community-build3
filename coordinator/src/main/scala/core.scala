@@ -5,6 +5,26 @@ import scala.concurrent.Future
 
 type AsyncResponse[T] = ExecutionContext ?=> Future[T]
 
+/** Runs `f` with at most `parallelism` calls in flight; a new item starts as soon as any finishes. Results keep input
+  * order. `f` also gets the item's index.
+  */
+def traverseBounded[A, B](items: Iterator[A], parallelism: Int)(f: (A, Int) => Future[B])(using
+    ExecutionContext
+): Future[Seq[B]] =
+  val source = items.zipWithIndex
+  val results = scala.collection.concurrent.TrieMap.empty[Int, B]
+  def next(): Option[(A, Int)] = source.synchronized(Option.when(source.hasNext)(source.next()))
+  def worker(): Future[Unit] = next() match
+    case None => Future.unit
+    case Some((item, idx)) =>
+      Future.unit.flatMap(_ => f(item, idx)).flatMap { res =>
+        results.update(idx, res)
+        worker()
+      }
+  Future
+    .sequence(List.fill(parallelism.max(1))(worker()))
+    .map(_ => results.toSeq.sortBy(_._1).map(_._2))
+
 sealed case class Project(organization: String, repository: String):
   lazy val show = s"${organization}_$repository"
   def coordinates = s"$organization/$repository"

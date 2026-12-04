@@ -52,6 +52,12 @@ runs:
   using: "composite"
   steps:
     - uses: coursier/cache-action@v8
+      with:
+        # One shared key for every project job. Per job/matrix keys produced ~1k caches of ~900MB that kept the repo
+        # over its 10GB cache quota, so GitHub evicted small caches such as the build plan's coordinator data.
+        ignoreJob: true
+        ignoreMatrix: true
+        extraKey: build-project
     - uses: coursier/setup-action@v3
       with:
         apps: cs

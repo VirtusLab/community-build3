@@ -36,12 +36,22 @@ val dataPath = Paths.get("data")
 
 given CacheDriver[Project, ProjectModules] with
   def write(v: ProjectModules): String =
-    v.mvs.map(mv => (mv.version +: mv.modules).mkString(",")).mkString("\n")
+    // `groupId:module`; plain `module` entries come from caches written before groupIds were kept.
+    v.mvs
+      .map { mv =>
+        val modules = mv.modules.map(m => mv.groupIds.get(m).fold(m)(g => s"$g:$m"))
+        (mv.version +: modules).mkString(",")
+      }
+      .mkString("\n")
 
   def load(data: String, key: Project): ProjectModules =
     val mvs = data.linesIterator.toSeq.map { l =>
-      val v +: mds = l.split(",").toSeq: @unchecked
-      ModuleInVersion(v, mds)
+      val v +: entries = l.split(",").toSeq: @unchecked
+      val parsed = entries.map {
+        case s"$groupId:$module" => (module, Some(groupId))
+        case module              => (module, None)
+      }
+      ModuleInVersion(v, parsed.map(_._1), parsed.collect { case (m, Some(g)) => m -> g }.toMap)
     }
     ProjectModules(key, mvs)
 
