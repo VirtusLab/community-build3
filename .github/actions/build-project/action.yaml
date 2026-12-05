@@ -51,16 +51,6 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - uses: coursier/cache-action@v8
-      with:
-        # Per-job keys overflow the 10GB cache quota
-        ignoreJob: true
-        ignoreMatrix: true
-        extraKey: build-project
-    - uses: coursier/setup-action@v3
-      with:
-        apps: cs
-
     - name: Check java version
       shell: bash
       run: |

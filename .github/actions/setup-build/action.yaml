@@ -26,8 +26,7 @@ runs:
         ref: ${{ inputs.repository-branch }}
         path: "compiler"
 
-    - uses: coursier/cache-action@v8
-    - uses: coursier/setup-action@v3
+    - uses: ./.github/actions/setup-scala
       with:
         jvm: 17
         apps: cs

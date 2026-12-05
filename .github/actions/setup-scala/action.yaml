@@ -1,0 +1,30 @@
+name: "Setup Scala tooling"
+description: "Install a JVM and coursier apps, sharing one coursier cache entry across all jobs"
+inputs:
+  jvm:
+    description: "JVM to install, as accepted by coursier/setup-action. Empty for its default"
+    default: ""
+  apps:
+    description: "Space separated coursier apps to install"
+    default: "scala-cli:1.12.5"
+  cache-mode:
+    description: >
+      Access to the shared coursier cache: 'read' or 'write'. A cache entry is never overwritten,
+      so only the job using the widest set of dependencies (build plan update) should write it.
+    default: "read"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: coursier/cache-action@v8
+      with:
+        # One entry for every job: per-job and per-matrix keys overflow the 10GB cache quota.
+        ignoreJob: true
+        ignoreMatrix: true
+        # Bump to start a fresh entry, e.g. after changing the tool versions.
+        extraKey: scala-tools-v1
+        cacheMode: ${{ inputs.cache-mode }}
+    - uses: coursier/setup-action@v3
+      with:
+        jvm: ${{ inputs.jvm }}
+        apps: ${{ inputs.apps }}
