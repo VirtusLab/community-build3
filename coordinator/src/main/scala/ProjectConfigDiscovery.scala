@@ -138,7 +138,6 @@ class ProjectConfigDiscovery(
                     ZioDependencyOverrideDiscovery.discover(project, projectDir, buildConfigSeed)
                   )
                 )
-              .filter(_ != ProjectBuildConfig.empty)
           } catch {
             case ex: Throwable =>
               Console.err.println(

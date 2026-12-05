@@ -548,7 +548,9 @@ def makeDependenciesBasedBuildPlan(
           }
           .sorted
           .mkString(" "),
-        config = config
+        // Discovery returns Some(empty) for an all-default config, so the cache can tell it from
+        // a failed discovery (None). buildConfig.json leaves such configs out.
+        config = config.filter(_ != ProjectBuildConfig.empty)
       )
     }
   }

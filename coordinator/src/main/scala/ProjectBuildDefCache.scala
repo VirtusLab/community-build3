@@ -204,8 +204,9 @@ object ProjectBuildDefCache:
     if !useCache then discoverFresh()
     else
       load(project.p) match
-        // A cache hit with config=None would permanently skip migrationVersions / tests /
-        // sourceVersion discovery (run.sh then passes {}). Treat as a miss and rediscover.
+        // config=None means discovery failed (an all-default config is cached as Some(empty)).
+        // Reusing it would permanently skip migrationVersions / tests / sourceVersion discovery
+        // (run.sh then passes {}). Treat as a miss and rediscover.
         case Some(entry)
             if entry.version == project.v && entry.fingerprint == fingerprint && entry.config.isDefined =>
           stats.hits.incrementAndGet()
