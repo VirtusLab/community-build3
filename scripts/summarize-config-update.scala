@@ -1,4 +1,4 @@
-//> using scala 3.8
+//> using scala 3.9
 //> using jvm 17
 //> using toolkit 0.9.2
 //> using options -Wunused:all

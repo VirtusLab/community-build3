@@ -1,4 +1,4 @@
-//> using scala "3.8"
+//> using scala "3.9"
 //> using jvm 25
 //> using dep "org.jsoup:jsoup:1.22.2"
 //> using dep "org.json4s::json4s-native:4.0.7"
