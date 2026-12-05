@@ -354,10 +354,15 @@ def loadDepenenecyGraph(
 
   val customProjectsStream = customProjects.to(LazyList).map(loadProject)
 
+  // Projects that would take a slot of `maxProjectsCount` and then not be in the build plan:
+  // already loaded as required or custom projects, or the compiler itself.
+  val notFromScaladex =
+    (requiredProjects ++ customProjects :+ DottyProject).map(_.coordinates).toSet
   val optionalStream =
     customProjectsStream #:::
       cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
         .takeWhile(_.stars >= minStarsCount)
+        .filterNot(p => notFromScaladex(p.coordinates))
         .to(LazyList)
         .map(loadProject)
   def optional(from: Int, limit: Option[Int]) =
