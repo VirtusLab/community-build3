@@ -39,13 +39,17 @@ jobs:
           restore-keys: |
             coordinator-data-
 
+      - name: Drop cached Scaladex project list
+        # Never invalidated otherwise: new projects and star changes would not show up.
+        run: rm -f data/projects.csv
+
       - name: Build plan
         # Leave time for the cache save below. GitHub kills the whole job at 6h and then saves nothing.
         timeout-minutes: 330
-        # Limit each build plan to at most 1000 most project.
-        # GitHub actions has problems when rendering workflow of more then 1k jobs
-        # Projects are grouped based on GitHub stars
-        run: scala-cli run coordinator/ -- 3 -1 -1 1000 "" coordinator/configs
+        # Configure the 2000 most starred projects, split into plans A and B of 1000 each
+        # (GitHub Actions struggles to render workflows with more than 1k jobs).
+        # The rest only goes to buildWaitlist.txt.
+        run: scala-cli run coordinator/ -- 3 -1 2000 1000 "" coordinator/configs
 
       - name: Summarize config changes
         # Compares the regenerated config with the committed one (HEAD).
@@ -78,6 +82,7 @@ jobs:
           path: |
             .github/workflows/buildPlan*.yaml
             .github/workflows/buildConfig.json
+            .github/workflows/buildWaitlist.txt
 
       - uses: tibdex/github-app-token@v1
         id: generate-token
@@ -100,3 +105,4 @@ jobs:
           add-paths: |
             .github/workflows/buildPlan*.yaml
             .github/workflows/buildConfig.json
+            .github/workflows/buildWaitlist.txt
