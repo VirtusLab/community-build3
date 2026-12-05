@@ -39,6 +39,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: coursier/cache-action@v8
+        with:
+          # One shared entry, written only from master: per-matrix entries overflow the 10GB quota.
+          ignoreMatrix: true
+          extraKey: test-e2e-v1
+          cacheMode: ${{ github.event_name == 'push' && 'write' || 'read' }}
       - uses: coursier/setup-action@v3
         with:
           jvm: 17
