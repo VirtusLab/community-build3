@@ -195,7 +195,10 @@ def writeWaitlist(scalaBinaryVersion: String, minStarsCount: Int, graph: Depende
   val candidates = cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
     .takeWhile(_.stars >= minStarsCount)
   val cutOff = candidates.lastIndexWhere(p => included(p.coordinates))
-  val waitlist = candidates.drop(cutOff + 1).filterNot(p => included(p.coordinates))
+  val waitlist = candidates
+    .drop(cutOff + 1)
+    .filterNot(p => included(p.coordinates))
+    .sortBy(p => (-p.stars, p.coordinates))
   os.write.over(
     workflowsDir / "buildWaitlist.txt",
     s"# Projects not tested: outside the top ${included.size} by stars (org/repo stars)\n" +
