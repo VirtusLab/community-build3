@@ -1,4 +1,4 @@
-//> using scala 3.8
+//> using scala 3.9
 //> using jvm 25
 //> using toolkit 0.9.2
 //> using dep com.softwaremill.ox::core:1.0.6
