@@ -131,12 +131,20 @@ val ForReproducer = sys.props.contains("opencb.coordinator.reproducer-mode")
       )
       println("CI build config saved")
     }
+    if !ForReproducer then writeWaitlist(scalaBinaryVersion, minStarsCount, dependencyGraph)
     // Build plan
     val buildPlanProjectsLimit = Option(maxProjectsInBuildPlan).filter(_ >= 1)
-    buildPlanProjectsLimit
+    val splitPlans = buildPlanProjectsLimit
       .fold(SplittedBuildPlan(fullBuildPlan) :: Nil)(
         splitBuildPlan(fullBuildPlan, _)
       )
+    if !ForReproducer then
+      // Drop plans left over from a run that produced more of them.
+      val produced = splitPlans.map(p => s"buildPlan-${('A' + p.index).toChar}.yaml").toSet
+      os.list(workflowsDir)
+        .filter(f => f.last.matches("""buildPlan-[A-Z]\.yaml""") && !produced(f.last))
+        .foreach(os.remove)
+    splitPlans
       .foreach { case SplittedBuildPlan(buildPlan, index) =>
         val buildPlanId: String = ('A' + index).toChar.toString
 
@@ -176,6 +184,24 @@ val ForReproducer = sys.props.contains("opencb.coordinator.reproducer-mode")
     executor.awaitTermination(10, SECONDS)
   }
 }
+
+/** Lists projects past the `maxProjectsInConfig` cut-off: known to Scaladex, but not tested and
+  * not in buildConfig.json. Projects above the cut-off that are missing from the graph were
+  * excluded by filters, not waitlisted.
+  */
+def writeWaitlist(scalaBinaryVersion: String, minStarsCount: Int, graph: DependencyGraph): Unit =
+  given Scaladex = Scaladex()
+  val included = graph.projects.map(_.p.coordinates).toSet
+  val candidates = cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
+    .takeWhile(_.stars >= minStarsCount)
+  val cutOff = candidates.lastIndexWhere(p => included(p.coordinates))
+  val waitlist = candidates.drop(cutOff + 1).filterNot(p => included(p.coordinates))
+  os.write.over(
+    workflowsDir / "buildWaitlist.txt",
+    s"# Projects not tested: outside the top ${included.size} by stars (org/repo stars)\n" +
+      waitlist.map(p => s"${p.coordinates} ${p.stars}\n").mkString
+  )
+  println(s"Waitlisted projects: ${waitlist.size}")
 
 case class SplittedBuildPlan(projects: Array[ProjectBuildDef], index: Int = 0)
 def splitBuildPlan(
