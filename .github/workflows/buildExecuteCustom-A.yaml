@@ -58,11 +58,9 @@ jobs:
       - name: Git Checkout
         uses: actions/checkout@v6
 
-      - uses: coursier/cache-action@v8
-      - uses: coursier/setup-action@v3
+      - uses: ./.github/actions/setup-scala
         with:
           jvm: 25
-          apps: scala-cli:1.12.5
 
       - name: Emit dashboard comparison links
         run: |

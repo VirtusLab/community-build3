@@ -21,10 +21,10 @@ jobs:
     if: github.repository == 'VirtusLab/community-build3' && contains(github.ref, 'master')
     steps:
       - uses: actions/checkout@v6
-      - uses: coursier/cache-action@v8
-      - uses: coursier/setup-action@v3
+      - uses: ./.github/actions/setup-scala
         with:
-          apps: scala-cli:1.12.5
+          # Resolves the most dependencies, so this job seeds the shared coursier cache.
+          cache-mode: write
 
       - name: Restore coordinator data
         uses: actions/cache/restore@v4
@@ -46,6 +46,20 @@ jobs:
         # GitHub actions has problems when rendering workflow of more then 1k jobs
         # Projects are grouped based on GitHub stars
         run: scala-cli run coordinator/ -- 3 -1 -1 1000 "" coordinator/configs
+
+      - name: Summarize config changes
+        # Compares the regenerated config with the committed one (HEAD).
+        # Tested plans are those run by scheduled workflows.
+        continue-on-error: true
+        run: |
+          body="$RUNNER_TEMP/pr-body.md"
+          echo "Summary generation failed, see the [workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." > "$body"
+          base="$RUNNER_TEMP/config-base"
+          mkdir -p "$base"
+          git archive HEAD .github/workflows | tar -x -C "$base" --strip-components=2
+          scala-cli run scripts/summarize-config-update.scala -- \
+            --base="$base" --head=.github/workflows \
+            --out="$body" --full-out="$GITHUB_STEP_SUMMARY"
 
       - name: Save coordinator data
         if: always()
@@ -81,6 +95,7 @@ jobs:
           branch-suffix: timestamp
           delete-branch: true
           title: "[Bot] Update build config"
+          body-path: ${{ runner.temp }}/pr-body.md
           draft: false
           add-paths: |
             .github/workflows/buildPlan*.yaml
