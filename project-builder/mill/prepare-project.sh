@@ -198,18 +198,16 @@ fi
 # Mill 1.x multi-file builds define modules in package.mill files of subdirectories. Skip nested
 # standalone builds (directories with their own build.mill, eg. examples or test fixtures)
 if isVersionGreaterOrEqual "$millBinaryVersion" 1.0 && [[ "$isMillYamlBuild" != true ]]; then
+  addedPaths=" "
+  for added in "${adaptedFiles[@]}"; do addedPaths+="$(realpath "$added") "; done
   while IFS= read -r -d '' f; do
-    dir=$(dirname "$f")
+    dir=${f%/*}
     nestedBuild=false
-    while [[ "$dir" != "." && "$dir" != "/" ]]; do
+    while [[ "$dir" != "." ]]; do
       if [[ -f "$dir/build.mill" || -f "$dir/build.mill.yaml" ]]; then nestedBuild=true; break; fi
-      dir=$(dirname "$dir")
+      dir=${dir%/*}
     done
-    alreadyAdded=false
-    for added in "${adaptedFiles[@]}"; do
-      [[ "$(realpath "$added")" == "$(realpath "$f")" ]] && alreadyAdded=true
-    done
-    if [[ "$nestedBuild" == false && "$alreadyAdded" == false ]]; then
+    if [[ "$nestedBuild" == false && "$addedPaths" != *" $(realpath "$f") "* ]]; then
       adaptedFiles+=("$f")
     fi
   done < <(find . \( -path ./out -o -path ./mill-build -o -path ./.git -o -path ./libs \) -prune -o -type f -name "package.mill" -print0)

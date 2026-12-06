@@ -50,7 +50,7 @@ object MillCommunityBuild {
     override def repositoriesTask: Task[Seq[Repository]] = Task.Anon {
       mavenRepo.foldLeft(super.repositoriesTask())(_ :+ _)
     }
-    // Forced dependency versions from the project config (eg. ZIO with fixed Tracer macros)
+    // Forced dependency versions from the project config
     override def mapDependencies: Task[coursier.core.Dependency => coursier.core.Dependency] = Task.Anon {
       val underlying = super.mapDependencies()
       val overrides = communityBuildDependencyOverrides
@@ -58,15 +58,8 @@ object MillCommunityBuild {
       else
         (dep: coursier.core.Dependency) =>
           val mapped = underlying(dep)
-          val org = mapped.module.organization.value
-          val name = mapped.module.name.value
           overrides
-            .find: o =>
-              o.organization == org && {
-                if o.crossScalaVersion then
-                  name != o.artifact && DependencyOverride.stripScalaBinarySuffix(name) == o.artifact
-                else name == o.artifact
-              }
+            .find(_.matches(mapped.module.organization.value, mapped.module.name.value))
             .fold(mapped)(o => mapped.withVersion(o.version))
     }
     // Override zinc worker, we need to set custom repostitories there are well,
@@ -318,8 +311,7 @@ object MillCommunityBuild {
           evalWhen(testingMode == TestingMode.Full, testsCompileResult)(_).map(_.results)
 
       val publishResult = module match {
-        // Any PublishModule, also when extended only through a custom trait (eg. SonatypeCentralPublishModule)
-        // that the scalafix rule does not replace with CommunityBuildPublishModule
+        // Also custom publish traits that the scalafix rule does not replace with CommunityBuildPublishModule
         case module: PublishModule =>
           PublishResult(
             evalAsDependencyOf(compileResult, docResult)(
@@ -430,15 +422,12 @@ object MillCommunityBuild {
         case _ => Result.Success("")
       }
       name <- tryEval(module.artifactName)
-      // Mill plugins publish JVM artifacts with a `_mill<binVersion>` suffix, it's a part of target name
+      // The Mill plugin suffix is a part of the target name
       platformSuffix = tryEval(module.platformSuffix).toOption.getOrElse("")
       nameSuffix = if (isMillPluginSuffix(platformSuffix)) platformSuffix else ""
       info = ModuleInfo(org, name + nameSuffix, module)
     } yield info.targetName -> info
   }
-
-  private val MillPluginSuffix = raw"_mill\d+(\.\d+)?".r
-  private def isMillPluginSuffix(suffix: String): Boolean = MillPluginSuffix.matches(suffix)
 
   type ModuleMappings = Map[String, ModuleInfo]
   def getModuleMappings(using ctx: Ctx): ModuleMappings = {
@@ -450,8 +439,7 @@ object MillCommunityBuild {
           if scalaVersion == ctx.scalaVersion
 
           case platformSuffix: String <- tryEval(module.platformSuffix).toOption
-          // JVM modules only: Scala.js/Native modules use `_sjs*`/`_native*` suffixes,
-          // while Mill plugins publish JVM artifacts with a `_mill<binVersion>` suffix being part of the target name
+          // JVM modules only, Scala.js/Native modules use `_sjs*`/`_native*` suffixes
           if platformSuffix.isEmpty || isMillPluginSuffix(platformSuffix)
 
           case (mapping @ (targetName, ModuleInfo(_, _, module))) <- toMappingInfo(module).toOption

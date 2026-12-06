@@ -51,9 +51,8 @@ class Scala3CommunityBuildMillAdapter(
     def apply(value: String): Boolean =
       scala3Identifiers.exists(value.equalsIgnoreCase) || scala3IdentifierPattern.pattern.matcher(value).matches()
 
-    // eg. scala3Lts, sharedScalaVersion, scala3LTSVersion, Scala.version3, version3Mill2
-    // Only definitions with a Scala 3 version literal as their body are rewritten
-    // Libraries versioned like Scala (scalatest 3.2.x, scalacheck, scalafmt...) must not match
+    // eg. scala3Lts, sharedScalaVersion, scala3LTSVersion, Scala.version3, version3Mill2,
+    // but not libraries versioned like Scala 3 (scalatestVersion, scalacheckVersion)
     val scala3IdentifierPattern =
       "(?i)(scala3\\w*|\\w*scala_?(lts|next|main|default|current|stable|latest)?_?version|version3\\w*)".r
 
@@ -92,12 +91,14 @@ class Scala3CommunityBuildMillAdapter(
     def containsMapScalacOptionsCall(tree: Tree): Boolean =
       tree.collect { case Term.Select(_, Term.Name("mapScalacOptions")) => () }.nonEmpty
 
-    /** True when scalacOptions only forwards to another module's scalacOptions (already mapped upstream). */
+    /** True for `Obj.member` selections, eg. `BuildConfig.crossScalacOptions`: plain values, not tasks. */
     def isPlainObjectMember(select: Term.Select): Boolean = select match {
       case Term.Select(Term.Name(qual), Term.Name(name)) =>
         qual.nonEmpty && qual.head.isUpper && name != "scalacOptions"
       case _ => false
     }
+
+    /** True when scalacOptions only forwards to another module's scalacOptions (already mapped upstream). */
     def isBareScalacOptionsReference(body: Term): Boolean = body match {
       case Term.Select(_, Term.Name("scalacOptions")) => true
       case Term.Apply(receiver, arg :: Nil) if receiver.syntax.contains("Task") =>
@@ -270,8 +271,7 @@ class Scala3CommunityBuildMillAdapter(
           // Since Mill 1.x test framework traits (eg. TestModule.ScalaTest) no longer extend JavaModule,
           // mixing in CommunityBuildCoursierModule (a JavaModule) would cause conflicting members
           val injectableSubtypes =
-            if (isMill1x) (coursierModuleSubtypes ++ testModuleSubtypes).filterNot(testFrameworkTraits.contains)
-            else coursierModuleSubtypes ++ testModuleSubtypes
+            coursierModuleSubtypes ++ testModuleSubtypes ++ (if (isMill1x) Nil else testFrameworkTraits)
           if (
             !coursierModuleInjected &&
             !alreadyHasCoursierInject(traits) &&
@@ -468,10 +468,7 @@ class Scala3CommunityBuildMillAdapter(
             // Task(foo) => foo.mapScalacOptions(scalaVersion)
             case Term.Apply(receiver, Seq(body: Term.Select)) if receiver.syntax.contains("Task") =>
               if (isBareScalacOptionsReference(body)) body
-              else {
-                System.err.println(s"mapScalacOptions args: $body: ${body.structure}")
-                mapScalacOptions(body)
-              }
+              else mapScalacOptions(body)
 
             // Ad-hoc fix for com-lihaoyi/cask defining Option().toSeq
             case select: Term.Select if isMill1x && !Seq(".toSeq").exists(select.syntax.endsWith) =>
@@ -612,16 +609,11 @@ class Scala3CommunityBuildMillAdapter(
     patch + headerInject
   }
 
-  private def isTopLevel(tree: Tree): Boolean = {
-    var parent = tree.parent
-    while (parent.isDefined) {
-      parent.get match {
-        case _: Template | _: Term | _: Defn | _: Decl => return false
-        case _                                         => ()
-      }
-      parent = parent.get.parent
-    }
-    true
+  @scala.annotation.tailrec
+  private def isTopLevel(tree: Tree): Boolean = tree.parent match {
+    case None                                             => true
+    case Some(_: Template | _: Term | _: Defn | _: Decl) => false
+    case Some(parent)                                     => isTopLevel(parent)
   }
 
   def replaceLast(input: String, substring: String)(replacement: String) = {
@@ -666,16 +658,14 @@ class Scala3CommunityBuildMillAdapter(
     "UnidocModule",
     "ZincWorkerModule"
   )
-  val testFrameworkTraits = Set("Junit4", "Junit5", "Munit", "ScalaTest", "Specs2", "TestNg", "Utest", "Weaver", "ZioTest")
+  // Test framework traits extend JavaModule only before Mill 1.x
+  val testFrameworkTraits = Seq("Junit4", "Junit5", "ScalaTest", "Specs2", "TestNg", "Utest", "Weaver") // "Munit", "ZioTest"
   val testModuleSubtypes = Seq(
     "CrossSbtModuleTests",
-    "JavaModuleTests","Junit4","Junit5",
-    "MavenModuleTests",//"Munit",
-    "SbtModuleTests","ScalaJSTests","ScalaNativeTests","ScalaTest","ScalaTests","Specs2",
-    "TestNg","TestScalaJSModule","TestScalaNativeModule","Tests",
-    "Utest",
-    "Weaver",
-    // "ZioTest",
+    "JavaModuleTests",
+    "MavenModuleTests",
+    "SbtModuleTests","ScalaJSTests","ScalaNativeTests","ScalaTests",
+    "TestScalaJSModule","TestScalaNativeModule","Tests",
   )
   // format: on
   object Replacment extends Serializable {
