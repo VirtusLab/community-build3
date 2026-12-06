@@ -87,7 +87,6 @@ jobs:
         - name: "adrielc/graviton"
         - name: "afsalthaj/constraintless"
         - name: "agourlay/json-2-csv"
-        - name: "ahjohannessen/smithy4s-repro-lib"
         - name: "ahjohannessen/unum"
         - name: "aiyanbo/scala-i18n"
         - name: "akka/akka-diagnostics"
@@ -98,7 +97,6 @@ jobs:
         - name: "alexarchambault/class-path-inspector"
         - name: "alexarchambault/mill-checks"
         - name: "alexcardell/openfeature-scala"
-        - name: "alexdupre/coinpayments-scala"
         - name: "alexdupre/klaviyo4s"
         - name: "algebrazebra/cronh"
         - name: "alhuelamo/dbjobs"
@@ -182,9 +180,9 @@ jobs:
         - name: "cloud-apim/seclang-engine"
         - name: "clulab/fatdynet"
         - name: "codacy/codacy-plugins-api"
+        - name: "codacy/scalaj-http"
         - name: "codedx/mapk"
         - name: "cognitedata/cognite-sdk-scala"
-        - name: "colofabrix/cuttlefish"
         - name: "colofabrix/declinio"
         - name: "colofabrix/h4sbl"
         - name: "colofabrix/tado4s"
@@ -317,6 +315,7 @@ jobs:
         - name: "fgrutsch/pekko-persistence-mapdb"
         - name: "fiatjaf/scoin"
         - name: "finochiom/s2d_cli"
+        - name: "firstbirdtech/akka-persistence-inmemory"
         - name: "firstbirdtech/backbone"
         - name: "flextradeukltd/jfixture-scala"
         - name: "flxj/platdb"
@@ -332,6 +331,7 @@ jobs:
         - name: "galliaproject/gallia-mongodb"
         - name: "garnercorp/test-charged"
         - name: "gchudnov/mindthegap"
+        - name: "gchudnov/swearwolf"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,13 +358,11 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "gchudnov/swearwolf"
         - name: "geirolz/fluent-copy"
         - name: "geirolz/git4s"
         - name: "gekomad/itto-csv"
         - name: "gekomad/scala-compress"
         - name: "gekomad/scala-regex-collection"
-        - name: "gemini-hlsw/giapi-scala"
         - name: "gemini-hlsw/lucuma-catalog"
         - name: "gemini-hlsw/lucuma-core"
         - name: "gemini-hlsw/lucuma-graphql-routes"
@@ -522,7 +520,6 @@ jobs:
         - name: "johnhungerford/zikyo"
         - name: "johnspade/csv3s"
         - name: "johnspade/tgbot-utils"
-        - name: "joohnnie/retry"
         - name: "jozic/scalax-collection"
         - name: "jphmrst/scala-latex"
         - name: "jqscala/jq-fs2"
@@ -613,6 +610,9 @@ jobs:
         - name: "lhns/fs2-functork"
         - name: "lhns/http4s-errors"
         - name: "lhns/http4s-spa"
+        - name: "lhns/jwt-s"
+        - name: "lhns/munit-tagless-final"
+        - name: "lhns/nifi-scala"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,9 +639,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "lhns/jwt-s"
-        - name: "lhns/munit-tagless-final"
-        - name: "lhns/nifi-scala"
         - name: "lhns/remote-io"
         - name: "lhns/scala-commandline"
         - name: "lhns/scala-common"
@@ -662,7 +659,6 @@ jobs:
         - name: "losizm/little-sql"
         - name: "losizm/little-time"
         - name: "losizm/scamper"
-        - name: "losizm/scurry"
         - name: "losizm/t2"
         - name: "lowmelvin/formify-scala"
         - name: "lowmelvin/hammer-scala"
@@ -690,6 +686,7 @@ jobs:
         - name: "mateuszkubuszok/renamer"
         - name: "mattwilkinsphoto/figaro"
         - name: "max-peroch/reachable-linkage"
+        - name: "max-peroch/serial4s"
         - name: "max-peroch/softphone4s"
         - name: "max-peroch/sound4s"
         - name: "maxtrezzi/jev4s"
@@ -819,6 +816,7 @@ jobs:
         - name: "polyvariant/treesitter4s"
         - name: "pomadchin/dynosaur-derivation"
         - name: "pomadchin/tagless-mid"
+        - name: "ponkotuy/flyway-play"
         - name: "ppurang/abctemplates"
         - name: "ppurang/asynch"
         - name: "profunktor/valkey4cats"
@@ -828,6 +826,7 @@ jobs:
         - name: "pureharm/pureharm-config-ciris"
         - name: "pureharm/pureharm-effects-cats"
         - name: "pureharm/pureharm-json-circe"
+        - name: "quafadas/dairect-democracy"
         - name: "quafadas/inspirerad"
         - name: "quincyjo/scala-json-path"
         - name: "qwbarch/snowflake4s"
@@ -894,6 +893,7 @@ jobs:
         - name: "scala-tessella/dcel"
         - name: "scala-tessella/research-core"
         - name: "scala-tessella/ring-seq"
+        - name: "scala-tessella/tessella"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,7 +920,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "scala-tessella/tessella"
         - name: "scala-wasm/scala-js-env-wasmtime"
         - name: "scala/scala-publish"
         - name: "scalabin-no/http4s-directives"
@@ -1062,6 +1061,7 @@ jobs:
         - name: "topcheer/etunnel"
         - name: "torrentdam/bencode"
         - name: "torrentdam/server"
+        - name: "tototoshi/dbcache"
         - name: "tototoshi/nyanda"
         - name: "tototoshi/play-reverse-router-extension"
         - name: "touk/influxdb-reporter"
@@ -1102,6 +1102,7 @@ jobs:
         - name: "vaslabs-ltd/kamon-mappings-gen"
         - name: "vibebytes/fast-agent"
         - name: "vilhomaa/kausaali"
+        - name: "virtuslab/cf-maven-repo"
         - name: "virtuslab/java-class-name"
         - name: "virtuslab/scala-cli-signing"
         - name: "virtuslab/scala-js-cli"
@@ -1111,7 +1112,6 @@ jobs:
         - name: "voicetel/scala-sdk"
         - name: "wangzaixiang/wjson"
         - name: "weisgnosis/weisgnosis-agents"
-        - name: "windymelt/happy-birthday"
         - name: "windymelt/inertia-scala"
         - name: "windymelt/qw.scala"
         - name: "windymelt/rss2discord"
