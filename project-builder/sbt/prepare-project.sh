@@ -113,7 +113,7 @@ echo -e '\nGlobal / resolvers += "The Scala Nightly Repository".at("https://repo
 echo -e "\nThisBuild / evictionErrorLevel := sbt.util.Level.Warn" >>$repoDir/build.sbt
 echo -e "\nThisBuild / evictionErrorLevel := sbt.util.Level.Warn" >>$repoDir/project/plugins.sbt
 # Injected OpenCB sources can emit warnings (deprecations, syntax migration), they must not fail meta-builds using -Werror
-echo -e '\nscalacOptions ~= (_.filterNot(Set("-Werror", "-Xfatal-warnings", "-Wconf:any:e")))' >>$repoDir/project/plugins.sbt
+echo -e '\nscalacOptions ~= (_.filterNot(o => Set("-Werror", "-Xfatal-warnings").contains(o) || o.matches("-Wconf.*:e(rror)?")))' >>$repoDir/project/plugins.sbt
 
 
 if [ -z "${OPENCB_AKKA_REPO_TOKEN:-}" ]; then
