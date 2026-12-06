@@ -175,7 +175,6 @@ jobs:
         - name: "carueda/tscfg"
         - name: "casefabric/bounded-framework"
         - name: "categoricaldata/hydra"
-        - name: "cb372/cats-retry"
         - name: "cb372/scalacache"
         - name: "cchantep/acolyte"
         - name: "changvvb/scala-protobuf-java"
@@ -332,6 +331,7 @@ jobs:
         - name: "filosganga/batcher"
         - name: "filosganga/jsonpath"
         - name: "findify/flink-adt"
+        - name: "findify/flink-scala-api"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,7 +358,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "findify/flink-scala-api"
         - name: "finochiom/s2d"
         - name: "finos/morphir-jvm"
         - name: "flink-extended/flink-scala-api"
@@ -613,6 +612,7 @@ jobs:
         - name: "monix/implicitbox"
         - name: "monix/minitest"
         - name: "monix/monix"
+        - name: "monix/monix-bio"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,7 +639,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "monix/monix-bio"
         - name: "monix/monix-connect"
         - name: "mpollmeier/scala-repl-pp"
         - name: "mrumkovskis/tresql"
@@ -894,6 +893,7 @@ jobs:
         - name: "smootoo/tablediff"
         - name: "snowplow/snowplow-scala-analytics-sdk"
         - name: "softwaremill/akka-http-session"
+        - name: "softwaremill/chimp"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,7 +920,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "softwaremill/chimp"
         - name: "softwaremill/diffx"
         - name: "softwaremill/elasticmq"
         - name: "softwaremill/macwire"
@@ -1006,6 +1005,7 @@ jobs:
         - name: "typelevel/cats-effect-testing"
         - name: "typelevel/cats-mtl"
         - name: "typelevel/cats-parse"
+        - name: "typelevel/cats-retry"
         - name: "typelevel/cats-tagless"
         - name: "typelevel/cats-testkit-scalatest"
         - name: "typelevel/cats-time"
