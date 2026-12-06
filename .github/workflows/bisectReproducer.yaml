@@ -1,0 +1,148 @@
+name: "Open CB: bisect reproducer"
+run-name: ${{ inputs.run-name != '' && inputs.run-name || 'Bisect reproducer' }}
+
+# Bisects a minimized scala-cli reproducer with scala/scala3's project/scripts/bisect.scala:
+# first across nightly releases, then across the commits between the last good and first bad nightly.
+# The reproducer comes from a gist, a git repository, or a base64 encoded tar.gz (as sent by the triage worker).
+on:
+  workflow_dispatch:
+    inputs:
+      run-name:
+        type: string
+        description: "Unique run name, used by the triage worker to find the run"
+        default: ""
+      repro-archive:
+        type: string
+        description: "Base64 encoded tar.gz with the reproducer sources (top-level files)"
+        default: ""
+      gist-url:
+        type: string
+        description: "Alternatively: gist with the reproducer sources"
+        default: ""
+      repro-repository:
+        type: string
+        description: "Alternatively: <owner>/<repo> containing the reproducer"
+        default: ""
+      repro-ref:
+        type: string
+        description: "Branch / tag / sha of repro-repository"
+        default: ""
+      repro-path:
+        type: string
+        description: "Directory of the reproducer inside repro-repository"
+        default: "."
+      validation:
+        type: choice
+        description: "How the reproducer is validated: scala-cli compile / run / test of its sources, or its repro.sh <scala-version> script"
+        options: [compile, run, test, script]
+        default: compile
+      good-version:
+        type: string
+        description: "Known good Scala version (start of the release range when it is a nightly)"
+        default: ""
+      bad-version:
+        type: string
+        description: "Known bad Scala version (end of the release range when it is a nightly)"
+        default: ""
+      should-fail:
+        type: boolean
+        description: "Expect the reproducer to fail with good versions (bisect when code started to compile)"
+        default: false
+      scala3-ref:
+        type: string
+        description: "Ref of scala/scala3 providing the bisect script"
+        default: "main"
+
+jobs:
+  bisect:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: scala/scala3
+          ref: ${{ inputs.scala3-ref }}
+          path: scala3
+          fetch-depth: 0
+      - uses: coursier/cache-action@v8
+      - uses: VirtusLab/scala-cli-setup@v1.12
+        with:
+          jvm: temurin:17
+          apps: sbt
+
+      - name: "Fetch reproducer"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPRO_ARCHIVE: ${{ inputs.repro-archive }}
+        run: |
+          mkdir -p repro
+          if [[ -n "$REPRO_ARCHIVE" ]]; then
+            echo "$REPRO_ARCHIVE" | base64 -d | tar -xz -C repro
+          elif [[ -n "${{ inputs.gist-url }}" ]]; then
+            git clone "${{ inputs.gist-url }}" gist && cp gist/*.scala gist/*.java repro/ 2>/dev/null || true
+          elif [[ -n "${{ inputs.repro-repository }}" ]]; then
+            git clone "https://github.com/${{ inputs.repro-repository }}" repro-src
+            (cd repro-src && git checkout "${{ inputs.repro-ref }}")
+            cp -r "repro-src/${{ inputs.repro-path }}/." repro/
+          else
+            echo "No reproducer given" >&2; exit 1
+          fi
+          ls -la repro
+          find repro -maxdepth 1 \( -name '*.scala' -o -name '*.java' \) | sort > repro-files.txt
+          if [[ "${{ inputs.validation }}" == "script" ]]; then test -f repro/repro.sh; fi
+          test -s repro-files.txt
+
+      - name: "Bisect"
+        working-directory: scala3
+        run: |
+          good="${{ inputs.good-version }}"; bad="${{ inputs.bad-version }}"
+          # Releases are bisected only between nightlies; stable / RC bounds leave that side of the range open
+          range=""
+          if [[ "$good" == *-NIGHTLY ]]; then range="$good"; fi
+          range="${range}..."
+          if [[ "$bad" == *-NIGHTLY ]]; then range="${range}${bad}"; fi
+          args=()
+          if [[ "$range" != "..." ]]; then args+=(--releases "$range"); fi
+          if [[ "${{ inputs.should-fail }}" == "true" ]]; then args+=(--should-fail); fi
+          set -o pipefail
+          if [[ "${{ inputs.validation }}" == "script" ]]; then
+            # Custom validation script of bisect.scala: one argument (the Scala version), non-zero exit for bad versions
+            validator="$GITHUB_WORKSPACE/validate-repro.sh"
+            # shellcheck disable=SC2016 # $1 is expanded when the generated script runs
+            printf '%s\n' '#!/usr/bin/env bash' \
+              'export OPENCB_MAVEN_REPO="https://scala3.westeurope.cloudapp.azure.com/maven2/$1/"' \
+              "cd \"$GITHUB_WORKSPACE/repro\" && bash repro.sh \"\$1\"" > "$validator"
+            chmod +x "$validator"
+            scala-cli project/scripts/bisect.scala -- "${args[@]}" "$validator" 2>&1 | tee ../bisect.log
+          else
+            mapfile -t files < <(sed 's|^|../|' ../repro-files.txt)
+            scala-cli project/scripts/bisect.scala -- "${args[@]}" "${{ inputs.validation }}" "${files[@]}" 2>&1 | tee ../bisect.log
+          fi
+
+      - name: "Collect result"
+        if: always()
+        run: |
+          log=bisect.log; touch $log
+          lastGood="$(grep -oP 'Last good release: \K\S+' $log | tail -1 || true)"
+          firstBad="$(grep -oP 'First bad release: \K\S+' $log | tail -1 || true)"
+          firstBadCommit="$(grep -oP '^[0-9a-f]{40}(?= is the first bad commit)' $log | tail -1 || true)"
+          jq -n --arg lastGood "$lastGood" --arg firstBad "$firstBad" --arg commit "$firstBadCommit" \
+            'def opt: if . == "" then null else . end;
+             {lastGoodRelease: ($lastGood | opt), firstBadRelease: ($firstBad | opt), firstBadCommit: ($commit | opt)}' \
+            > result.json
+          cat result.json
+          {
+            echo "### Bisect result"
+            echo "- Last good release: ${lastGood:-?}"
+            echo "- First bad release: ${firstBad:-?}"
+            if [[ -n "$firstBadCommit" ]]; then echo "- First bad commit: https://github.com/scala/scala3/commit/$firstBadCommit"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bisect-result
+          path: |
+            result.json
+            bisect.log
+          retention-days: 14
