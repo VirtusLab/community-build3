@@ -194,6 +194,9 @@ runs:
     - name: Index results
       uses: WojciechMazur/docker-run-action@1.0.0
       if: always() && steps.check-history.outputs.can-skip-build != 'true'
+      env:
+        # Passed by name: options are word-split, so a custom build id with spaces would break `docker run`
+        BUILD_ID: ${{ inputs.custom-build-id != '' && inputs.custom-build-id || github.run_id }}
       with:
         registry: ${{ inputs.container-registry }}
         username: ${{ inputs.container-registry-username }}
@@ -207,7 +210,7 @@ runs:
           -e ELASTIC_PASSWORD=${{ inputs.elastic-password }}
           -e CONTAINER_REGISTRY_TOKEN_SECRET=${{ inputs.container-registry-token }}
           -e AKKA_REPOSITORY_TOKEN_SECRET=${{ inputs.akka-repository-token }}
-          -e BUILD_ID=${{ inputs.custom-build-id != '' && inputs.custom-build-id || github.run_id }}
+          -e BUILD_ID
           -e BUILD_URL=${{ steps.job-info.outputs.build-url }}
           -e OPENCB_ROOT=/opencb
         shell: bash
