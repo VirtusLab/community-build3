@@ -51,6 +51,12 @@ object Templates:
       ),
       body(
         cls := "bg-gray-50 min-h-screen",
+        if dashboard.auth.GitHubOAuth.localAdminMode then
+          div(
+            cls := "bg-red-600 text-white text-xs text-center py-1",
+            "UNSAFE local admin mode - every visitor acts as an admin (started with --unsafe-local-admin, local development only)"
+          )
+        else frag(),
         // Navigation
         navBar,
         // Main content
@@ -81,6 +87,7 @@ object Templates:
               navLink("/", "Build Results"),
               navLink("/projects", "Projects"),
               navLink("/compare", "Compare"),
+              navLink("/triage", "Triage"),
               navLink("/docs", "API Docs")
             )
           ),
@@ -567,7 +574,8 @@ object Templates:
       result: Option[ComparisonResult],
       params: CompareParams = CompareParams(None, None, None, None),
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
-      isLoggedIn: Boolean = false
+      isLoggedIn: Boolean = false,
+      canTriage: Boolean = false
   ): String =
     val filteredVersions = filterCompareScalaVersions(scalaVersions, params)
 
@@ -586,7 +594,7 @@ object Templates:
         div(
           id := "comparison-results",
           result
-            .map(r => comparisonResultsContent(r, params, notesMap, isLoggedIn))
+            .map(r => comparisonResultsContent(r, params, notesMap, isLoggedIn, canTriage))
             .getOrElse(
               div(
                 cls := "text-center py-12 text-gray-500",
@@ -887,7 +895,8 @@ object Templates:
       result: ComparisonResult,
       params: CompareParams,
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
-      isLoggedIn: Boolean = false
+      isLoggedIn: Boolean = false,
+      canTriage: Boolean = false
   ): Frag =
     frag(
       // Hidden inputs to store comparison parameters for htmx requests
@@ -897,7 +906,17 @@ object Templates:
       div(
         cls := "flex justify-between items-center mb-4",
         h3(cls := "text-lg font-semibold text-gray-700", "Comparison Results"),
-        shareCompareButton(params)
+        div(
+          cls := "flex items-center gap-2",
+          TriagePages.triageCompareButton(
+            params.baseBuildId,
+            params.baseScalaVersion,
+            params.targetBuildId,
+            params.targetScalaVersion,
+            enabled = canTriage
+          ),
+          shareCompareButton(params)
+        )
       ),
 
       // Summary
@@ -1464,9 +1483,10 @@ object Templates:
       result: ComparisonResult,
       params: CompareParams,
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
-      isLoggedIn: Boolean = false
+      isLoggedIn: Boolean = false,
+      canTriage: Boolean = false
   ): String =
-    comparisonResultsContent(result, params, notesMap, isLoggedIn).render
+    comparisonResultsContent(result, params, notesMap, isLoggedIn, canTriage).render
 
   /** Stat card component */
   private def statCard(label: String, value: String, valueColor: String): Frag =

@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -e
 
+# Usage: ./dashboard/start.sh [--unsafe-local-admin [login]]
+#   --unsafe-local-admin  UNSAFE, local development only: every visitor acts as an admin without GitHub OAuth
+#                         (refused when GITHUB_CLIENT_ID is set)
+if [[ "${1:-}" == "--unsafe-local-admin" || "${1:-}" == "--unsafe_local_admin" ]]; then
+  login="${2:-}"
+  if [[ -z "$login" || "$login" == -* ]]; then login="${USER:-local}"; fi
+  export DASHBOARD_UNSAFE_LOCAL_ADMIN="$login"
+fi
+
 scriptDir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 projectRoot="$scriptDir/.."
 
@@ -33,6 +42,7 @@ echo "SQLITE_PATH: $SQLITE_PATH"
 echo "LOG_LEVEL: $LOG_LEVEL"
 echo "GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:+configured}"
 echo "GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:+configured}"
+echo "UNSAFE LOCAL ADMIN: ${DASHBOARD_UNSAFE_LOCAL_ADMIN:-disabled}"
 echo "================================="
 
 cd "$projectRoot/dashboard"
