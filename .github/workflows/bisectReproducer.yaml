@@ -53,6 +53,9 @@ on:
         description: "Ref of scala/scala3 providing the bisect script"
         default: "main"
 
+permissions:
+  contents: read
+
 jobs:
   bisect:
     runs-on: ubuntu-22.04
