@@ -1,4 +1,17 @@
 ARG BASE_IMAGE
+ARG UV_VERSION=0.13.13
+
+# wit-bindgen-scala (Scala.js WebAssembly component bindings, e.g. scala-wasm/scala-js-env-wasmtime) has no prebuilt
+# binaries: build it with a throwaway Rust toolchain on the same Ubuntu release as the base image (glibc compatibility)
+FROM ubuntu:22.04 AS wit-bindgen-scala
+ARG WIT_BINDGEN_SCALA_VERSION=0.1.0
+ARG RUST_VERSION=1.91.1
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gcc libc6-dev && \
+    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain $RUST_VERSION && \
+    /root/.cargo/bin/cargo install --locked wit-bindgen-scala --version $WIT_BINDGEN_SCALA_VERSION --root /opt/wit-bindgen-scala
+
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
+
 FROM $BASE_IMAGE
 LABEL org.opencontainers.image.source="https://github.com/VirtusLab/community-build3"
 RUN apt install -y jq
@@ -15,6 +28,12 @@ RUN curl -fLo coursier https://github.com/coursier/launchers/raw/master/coursier
     (echo 'println("warmup finished")' | sh -c 'scala-cli run -S 3.7.3 - --main-class stdin_sc')
 
 # Project dependencies
-RUN apt update && apt -y install git-lfs protobuf-compiler python3
+RUN apt update && apt -y install git-lfs protobuf-compiler python3 && rm -rf /var/lib/apt/lists/*
+
+# uv (Python projects managed by uv, e.g. dimwit-dev tests) and wit-bindgen-scala
+COPY --from=uv /uv /uvx /usr/local/bin/
+COPY --from=wit-bindgen-scala /opt/wit-bindgen-scala/bin/wit-bindgen-scala /usr/local/bin/
+RUN uv --version && wit-bindgen-scala --help > /dev/null && node --version && npm --version
+
 RUN java -version
 COPY . /build/
