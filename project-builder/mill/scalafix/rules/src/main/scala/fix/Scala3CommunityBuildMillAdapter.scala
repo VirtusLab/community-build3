@@ -91,6 +91,11 @@ class Scala3CommunityBuildMillAdapter(
       tree.collect { case Term.Select(_, Term.Name("mapScalacOptions")) => () }.nonEmpty
 
     /** True when scalacOptions only forwards to another module's scalacOptions (already mapped upstream). */
+    def isPlainObjectMember(select: Term.Select): Boolean = select match {
+      case Term.Select(Term.Name(qual), Term.Name(name)) =>
+        qual.nonEmpty && qual.head.isUpper && name != "scalacOptions"
+      case _ => false
+    }
     def isBareScalacOptionsReference(body: Term): Boolean = body match {
       case Term.Select(_, Term.Name("scalacOptions")) => true
       case Term.Apply(receiver, arg :: Nil) if receiver.syntax.contains("Task") =>
@@ -474,7 +479,11 @@ class Scala3CommunityBuildMillAdapter(
                 TaskType,
                 Term.ArgClause(
                   Term.Block(
-                    mapScalacOptions(Term.Apply(select, Nil)) :: Nil
+                    mapScalacOptions(
+                      // Object members (e.g. BuildConfig.crossScalacOptions) are plain values, not tasks
+                      if (isPlainObjectMember(select)) select
+                      else Term.Apply(select, Nil)
+                    ) :: Nil
                   ) :: Nil
                 )
               )
