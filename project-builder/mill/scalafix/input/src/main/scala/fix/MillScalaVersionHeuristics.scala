@@ -17,7 +17,10 @@ object MillScalaVersionHeuristics {
   object Versions {
     def scala3Lts = "3.3.7"
     def scala3LTSVersion = "3.3.7"
+    def scalaLtsVersion = "3.3.7"
     def scalaNativeVersion = "0.5.8"
+    def scalatestVersion = "3.2.19"
+    def scalaLegacyRunnerVersion = "3.7.4"
     def osLib = "0.11.8"
   }
 }

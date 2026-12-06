@@ -31,6 +31,16 @@ object MillCommunityBuild {
     def mapScalacOptions(scalaVersion: String): Seq[String] = MillCommunityBuild.mapScalacOptions(scalaVersion, value)
   }
 
+  private lazy val communityBuildDependencyOverrides: Seq[DependencyOverride] =
+    sys.props
+      .get("communitybuild.dependencyOverrides")
+      .toSeq
+      .flatMap(_.split(','))
+      .map(_.trim)
+      .filter(_.nonEmpty)
+      .map(DependencyOverride(_))
+      .filter(_.version.nonEmpty)
+
   trait CommunityBuildCoursierModule extends CoursierModule with JavaModule {
     private val mavenRepoUrl: Option[String] = sys.props
       .get("communitybuild.maven.url")
@@ -39,6 +49,25 @@ object MillCommunityBuild {
 
     override def repositoriesTask: Task[Seq[Repository]] = Task.Anon {
       mavenRepo.foldLeft(super.repositoriesTask())(_ :+ _)
+    }
+    // Forced dependency versions from the project config (eg. ZIO with fixed Tracer macros)
+    override def mapDependencies: Task[coursier.core.Dependency => coursier.core.Dependency] = Task.Anon {
+      val underlying = super.mapDependencies()
+      val overrides = communityBuildDependencyOverrides
+      if overrides.isEmpty then underlying
+      else
+        (dep: coursier.core.Dependency) =>
+          val mapped = underlying(dep)
+          val org = mapped.module.organization.value
+          val name = mapped.module.name.value
+          overrides
+            .find: o =>
+              o.organization == org && {
+                if o.crossScalaVersion then
+                  name != o.artifact && DependencyOverride.stripScalaBinarySuffix(name) == o.artifact
+                else name == o.artifact
+              }
+            .fold(mapped)(o => mapped.withVersion(o.version))
     }
     // Override zinc worker, we need to set custom repostitories there are well,
     // to allow to use our custom repo

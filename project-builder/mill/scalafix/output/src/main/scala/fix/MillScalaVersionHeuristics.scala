@@ -12,7 +12,10 @@ object MillScalaVersionHeuristics {
   object Versions {
     def scala3Lts = "3.1.2-RC2-bin-cb00abcdef123456789-COMMUNITY-BUILD"
     def scala3LTSVersion = "3.1.2-RC2-bin-cb00abcdef123456789-COMMUNITY-BUILD"
+    def scalaLtsVersion = "3.1.2-RC2-bin-cb00abcdef123456789-COMMUNITY-BUILD"
     def scalaNativeVersion = "0.5.8"
+    def scalatestVersion = "3.2.19"
+    def scalaLegacyRunnerVersion = "3.7.4"
     def osLib = "0.11.8"
   }
 }

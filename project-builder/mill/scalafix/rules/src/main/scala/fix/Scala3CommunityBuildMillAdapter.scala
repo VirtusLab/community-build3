@@ -53,7 +53,9 @@ class Scala3CommunityBuildMillAdapter(
 
     // eg. scala3Lts, sharedScalaVersion, scala3LTSVersion, Scala.version3, version3Mill2
     // Only definitions with a Scala 3 version literal as their body are rewritten
-    val scala3IdentifierPattern = "(?i)(scala3\\w*|\\w*scala\\w*version\\w*|version3\\w*)".r
+    // Libraries versioned like Scala (scalatest 3.2.x, scalacheck, scalafmt...) must not match
+    val scala3IdentifierPattern =
+      "(?i)(scala3\\w*|\\w*scala_?(lts|next|main|default|current|stable|latest)?_?version|version3\\w*)".r
 
     val scala3Identifiers = Seq(
       "Scala3",
