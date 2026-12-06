@@ -289,7 +289,9 @@ object MillCommunityBuild {
           evalWhen(testingMode == TestingMode.Full, testsCompileResult)(_).map(_.results)
 
       val publishResult = module match {
-        case module: CommunityBuildPublishModule =>
+        // Any PublishModule, also when extended only through a custom trait (eg. SonatypeCentralPublishModule)
+        // that the scalafix rule does not replace with CommunityBuildPublishModule
+        case module: PublishModule =>
           PublishResult(
             evalAsDependencyOf(compileResult, docResult)(
               module.publishLocal( /*localIvyRepo=*/ null /* use default */ )
@@ -399,9 +401,15 @@ object MillCommunityBuild {
         case _ => Result.Success("")
       }
       name <- tryEval(module.artifactName)
-      info = ModuleInfo(org, name, module)
+      // Mill plugins publish JVM artifacts with a `_mill<binVersion>` suffix, it's a part of target name
+      platformSuffix = tryEval(module.platformSuffix).toOption.getOrElse("")
+      nameSuffix = if (isMillPluginSuffix(platformSuffix)) platformSuffix else ""
+      info = ModuleInfo(org, name + nameSuffix, module)
     } yield info.targetName -> info
   }
+
+  private val MillPluginSuffix = raw"_mill\d+(\.\d+)?".r
+  private def isMillPluginSuffix(suffix: String): Boolean = MillPluginSuffix.matches(suffix)
 
   type ModuleMappings = Map[String, ModuleInfo]
   def getModuleMappings(using ctx: Ctx): ModuleMappings = {
@@ -413,7 +421,9 @@ object MillCommunityBuild {
           if scalaVersion == ctx.scalaVersion
 
           case platformSuffix: String <- tryEval(module.platformSuffix).toOption
-          if platformSuffix.isEmpty // is JVM
+          // JVM modules only: Scala.js/Native modules use `_sjs*`/`_native*` suffixes,
+          // while Mill plugins publish JVM artifacts with a `_mill<binVersion>` suffix being part of the target name
+          if platformSuffix.isEmpty || isMillPluginSuffix(platformSuffix)
 
           case (mapping @ (targetName, ModuleInfo(_, _, module))) <- toMappingInfo(module).toOption
         } yield mapping

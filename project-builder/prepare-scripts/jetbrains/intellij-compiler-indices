@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The repository contains 2 sbt builds at the same depth: `protocol` (Scala 3 target) and
+# `sbt-idea-compiler-indices` (Scala 2.10/2.12 sbt plugin). Remove the plugin build so the protocol build is used.
+set -euo pipefail
+cd "${OPENCB_PROJECT_DIR:?OPENCB_PROJECT_DIR is not defined}"
+rm -rf sbt-idea-compiler-indices

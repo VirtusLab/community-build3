@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# TaskEffectSpec deadlocks when run in containers (previously excluded using an sbt `set` command,
+# which no longer works with sbt 2 projectMatrix builds)
+set -euo pipefail
+cd "${OPENCB_PROJECT_DIR:?OPENCB_PROJECT_DIR is not defined}"
+find . -path ./.git -prune -o -name 'TaskEffectSpec.scala' -print -exec rm -f {} +

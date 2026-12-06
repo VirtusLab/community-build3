@@ -74,6 +74,8 @@ for launcher in ./millw ./mill ${scriptDir}/millw; do
     exit 0
   else
     echo "Mill launcher $launcher failed to launch, skipping"
+    echo "Last lines of $resolveLogFile:"
+    tail -n 40 "$resolveLogFile" 2>/dev/null | sed 's/^/  | /'
     continue
   fi
 done
