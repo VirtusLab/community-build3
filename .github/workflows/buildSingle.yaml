@@ -34,6 +34,10 @@ on:
         type: boolean
         description: "Should the workflow execute tests of the build projects (compile only by default)"
         default: false
+      regenerate-config:
+        type: boolean
+        description: "Regenerate the project's build config from coordinator/configs/ of the dispatched branch, like scripts/run.sh. Always done for projects missing from buildConfig.json"
+        default: false
 jobs:
   setup-build:
     runs-on: ubuntu-22.04
@@ -61,11 +65,49 @@ jobs:
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
+      - name: "Check build config"
+        id: config
+        env:
+          PROJECT_NAME: ${{ inputs.project-name }}
+          FORCE_REGENERATE: ${{ inputs.regenerate-config }}
+        run: |
+          # Project names are case-sensitive, but the coordinator would generate a config under a misspelled name
+          knownNames="$(jq -r 'keys[]' .github/workflows/buildConfig.json; cat coordinator/configs/custom-projects.txt)"
+          knownName="$(grep -i -x -F -m1 -- "$PROJECT_NAME" <<< "$knownNames" || true)"
+          if [[ -n "$knownName" ]] && ! grep -q -x -F -- "$PROJECT_NAME" <<< "$knownNames"; then
+            echo "::error::Unknown project '$PROJECT_NAME', project names are case-sensitive. Did you mean '$knownName'?"
+            exit 1
+          fi
+          if [[ "$FORCE_REGENERATE" == "true" ]]; then
+            echo "Build config regeneration requested"
+            echo "regenerate=true" >> "$GITHUB_OUTPUT"
+          elif ! jq -e --arg p "$PROJECT_NAME" 'has($p)' .github/workflows/buildConfig.json > /dev/null; then
+            echo "$PROJECT_NAME is not in buildConfig.json, its build config would be generated from coordinator/configs/"
+            echo "regenerate=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "regenerate=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: "Setup Scala tooling"
+        if: steps.config.outputs.regenerate == 'true'
+        uses: ./.github/actions/setup-scala
+      - name: "Generate build config"
+        if: steps.config.outputs.regenerate == 'true'
+        env:
+          PROJECT_NAME: ${{ inputs.project-name }}
+        run: |
+          # Same as scripts/run.sh: buildConfig.json is overwritten with an entry for this project only
+          scala-cli run ./coordinator -- 3 1 1 1 "$PROJECT_NAME" ./coordinator/configs/
+          if ! jq -e --arg p "$PROJECT_NAME" 'has($p)' .github/workflows/buildConfig.json > /dev/null; then
+            echo "::error::No build config generated for '$PROJECT_NAME'"
+            exit 1
+          fi
+          jq --arg p "$PROJECT_NAME" '.[$p]' .github/workflows/buildConfig.json
       - name: "Build project"
         uses: ./.github/actions/build-project
         with:
           project-name: ${{ inputs.project-name }}
-          custom-build-id: ${{ inputs.build-name }}
+          # A regenerated config may differ from the one of an earlier successful build: don't let it skip the build
+          custom-build-id: ${{ inputs.build-name != '' && inputs.build-name || steps.config.outputs.regenerate == 'true' && github.run_id || '' }}
           extra-scalac-options: ${{ inputs.extra-scalac-options }}
           disabled-scalac-options: ${{ inputs.disabled-scalac-options }}
           execute-tests: ${{ inputs.execute-tests }}
