@@ -48,7 +48,12 @@ class Scala3CommunityBuildMillAdapter(
   }
 
   object isScala3Identifier extends Serializable {
-    def apply(value: String): Boolean = scala3Identifiers.exists(value.equalsIgnoreCase)
+    def apply(value: String): Boolean =
+      scala3Identifiers.exists(value.equalsIgnoreCase) || scala3IdentifierPattern.pattern.matcher(value).matches()
+
+    // eg. scala3Lts, sharedScalaVersion, scala3LTSVersion, Scala.version3, version3Mill2
+    // Only definitions with a Scala 3 version literal as their body are rewritten
+    val scala3IdentifierPattern = "(?i)(scala3\\w*|\\w*scala\\w*version\\w*|version3\\w*)".r
 
     val scala3Identifiers = Seq(
       "Scala3",
@@ -255,11 +260,16 @@ class Scala3CommunityBuildMillAdapter(
           case init => init
         }
       val withCoursier = mapped ++ {
+          // Since Mill 1.x test framework traits (eg. TestModule.ScalaTest) no longer extend JavaModule,
+          // mixing in CommunityBuildCoursierModule (a JavaModule) would cause conflicting members
+          val injectableSubtypes =
+            if (isMill1x) (coursierModuleSubtypes ++ testModuleSubtypes).filterNot(testFrameworkTraits.contains)
+            else coursierModuleSubtypes ++ testModuleSubtypes
           if (
             !coursierModuleInjected &&
             !alreadyHasCoursierInject(traits) &&
             anyTreeOfTypeName(
-              has = coursierModuleSubtypes ++ testModuleSubtypes,
+              has = injectableSubtypes,
               butNot = List("CoursierModule", "PublishModule", "CommunityBuildCoursierModule", "CommunityBuildPublishModule")
             )(traits)
           ) Seq(traitOf("CommunityBuildCoursierModule"))
@@ -498,7 +508,7 @@ class Scala3CommunityBuildMillAdapter(
 
         body.toString().trim() match {
           case Scala3Literal()                                           => replacement
-          case id if id.split('.').indexWhere(isScala3Identifier(_)) > 0 => replacement
+          case id if id.split('.').drop(1).exists(isScala3Identifier(_))   => replacement
           case _                                                         => tree
         }
 
@@ -531,8 +541,14 @@ class Scala3CommunityBuildMillAdapter(
     val alreadyHasOpenCbInjects =
       doc.tree.syntax.contains("End of OpenCB code injects") ||
         doc.tree.syntax.contains("def runCommunityBuild")
+    // Mill 1.x non-root build files (eg. `project/deps/package.mill`) might be compiled also by a nested
+    // meta-build (`mill-build/mill-build`) where OpenCB sources are not available. Add the injects only
+    // when they're needed: in the root build file or when rewritten code refers to OpenCB helpers.
+    def isRootBuildFile = config.isMainBuildFile.forall(_ == true)
+    var rewrittenCodeUsesInjects = false
+    def requiresInjects = !isMill1x || isRootBuildFile || rewrittenCodeUsesInjects
     lazy val headerInject = {
-      if (noInjects || alreadyHasOpenCbInjects) Patch.empty
+      if (noInjects || alreadyHasOpenCbInjects || !requiresInjects) Patch.empty
       else {
         val insertAfter = doc.tree.collect {
           case tree: Import if Seq("$file", "$ivy").exists(tree.syntax.contains) => tree
@@ -554,10 +570,19 @@ class Scala3CommunityBuildMillAdapter(
       }
     }
 
-    val patch = doc.tree.collect { case defn @ (_: Defn.Class | _: Defn.Trait | _: Defn.Object) =>
+    // Top-level definitions (Scala 3 / Mill 1.x builds), eg. `val sharedScalaVersion = "3.8.3"`
+    val topLevelPatch = doc.tree.collect {
+      case defn @ ValOrDefDef(_, _, _) if isTopLevel(defn) =>
+        val updated = Transform.transformDefn(defn)
+        if (updated == defn) Patch.empty
+        else Patch.replaceTree(defn, updated.syntax)
+    }.asPatch
+    val patch = topLevelPatch + doc.tree.collect { case defn @ (_: Defn.Class | _: Defn.Trait | _: Defn.Object) =>
       lazy val maybeTransformed = Transform.transformDefn(defn)
       if (transformed.contains(defn) || maybeTransformed == defn) Patch.empty
-      else
+      else {
+        val code = maybeTransformed.syntax
+        if (code.contains("MillCommunityBuild") || code.contains("mapScalacOptions")) rewrittenCodeUsesInjects = true
         Patch.replaceTree(
           defn, {
             if (sys.props.contains("communitybuild.noInjects")) maybeTransformed.syntax
@@ -569,9 +594,23 @@ class Scala3CommunityBuildMillAdapter(
               } + "\n"
           }
         )
+      }
     }.asPatch
 
-    headerInject + patch
+    // headerInject depends on the rewrites done by `patch`, it needs to be evaluated afterwards
+    patch + headerInject
+  }
+
+  private def isTopLevel(tree: Tree): Boolean = {
+    var parent = tree.parent
+    while (parent.isDefined) {
+      parent.get match {
+        case _: Template | _: Term | _: Defn | _: Decl => return false
+        case _                                         => ()
+      }
+      parent = parent.get.parent
+    }
+    true
   }
 
   def replaceLast(input: String, substring: String)(replacement: String) = {
@@ -616,6 +655,7 @@ class Scala3CommunityBuildMillAdapter(
     "UnidocModule",
     "ZincWorkerModule"
   )
+  val testFrameworkTraits = Set("Junit4", "Junit5", "Munit", "ScalaTest", "Specs2", "TestNg", "Utest", "Weaver", "ZioTest")
   val testModuleSubtypes = Seq(
     "CrossSbtModuleTests",
     "JavaModuleTests","Junit4","Junit5",
