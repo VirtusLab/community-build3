@@ -26,8 +26,8 @@ triage {
   worker-id = "triage-laptop"
   limits { parallel-cases = 4, local-builds = 4 }
   agents {
-    classify { agent = "codex", model = "<codex-model>", timeout-minutes = 20 }
-    minimize { agent = "claude", model = "<claude-model>", timeout-minutes = 180 }
+    classify { agent = "codex", model = "gpt-5.1-codex", timeout-minutes = 20 }
+    minimize { agent = "claude", model = "claude-opus-5-5", timeout-minutes = 180 }
   }
 }
 ```

@@ -214,8 +214,8 @@ class ConfigAndAgentsTest extends FunSuite:
     assertEquals(config.localBuilds, 4)
 
   test("agent command templates substitute placeholders"):
-    val cmd = AgentRunner(config).commandFor(AgentSpec("claude", "some-model", 10), "do it", os.root / "tmp" / "w")
-    assert(cmd.containsSlice(Seq("-p", "do it", "--model", "some-model")), cmd.toString)
+    val cmd = AgentRunner(config).commandFor(AgentSpec("claude", "claude-opus-5-5", 10), "do it", os.root / "tmp" / "w")
+    assert(cmd.containsSlice(Seq("-p", "do it", "--model", "claude-opus-5-5")), cmd.toString)
     assert(cmd.contains("/tmp/w"))
 
   test("agents and builds run without GitHub credentials"):
