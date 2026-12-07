@@ -134,6 +134,11 @@ function runSbt() {
       "< $cmdFile" 2>&1 | tee $logFile
     exit_code=${PIPESTATUS[0]}
     rm -f "$cmdFile"
+    # The sbt 2 client runs the build in a detached server that outlives it. Stop it, so a retry or
+    # the next build pass (e.g. after a migration rewrite) does not compete with it for memory.
+    if [[ -f project/target/active.json ]]; then
+      timeout 120 sbt --client shutdown >/dev/null 2>&1 || true
+    fi
   else
     timeout 6600 \
       sbt ${sbtSettings[@]} \

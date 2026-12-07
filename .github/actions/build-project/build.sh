@@ -81,6 +81,11 @@ opencb_init_build_status
 
 export OPENCB_EXECUTE_TESTS="${EXECUTE_TESTS}"
 export OPENCB_AKKA_REPO_TOKEN="${AKKA_REPO_TOKEN}"
+# Names under which projects read the Akka repository token from their own builds
+if [[ -n "${AKKA_REPO_TOKEN}" ]]; then
+  export AKKA_IO_REPOSITORY_KEY="${AKKA_REPO_TOKEN}"
+  export AKKA_TOKEN="${AKKA_REPO_TOKEN}"
+fi
 
 # Run build with a hard timeout; stream to stdout and build-logs.txt.
 set +e

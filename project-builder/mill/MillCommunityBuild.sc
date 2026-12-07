@@ -416,7 +416,10 @@ private def toMappingInfo(
         api.Result.Success("")
     }
     name <- tryEval(module.artifactName)
-    info = ModuleInfo(org, name, module)
+    // The Mill plugin suffix is a part of the target name
+    platformSuffix = tryEval(module.platformSuffix).asSuccess.map(_.value).getOrElse("")
+    nameSuffix = if (isMillPluginSuffix(platformSuffix)) platformSuffix else ""
+    info = ModuleInfo(org, name + nameSuffix, module)
   } yield info.targetName -> info
 }
 
@@ -431,7 +434,7 @@ def moduleMappings(implicit ctx: Ctx): ModuleMappings = {
         if scalaVersion == ctx.scalaVersion
 
         S(platformSuffix: String) <- tryEval(module.platformSuffix).asSuccess
-        if platformSuffix.isEmpty // is JVM
+        if platformSuffix.isEmpty || isMillPluginSuffix(platformSuffix) // is JVM or Mill plugin
 
         S(mapping @ (targetName, ModuleInfo(_, _, module))) <- toMappingInfo(module).asSuccess
       } yield mapping

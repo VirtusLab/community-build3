@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# graphqlCodegen reads src/main/resources/schema.graphql, which is not committed.
+# Fetch it from the public consignment API repository, the same way the project's own CI does
+# (.github/workflows/test.yml).
+set -euo pipefail
+cd "${OPENCB_PROJECT_DIR:?OPENCB_PROJECT_DIR is not defined}"
+schema=src/main/resources/schema.graphql
+if [[ ! -f "$schema" ]]; then
+  mkdir -p "$(dirname "$schema")"
+  curl -fsSL --retry 3 -o "$schema" \
+    https://raw.githubusercontent.com/nationalarchives/tdr-consignment-api/master/schema.graphql
+fi

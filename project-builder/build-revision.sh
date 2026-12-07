@@ -166,7 +166,7 @@ isMigrating=false
 function setupScalacOptions(){
   detectSourceVersion
   commonAppendScalacOptions="$sourceVersionSetting"
-  commonRemoveScalacOptions="-deprecation,-feature,-Xfatal-warnings,-Werror,MATCH:.*-Wconf.*any:e"
+  commonRemoveScalacOptions="-deprecation,-feature,-Xfatal-warnings,-Werror,MATCH:.*-Wconf.*:e(rror)?"
 
   extraScalacOptions="$commonAppendScalacOptions"
   disabledScalacOptions="$_disabledScalacOption,$commonRemoveScalacOptions"; 

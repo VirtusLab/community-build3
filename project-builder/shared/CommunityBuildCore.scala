@@ -61,6 +61,13 @@ object Scala3CommunityBuild {
         DependencyOverride.stripScalaBinarySuffix(parts.artifact)
       parts.organization + "::" + logicalArtifact
     }
+
+    /** True if this override applies to the published module `org:name`, eg. `zio_3` for `dev.zio::zio`. */
+    def matches(org: String, name: String): Boolean =
+      organization == org && {
+        if (crossScalaVersion) name != artifact && DependencyOverride.stripScalaBinarySuffix(name) == artifact
+        else name == artifact
+      }
   }
 
   object DependencyOverride {
@@ -460,6 +467,10 @@ object Scala3CommunityBuild {
   }
 
   object Utils {
+    /** Mill plugins publish JVM artifacts with a `_mill<binVersion>` platform suffix, eg. `_mill1`, `_mill0.11`. */
+    def isMillPluginSuffix(suffix: String): Boolean = MillPluginSuffix.pattern.matcher(suffix).matches()
+    private val MillPluginSuffix = raw"_mill\d+(\.\d+)?".r
+
     /** Set by build-revision.sh via OPENCB_MIGRATING / -Dcommunitybuild.migrating. */
     def isMigratingBuild: Boolean =
       sys.props
