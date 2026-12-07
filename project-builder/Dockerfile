@@ -28,12 +28,25 @@ RUN curl -fLo coursier https://github.com/coursier/launchers/raw/master/coursier
     (echo 'println("warmup finished")' | sh -c 'scala-cli run -S 3.7.3 - --main-class stdin_sc')
 
 # Project dependencies
-RUN apt update && apt -y install git-lfs protobuf-compiler python3 && rm -rf /var/lib/apt/lists/*
+RUN apt update && apt -y install git-lfs protobuf-compiler python3 xz-utils && rm -rf /var/lib/apt/lists/*
 
 # uv (Python projects managed by uv, e.g. dimwit-dev tests) and wit-bindgen-scala
 COPY --from=uv /uv /uvx /usr/local/bin/
 COPY --from=wit-bindgen-scala /opt/wit-bindgen-scala/bin/wit-bindgen-scala /usr/local/bin/
-RUN uv --version && wit-bindgen-scala --help > /dev/null && node --version && npm --version
+# WebAssembly component tooling used by the Scala.js Wasm linker and its tests (scala-wasm/scala-js-env-wasmtime)
+ARG WASM_TOOLS_VERSION=1.264.0
+ARG WASMTIME_VERSION=48.0.11
+ARG WAC_VERSION=0.12.0
+RUN arch=$(uname -m) && \
+    curl -fsSL "https://github.com/bytecodealliance/wasm-tools/releases/download/v${WASM_TOOLS_VERSION}/wasm-tools-${WASM_TOOLS_VERSION}-${arch}-linux.tar.gz" \
+      | tar -xz -C /usr/local/bin --strip-components=1 "wasm-tools-${WASM_TOOLS_VERSION}-${arch}-linux/wasm-tools" && \
+    curl -fsSL "https://github.com/bytecodealliance/wasmtime/releases/download/v${WASMTIME_VERSION}/wasmtime-v${WASMTIME_VERSION}-${arch}-linux.tar.xz" \
+      | tar -xJ -C /usr/local/bin --strip-components=1 "wasmtime-v${WASMTIME_VERSION}-${arch}-linux/wasmtime" && \
+    curl -fsSLo /usr/local/bin/wac "https://github.com/bytecodealliance/wac/releases/download/v${WAC_VERSION}/wac-cli-${arch}-unknown-linux-musl" && \
+    chmod +x /usr/local/bin/wac
+
+RUN uv --version && wit-bindgen-scala --help > /dev/null && node --version && npm --version && \
+    wasm-tools --version && wasmtime --version && wac --version
 
 RUN java -version
 COPY . /build/
