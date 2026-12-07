@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-22.04
     needs: [setup-build]
     continue-on-error: false
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
