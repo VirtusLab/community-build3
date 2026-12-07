@@ -31,6 +31,16 @@ object MillCommunityBuild {
     def mapScalacOptions(scalaVersion: String): Seq[String] = MillCommunityBuild.mapScalacOptions(scalaVersion, value)
   }
 
+  private lazy val communityBuildDependencyOverrides: Seq[DependencyOverride] =
+    sys.props
+      .get("communitybuild.dependencyOverrides")
+      .toSeq
+      .flatMap(_.split(','))
+      .map(_.trim)
+      .filter(_.nonEmpty)
+      .map(DependencyOverride(_))
+      .filter(_.version.nonEmpty)
+
   trait CommunityBuildCoursierModule extends CoursierModule with JavaModule {
     private val mavenRepoUrl: Option[String] = sys.props
       .get("communitybuild.maven.url")
@@ -39,6 +49,18 @@ object MillCommunityBuild {
 
     override def repositoriesTask: Task[Seq[Repository]] = Task.Anon {
       mavenRepo.foldLeft(super.repositoriesTask())(_ :+ _)
+    }
+    // Forced dependency versions from the project config
+    override def mapDependencies: Task[coursier.core.Dependency => coursier.core.Dependency] = Task.Anon {
+      val underlying = super.mapDependencies()
+      val overrides = communityBuildDependencyOverrides
+      if overrides.isEmpty then underlying
+      else
+        (dep: coursier.core.Dependency) =>
+          val mapped = underlying(dep)
+          overrides
+            .find(_.matches(mapped.module.organization.value, mapped.module.name.value))
+            .fold(mapped)(o => mapped.withVersion(o.version))
     }
     // Override zinc worker, we need to set custom repostitories there are well,
     // to allow to use our custom repo
@@ -289,7 +311,8 @@ object MillCommunityBuild {
           evalWhen(testingMode == TestingMode.Full, testsCompileResult)(_).map(_.results)
 
       val publishResult = module match {
-        case module: CommunityBuildPublishModule =>
+        // Also custom publish traits that the scalafix rule does not replace with CommunityBuildPublishModule
+        case module: PublishModule =>
           PublishResult(
             evalAsDependencyOf(compileResult, docResult)(
               module.publishLocal( /*localIvyRepo=*/ null /* use default */ )
@@ -399,7 +422,10 @@ object MillCommunityBuild {
         case _ => Result.Success("")
       }
       name <- tryEval(module.artifactName)
-      info = ModuleInfo(org, name, module)
+      // The Mill plugin suffix is a part of the target name
+      platformSuffix = tryEval(module.platformSuffix).toOption.getOrElse("")
+      nameSuffix = if (isMillPluginSuffix(platformSuffix)) platformSuffix else ""
+      info = ModuleInfo(org, name + nameSuffix, module)
     } yield info.targetName -> info
   }
 
@@ -413,7 +439,8 @@ object MillCommunityBuild {
           if scalaVersion == ctx.scalaVersion
 
           case platformSuffix: String <- tryEval(module.platformSuffix).toOption
-          if platformSuffix.isEmpty // is JVM
+          // JVM modules only, Scala.js/Native modules use `_sjs*`/`_native*` suffixes
+          if platformSuffix.isEmpty || isMillPluginSuffix(platformSuffix)
 
           case (mapping @ (targetName, ModuleInfo(_, _, module))) <- toMappingInfo(module).toOption
         } yield mapping

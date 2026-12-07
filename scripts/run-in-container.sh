@@ -195,7 +195,7 @@ if [ "${SKIP_BUILD_SETUP:-}" != "1" ]; then
   if [ "${OFFLINE_SCALADEX:-}" = "1" ]; then
     CoordinatorArgs+=(--offline-scaladex)
   fi
-  scala-cli run ${scriptDir}/../coordinator -- 3 1 1 1 "$projectName" ./coordinator/configs/ "${CoordinatorArgs[@]}"
+  scala-cli run ${scriptDir}/../coordinator -- 3 1 1 1 "$projectName" ./coordinator/configs/ ${CoordinatorArgs[@]+"${CoordinatorArgs[@]}"}
 fi
 
 cache_mounts=()

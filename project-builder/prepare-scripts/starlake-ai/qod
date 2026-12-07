@@ -1,0 +1,11 @@
+#!/bin/bash
+set -e
+ProjectDir="${OPENCB_PROJECT_DIR:?OPENCB_PROJECT_DIR is not defined}"
+cd "$ProjectDir"
+
+# publishLocal requires prebuilt libquackwire binaries for every platform (built outside sbt).
+# Stage empty placeholders: OpenCB only needs the published Scala artifacts.
+for f in osx-aarch64/libquackwire.dylib osx-x86_64/libquackwire.dylib linux-aarch64/libquackwire.so linux-x86_64/libquackwire.so; do
+  mkdir -p "libquackwire/binaries/$(dirname "$f")"
+  [ -f "libquackwire/binaries/$f" ] || touch "libquackwire/binaries/$f"
+done

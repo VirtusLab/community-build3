@@ -48,10 +48,14 @@ if ! git clone --quiet --recurse-submodules "$repo" "$repoDir" $branch $depth; t
     
     # Also directly rewrite .gitmodules file in case insteadOf doesn't apply
     if [ -f .gitmodules ]; then
-      sed -i 's|git@github.com:|https://github.com/|g' .gitmodules
+      # Also handles SSH host aliases from ~/.ssh/config, eg. git@github-myorg-repo:myorg/repo.git
+      sed -i -E 's#git@github[A-Za-z0-9_.-]*:#https://github.com/#g' .gitmodules
       git submodule sync --recursive
     fi
-    
-    git submodule update --init --recursive
+
+    if ! git submodule update --init --recursive; then
+      # Eg. private submodules used only for docs or tooling, the build might not need them
+      echo "Warning: failed to initialize some of the git submodules, continuing without them" >&2
+    fi
   fi
 fi

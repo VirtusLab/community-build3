@@ -41,6 +41,7 @@ millSettings=(
   -D "communitybuild.migrating=${OPENCB_MIGRATING:-false}"
   -D "communitybuild.appendScalacOptions=$extraScalacOptions"
   -D "communitybuild.removeScalacOptions=-deprecation,-feature,-Xfatal-warnings,-Werror,$disabledScalacOption"
+  -D "communitybuild.dependencyOverrides=$(echo "$projectConfig" | jq -r '.dependencyOverrides? // [] | join(",")')"
   $(echo $projectConfig | jq -r '.mill?.options? // [] | join(" ")' | sed "s/<SCALA_VERSION>/${scalaVersion}/g")
 )
 
@@ -74,6 +75,8 @@ for launcher in ./millw ./mill ${scriptDir}/millw; do
     exit 0
   else
     echo "Mill launcher $launcher failed to launch, skipping"
+    echo "Last lines of $resolveLogFile:"
+    tail -n 40 "$resolveLogFile" 2>/dev/null | sed 's/^/  | /'
     continue
   fi
 done

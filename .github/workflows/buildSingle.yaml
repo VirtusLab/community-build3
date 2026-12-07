@@ -56,12 +56,11 @@ jobs:
           repository-url: ${{ inputs.repository-url }}
           repository-branch: ${{ inputs.repository-branch }}
 
-  # This name is required to ensure we can get the build-url.
   build-project:
     runs-on: ubuntu-22.04
     needs: [setup-build]
     continue-on-error: false
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -111,6 +110,8 @@ jobs:
           extra-scalac-options: ${{ inputs.extra-scalac-options }}
           disabled-scalac-options: ${{ inputs.disabled-scalac-options }}
           execute-tests: ${{ inputs.execute-tests }}
+          # On-demand builds must not pollute the indexed results of the scheduled builds
+          index-results: false
           scala-version: ${{ needs.setup-build.outputs.scala-version }}
           maven-repo-url: ${{ needs.setup-build.outputs.maven-repo-url }}
           elastic-user: ${{ secrets.OPENCB_ELASTIC_USER }}

@@ -1,0 +1,28 @@
+#!/bin/bash
+set -e
+ProjectDir="${OPENCB_PROJECT_DIR:?OPENCB_PROJECT_DIR is not defined}"
+cd "$ProjectDir"
+
+# Publishing needs the OWASP CRS rules fetched by ./setup.sh. It uses wget and unzip,
+# which the builder image may lack: provide curl/python3-based stand-ins.
+shims=$(mktemp -d)
+if ! command -v wget >/dev/null; then
+  cat > "$shims/wget" <<'SH'
+#!/bin/sh
+# supports: wget -q URL -O FILE
+url=""; out=""
+while [ $# -gt 0 ]; do case "$1" in -q) ;; -O) out="$2"; shift ;; *) url="$1" ;; esac; shift; done
+exec curl -fsSL "$url" -o "$out"
+SH
+fi
+if ! command -v unzip >/dev/null; then
+  cat > "$shims/unzip" <<'SH'
+#!/bin/sh
+# supports: unzip -q ZIP -d DIR
+zip=""; dir="."
+while [ $# -gt 0 ]; do case "$1" in -q) ;; -d) dir="$2"; shift ;; *) zip="$1" ;; esac; shift; done
+exec python3 -m zipfile -e "$zip" "$dir"
+SH
+fi
+chmod +x "$shims"/* 2>/dev/null || true
+PATH="$shims:$PATH" sh ./setup.sh

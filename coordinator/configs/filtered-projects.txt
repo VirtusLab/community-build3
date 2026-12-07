@@ -124,10 +124,17 @@ carlos-verdes:funkode:0.[0-1]\..*
 beangle:data:.*
 beangle:otk:.*
 beangle:spa:.*
+# builds with its own sbt-depts-djx314-plugins_3:0.0.2.100185, never published to Maven Central
+djx314:sbt-depts:.*
 
 ## Missing artifacts / private repo 
 victornguen:zio-av:.*
 novamage:rtw.*
+
+## Requires a forked compiler
+# Built with scalaOrganization ch.epfl.lara: epfl-lara/dotty, a qualified-types fork of scala3
+# (scala.annotation.qualified, -Yqualified-types-anf) which is not published for tested Scala versions
+epfl-lara:stainless:.*
 
 ## Misconfigured + needs ruby on path
 makenowjust-labs:lite:.*
@@ -143,6 +150,11 @@ zio:zio-openai:.*
 ## Outdated version, needs new release
 caspercommunityio:casper-scala-sdk:1.[0-2].[0-1]
 sciss:serial:.*
+# zio-blocks 0.0.33 macros rejected by Scala 3.10 (scala/scala3#25756); newer zio-blocks is not source compatible
+etacassiopeia:zio-dynamodb-codec:.*
+# enumeratum 1.9.x macros (findValues) fail on Scala 3.10 and are used in the main module; needs a new enumeratum release
+colofabrix:figlet4s:.*
+thediscprog:simex-messaging:.*
 
 
 # Syntax changes issues (dangling comma)
@@ -214,6 +226,9 @@ pdal:java:.*
 # requires gcc + liburing
 ollls:quartz-h2:.*
 
+# Builds the isl C library from source (configure + C/C++ compiler), no C toolchain in the builder
+papychacal:scalaisl:.*
+
 # Not a real project
 alexarchambault:scalacon-2022-demo:.*
 alexarchambault:scalacon2022-demo:.*
@@ -242,6 +257,9 @@ typr-dev:typr:.*
 xebia-functional:xef:.*
 mbari-org:commons:.*
 newrelic:newrelic-java-agent:.*
+allure-framework:allure-java:.*
+jaakkonakaza:aplus-client:.*
+seonwkim:actor-spring-boot-starter:.*
 
 # scala-compose (unsupprted)
 virtuslab:besom:.*
@@ -251,6 +269,11 @@ apache:logging-log4j-scala:.*
 pac4j:play-pac4j:.*
 jam01:json-schema:.*
 couchbase:couchbase-jvm-clients:.*	
+mybatis:scala:.*
+vibebytes:fast-agent:.*
+
+# deder (unsupported)
+sake92:potateh:.*
 
 #Bazel (unsupprted)
 lucidsoftware:twirl_compiler_cli:.*
@@ -352,6 +375,9 @@ nau:scalus:.*
 permutive-engineering:functional-google-clients:.*
 ohze:sd-util:.*
 
+## Gradle build (unsupported), the only sbt build is a module-tests fixture
+libtmux:libtmux-java:.*
+
 ## Repository deleted from GitHub
 mutsuhiro6:ulid-scala3:.*
 
@@ -377,3 +403,9 @@ vladkopanev:zio-saga:.*
 polynote:uzhttp:.*
 swaldman:latest:.*
 unit-finance:zio-raft:.*
+# Build needs the gh CLI or private submodules
+kevin-lee:scala-hedgehog-extra:.*
+kindgi:kindgi-sdk:.*
+# Need the Android SDK (licence acceptance not available in the builder image)
+outr:everyui:.*
+rleibman:thicket:.*
