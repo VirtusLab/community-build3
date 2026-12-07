@@ -73,6 +73,8 @@ jobs:
           project-name: ${{ inputs.project-name }}
           custom-build-id: ${{ inputs.build-name }}
           execute-tests: ${{ inputs.execute-tests }}
+          # On-demand builds must not pollute the indexed results of the scheduled builds
+          index-results: false
           scala-version: ${{ needs.setup-build.outputs.scala-version }}
           maven-repo-url: ${{ needs.setup-build.outputs.maven-repo-url }}
           elastic-user: ${{ secrets.OPENCB_ELASTIC_USER }}
