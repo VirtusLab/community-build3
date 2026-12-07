@@ -170,6 +170,9 @@ trait CommunityBuildPluginShared extends AutoPlugin {
           // Some projects only set scalaVersion, while leaving crossScalaVersions default, eg. softwaremill/tapir in xxx3, xxx2_13 projects
           case pv if partialCrossVersions.contains(pv) =>
             mapVersions(allPartialVersions)
+          // Default scalaVersion is Scala 2, but the project cross-builds for Scala 3 (e.g. scalaVersion := 2.13.x, crossScalaVersions += 3.x)
+          case _ if targetsScala3 && partialCrossVersions.exists(_.exists(_._1 == 3)) =>
+            mapVersions(allPartialVersions)
           case _ => // if version is not a part of cross version allow only current version
             val allowedCrossVersions = mapVersions(currentScalaWithPartial)
             logOnce(
