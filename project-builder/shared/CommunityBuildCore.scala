@@ -325,7 +325,7 @@ object Scala3CommunityBuild {
       val byFrameworkJson = byFramework.toSeq
         .sortBy(_._1)
         .map { case (name, stats) =>
-          s"""{"framework": "$name", "stats": ${stats.toJson()}}"""
+          s"""{"framework": ${FailureContext.jsonString(name)}, "stats": ${stats.toJson()}}"""
         }
         .mkString("[", ",", "]")
       s"""{$commonJsonFields, ${overall.toJson(inlined =
@@ -378,7 +378,7 @@ object Scala3CommunityBuild {
     private val AnsiEscapePattern =
       "\\u001B(?:\\[[0-?]*[ -/]*[@-~]|\\][^\\u0007\\u001B]*(?:\\u0007|\\u001B\\\\)?|[@-Z\\\\-_])"
 
-    private def jsonString(value: String): String = {
+    def jsonString(value: String): String = {
       val escaped = value
         .replaceAll(AnsiEscapePattern, "")
         .replace("\\", "\\\\")
