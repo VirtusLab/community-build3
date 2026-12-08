@@ -267,7 +267,10 @@ object MillCommunityBuild {
         }
       testingModeForBuild(projectOverrides.flatMap(_.tests).getOrElse(config.tests))
     }
+    val testModules = collection.mutable.Map.empty[Module, Option[TestModule & JavaModule]]
     def testModuleOf(module: Module): Option[TestModule & JavaModule] =
+      testModules.getOrElseUpdate(module, findTestModule(module))
+    def findTestModule(module: Module): Option[TestModule & JavaModule] =
       module.moduleInternal.modules.toList
         .collect { case module: (TestModule & JavaModule) => module } match {
         case Nil =>
@@ -300,10 +303,16 @@ object MillCommunityBuild {
       }
       val start = System.currentTimeMillis()
       ctx.log.info(s"Building ${projectsToTest.size} modules in parallel (${tasks.size} tasks)")
-      val outcome = ctx.evaluator.execute(tasks).values match {
-        case Result.Success(_) => "all tasks succeeded"
-        case _: Result.Failure => "some tasks failed, they are evaluated again per module"
-      }
+      val outcome =
+        try
+          ctx.evaluator.execute(tasks).values match {
+            case Result.Success(_) => "all tasks succeeded"
+            case _: Result.Failure => "some tasks failed, they are evaluated again per module"
+          }
+        catch {
+          case scala.util.control.NonFatal(ex) =>
+            s"evaluation failed unexpectedly ($ex), modules are built sequentially"
+        }
       ctx.log.info(s"Parallel build finished in ${System.currentTimeMillis() - start}ms: $outcome")
     }
 
