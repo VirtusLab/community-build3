@@ -105,7 +105,6 @@ jobs:
         - name: "alexarchambault/mill-native-image"
         - name: "algebrazebra/slick-duckdb"
         - name: "algolia/algoliasearch-client-scala"
-        - name: "allure-framework/allure-java"
         - name: "almond-sh/almond"
         - name: "alonsodomin/cron4s"
         - name: "altoo-ag/akka-kryo-serialization"
@@ -198,7 +197,6 @@ jobs:
         - name: "clulab/processors"
         - name: "clulab/scala-transformers"
         - name: "codingwell/scala-guice"
-        - name: "colofabrix/figlet4s"
         - name: "com-lihaoyi/cask"
         - name: "com-lihaoyi/castor"
         - name: "com-lihaoyi/fansi"
@@ -313,7 +311,6 @@ jobs:
         - name: "enragedginger/akka-quartz-scheduler"
         - name: "epfl-lara/lisa"
         - name: "epfl-lara/scalaz3"
-        - name: "epfl-lara/stainless"
         - name: "erikerlandson/coulomb"
         - name: "erikvanoosten/metrics-scala"
         - name: "etacassiopeia/zio-bdd"
@@ -332,6 +329,9 @@ jobs:
         - name: "filosganga/batcher"
         - name: "filosganga/jsonpath"
         - name: "findify/flink-adt"
+        - name: "findify/flink-scala-api"
+        - name: "finochiom/s2d"
+        - name: "finos/morphir-jvm"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,9 +358,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "findify/flink-scala-api"
-        - name: "finochiom/s2d"
-        - name: "finos/morphir-jvm"
         - name: "flink-extended/flink-scala-api"
         - name: "fmonniot/scala3mock"
         - name: "fntz/omhs"
@@ -409,6 +406,7 @@ jobs:
         - name: "grouzen/zio-apache-parquet"
         - name: "guardian/fastly-api-client"
         - name: "guardian/janus-app"
+        - name: "guardian/pan-domain-authentication"
         - name: "guardian/play-brotli-filter"
         - name: "guardian/play-googleauth"
         - name: "guardian/play-secret-rotation"
@@ -475,6 +473,7 @@ jobs:
         - name: "japgolly/webapp-util"
         - name: "jatcwang/difflicious"
         - name: "jbwheatley/pact4s"
+        - name: "jbwheatley/sbt-codeshovel"
         - name: "jchapuis/fs2-kafka-mock"
         - name: "jchapuis/leases4s"
         - name: "jcouyang/dhall-generic"
@@ -613,6 +612,7 @@ jobs:
         - name: "monix/implicitbox"
         - name: "monix/minitest"
         - name: "monix/monix"
+        - name: "monix/monix-bio"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,13 +639,11 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "monix/monix-bio"
         - name: "monix/monix-connect"
         - name: "mpollmeier/scala-repl-pp"
         - name: "mrumkovskis/tresql"
         - name: "msgpack4z/msgpack4z-core"
         - name: "mvv/sager"
-        - name: "mybatis/scala"
         - name: "nafg/css-dsl"
         - name: "nafg/scalac-options"
         - name: "nafg/slick-additions"
@@ -876,7 +874,6 @@ jobs:
         - name: "scoverage/scalac-scoverage-plugin"
         - name: "sellmerfud/optparse"
         - name: "sendline-now/logging4s"
-        - name: "seonwkim/actor-spring-boot-starter"
         - name: "seratch/awscala"
         - name: "sherpal/url-dsl"
         - name: "shiftleftsecurity/codepropertygraph"
@@ -894,6 +891,9 @@ jobs:
         - name: "smootoo/tablediff"
         - name: "snowplow/snowplow-scala-analytics-sdk"
         - name: "softwaremill/akka-http-session"
+        - name: "softwaremill/chimp"
+        - name: "softwaremill/diffx"
+        - name: "softwaremill/elasticmq"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,9 +920,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "softwaremill/chimp"
-        - name: "softwaremill/diffx"
-        - name: "softwaremill/elasticmq"
         - name: "softwaremill/macwire"
         - name: "softwaremill/magnolia"
         - name: "softwaremill/odelay"
@@ -984,11 +981,13 @@ jobs:
         - name: "tofu-tf/tofu"
         - name: "tomasmikula/libretto"
         - name: "torrentdam/bittorrent"
+        - name: "tototoshi/dbcache"
         - name: "tototoshi/scala-csv"
         - name: "tototoshi/slick-joda-mapper"
         - name: "tpolecat/atto"
         - name: "tpolecat/pool-party"
         - name: "tpolecat/typename"
+        - name: "tpunder/fm-flatfile"
         - name: "tpunder/fm-serializer"
         - name: "trace4cats/trace4cats"
         - name: "travisbrown/dhallj"
@@ -1088,6 +1087,7 @@ jobs:
         - name: "webjars/webjars-play"
         - name: "whisklabs/docker-it-scala"
         - name: "windymelt/mcp-scala"
+        - name: "wojciechmazur/scala-microbench-harness"
         - name: "wolfendale/scalacheck-gen-regexp"
         - name: "wvlet/airframe"
         - name: "wvlet/uni"
