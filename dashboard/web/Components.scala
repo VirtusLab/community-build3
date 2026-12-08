@@ -220,7 +220,14 @@ object Components:
           cls := "flex justify-between items-start",
           div(
             span(cls := "font-medium text-gray-900", entry.scalaVersion),
-            span(cls := "ml-2 text-sm text-gray-500", s"v${entry.version}")
+            span(cls := "ml-2 text-sm text-gray-500", s"v${entry.version}"),
+            if BuildResult.isOnDemandBuildId(entry.buildId) then
+              span(
+                cls := "ml-2 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-xs font-medium",
+                title := "On-demand build of a pull request",
+                s"PR ${entry.buildId.stripPrefix(BuildResult.OnDemandBuildIdPrefix)}"
+              )
+            else frag()
           ),
           statusBadge(entry.status)
         ),

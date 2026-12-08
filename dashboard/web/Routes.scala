@@ -337,7 +337,7 @@ object Routes:
         case (Some(sv), None) =>
           (
             BuildsCache.Key.ByScalaVersion(sv),
-            esClient.listBuildIds(Some(sv)).flatMap:
+            esClient.listBuildIds(Some(sv)).map(_.filterNot(BuildResult.isOnDemandBuildId)).flatMap:
               case id :: _ => esClient.getBuildsByBuildId(id)
               case Nil     => IO.pure(Nil)
           )

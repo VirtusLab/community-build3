@@ -7,6 +7,7 @@ import com.sksamuel.elastic4s.{ElasticClient, ElasticNodeEndpoint}
 import com.sksamuel.elastic4s.http4s.Http4sClient
 import com.sksamuel.elastic4s.ElasticDsl.*
 import com.sksamuel.elastic4s.requests.searches.*
+import com.sksamuel.elastic4s.requests.searches.queries.Query
 import com.sksamuel.elastic4s.requests.searches.aggs.TermsOrder
 import com.sksamuel.elastic4s.requests.searches.aggs.responses.bucket.Terms
 import com.sksamuel.elastic4s.requests.searches.collapse.CollapseRequest
@@ -108,7 +109,7 @@ object ElasticsearchClient:
     override def getBuildsByScalaVersion(scalaVersion: String): IO[List[BuildResult]] =
       executeSearch:
         search(BuildSummariesIndex)
-          .query(termQuery("scalaVersion", scalaVersion))
+          .query(scheduledOnly(termQuery("scalaVersion", scalaVersion)))
           .size(MaxResults)
           .sourceInclude(standardFields)
           .sortBy(fieldSort("projectName"), fieldSort("timestamp").desc())
@@ -166,12 +167,14 @@ object ElasticsearchClient:
       // Optimized query: only fetch status, timestamp, scalaVersion - limited to recent entries
       val query = search(BuildSummariesIndex)
         .query(
-          boolQuery()
-            .should(
-              termQuery("projectName", projectName.searchName),
-              termQuery("projectName", projectName.legacySearchName)
-            )
-            .minimumShouldMatch(1)
+          scheduledOnly(
+            boolQuery()
+              .should(
+                termQuery("projectName", projectName.searchName),
+                termQuery("projectName", projectName.legacySearchName)
+              )
+              .minimumShouldMatch(1)
+          )
         )
         .size(200) // Fetch limited entries - enough to find streak start
         .sourceInclude("status", "timestamp", "scalaVersion")
@@ -219,6 +222,7 @@ object ElasticsearchClient:
     override def getLatestBuilds(): IO[List[BuildResult]] =
       // First get the most recent buildId
       val latestBuildIdQuery = search(BuildSummariesIndex)
+        .query(scheduledOnly())
         .size(0)
         .aggs(
           termsAgg("buildIds", "buildId")
@@ -242,6 +246,7 @@ object ElasticsearchClient:
     override def listAllProjects(): IO[ProjectsList] =
       // Get one result per project using collapse (latest by timestamp)
       val query = search(BuildSummariesIndex)
+        .query(scheduledOnly())
         .size(MaxResults)
         .sourceInclude("projectName", "scalaVersion", "version", "status", "summary", "timestamp", "buildId")
         .sortBy(fieldSort("timestamp").desc())
@@ -270,6 +275,7 @@ object ElasticsearchClient:
 
     override def listScalaVersions(): IO[List[SemVersion]] =
       val query = search(BuildSummariesIndex)
+        .query(scheduledOnly())
         .size(0)
         .aggs(
           termsAgg("versions", "scalaVersion")
@@ -304,6 +310,10 @@ object ElasticsearchClient:
           .buckets
           .map(_.key)
           .toList
+
+    /** Excludes on-demand builds, which must not be mixed into the results of scheduled builds */
+    private def scheduledOnly(queries: Query*): Query =
+      boolQuery().must(queries).not(prefixQuery("buildId", BuildResult.OnDemandBuildIdPrefix))
 
     private def executeSearch(request: SearchRequest): IO[List[BuildResult]] =
       executeRaw(request).map: response =>

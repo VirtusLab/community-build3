@@ -85,6 +85,12 @@ final case class BuildResult(
 ) derives Codec.AsObject
 
 object BuildResult:
+  /** Build id prefix of on-demand single project builds, indexed per pull request as `pr#<number>`.
+    * They are kept out of the views of scheduled builds, but can be selected by their build id.
+    */
+  val OnDemandBuildIdPrefix = "pr#"
+  def isOnDemandBuildId(buildId: String): Boolean = buildId.startsWith(OnDemandBuildIdPrefix)
+
   /** Keep the newest document per (projectName, buildId). */
   def latestPerProjectAndBuild(builds: List[BuildResult]): List[BuildResult] =
     builds

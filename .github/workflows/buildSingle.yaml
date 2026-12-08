@@ -101,17 +101,33 @@ jobs:
             exit 1
           fi
           jq --arg p "$PROJECT_NAME" '.[$p]' .github/workflows/buildConfig.json
+      - name: "Find pull request of the branch"
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          number="$(gh api --method GET "repos/${{ github.repository }}/pulls" \
+            -f state=open -f head="${{ github.repository_owner }}:${BRANCH}" -q '.[0].number // empty' || true)"
+          if [[ -n "$number" ]]; then
+            echo "Results will be indexed as build pr#$number"
+            echo "build-id=pr#$number" >> "$GITHUB_OUTPUT"
+          else
+            echo "No open pull request for branch $BRANCH, results won't be indexed"
+          fi
       - name: "Build project"
         uses: ./.github/actions/build-project
         with:
           project-name: ${{ inputs.project-name }}
+          # Results of builds of a pull request are indexed under a single, stable build id (pr#<number>),
+          # excluded from the results of the scheduled builds.
           # A regenerated config may differ from the one of an earlier successful build: don't let it skip the build
-          custom-build-id: ${{ inputs.build-name != '' && inputs.build-name || steps.config.outputs.regenerate == 'true' && github.run_id || '' }}
+          custom-build-id: ${{ steps.pr.outputs.build-id || inputs.build-name != '' && inputs.build-name || steps.config.outputs.regenerate == 'true' && github.run_id || '' }}
           extra-scalac-options: ${{ inputs.extra-scalac-options }}
           disabled-scalac-options: ${{ inputs.disabled-scalac-options }}
           execute-tests: ${{ inputs.execute-tests }}
-          # On-demand builds must not pollute the indexed results of the scheduled builds
-          index-results: false
+          # Builds outside of a pull request would add a new build id for each run
+          index-results: ${{ steps.pr.outputs.build-id != '' }}
           scala-version: ${{ needs.setup-build.outputs.scala-version }}
           maven-repo-url: ${{ needs.setup-build.outputs.maven-repo-url }}
           elastic-user: ${{ secrets.OPENCB_ELASTIC_USER }}

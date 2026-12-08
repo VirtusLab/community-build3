@@ -42,3 +42,8 @@ class BuildResultTest extends FunSuite:
 
     assertEquals(result.length, 2)
     assertEquals(result.map(_.buildId).toSet, Set("3.9.0-RC1:2024-06-08", "3.9.0-RC1:2024-06-09"))
+
+  test("on-demand build ids are recognized by their pull request prefix"):
+    assert(BuildResult.isOnDemandBuildId("pr#707"))
+    assert(!BuildResult.isOnDemandBuildId("scheduled_3.10.2-RC1-bin-20261201-abcdef0-NIGHTLY"))
+    assert(!BuildResult.isOnDemandBuildId("20240608123456"))
