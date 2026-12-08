@@ -186,23 +186,23 @@ val ForReproducer = sys.props.contains("opencb.coordinator.reproducer-mode")
 }
 
 /** Lists projects past the `maxProjectsInConfig` cut-off: known to Scaladex, but not tested and
-  * not in buildConfig.json. Projects above the cut-off that are missing from the graph were
+  * not in buildConfig.json. Projects above the cut-off tier that are missing from the graph were
   * excluded by filters, not waitlisted.
   */
 def writeWaitlist(scalaBinaryVersion: String, minStarsCount: Int, graph: DependencyGraph): Unit =
   given Scaladex = Scaladex()
   val included = graph.projects.map(_.p.coordinates).toSet
-  val candidates = cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
+  val candidates = rankedScaladexProjects(scalaBinaryVersion)
     .takeWhile(_.stars >= minStarsCount)
-  val cutOff = candidates.lastIndexWhere(p => included(p.coordinates))
+  // The cut-off tier is ranked by data known only after loading: list all of it that is not included.
+  val cutOffTier = candidates.findLast(p => included(p.coordinates)).map(candidateTier)
   val waitlist = candidates
-    .drop(cutOff + 1)
+    .drop(cutOffTier.fold(0)(tier => candidates.indexWhere(p => candidateTier(p) == tier)))
     .filterNot(p => included(p.coordinates))
-    .sortBy(p => (-p.stars, p.coordinates))
   os.write.over(
     workflowsDir / "buildWaitlist.txt",
-    s"# Projects not tested: outside the top ${included.size} by stars (org/repo stars)\n" +
-      waitlist.map(p => s"${p.coordinates} ${p.stars}\n").mkString
+    s"# Projects not tested: outside the top ${included.size} by stars, then dependents (org/repo stars dependents)\n" +
+      waitlist.map(p => s"${p.coordinates} ${p.stars} ${p.dependents}\n").mkString
   )
   println(s"Waitlisted projects: ${waitlist.size}")
 
@@ -527,13 +527,7 @@ def makeDependenciesBasedBuildPlan(
           case dep          => projects.contains(dep)
         }
         .distinct
-      val publishedScalaVersion = fullInfo(project.p).targets
-        .flatMap(_.deps)
-        .collect { case Dep(TargetId("org.scala-lang", "scala3-library_3"), version) =>
-          SemVersion.unapply(version)
-        }
-        .flatten
-        .maxOption
+      val publishedScalaVersion = newestScala3Version(fullInfo(project.p).targets)
       ProjectBuildDef(
         project = project.p,
         dependencies = dependencies.toArray,
