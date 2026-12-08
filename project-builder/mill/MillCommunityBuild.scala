@@ -250,38 +250,25 @@ object MillCommunityBuild {
       }
 
     val projectsToTest = flatten(topLevelModules, topLevelModules)
-    val projectsBuildResults = for {
-      case (ModuleInfo(org, name, module: ScalaModule), idx) <- projectsToTest.toList.zipWithIndex
-    } yield {
-      System.gc()
-      ctx.log.info(s"\nStarting build for $name - [$idx/${projectsToTest.size}]")
-      val evaluator = new MillTaskEvaluator()
-      import evaluator._
-      val overrides = {
-        val overrides = config.projects.overrides
-        overrides
-          .get(name)
-          .orElse {
-            overrides.collectFirst {
-              // No Regex.matches in Scala 2.12
-              // Exclude cases when excluded name is a prefix of other project
-              case (key, value)
-                  if key.r.findFirstIn(name).isDefined &&
-                    !name.startsWith(key) =>
-                value
-            }
-          }
-      }
-      val isMigrating = isMigratingBuild
-      if isMigrating then
-        ctx.log.info(
-          "Migration rewrite build detected: skipping test execution, tolerating doc and publish failures"
-        )
-      val testingMode = testingModeForBuild(
-        overrides.flatMap(_.tests).getOrElse(config.tests)
-      )
 
-      val testModule = module.moduleInternal.modules.toList
+    def testingModeFor(name: String): TestingMode = {
+      val overrides = config.projects.overrides
+      val projectOverrides = overrides
+        .get(name)
+        .orElse {
+          overrides.collectFirst {
+            // No Regex.matches in Scala 2.12
+            // Exclude cases when excluded name is a prefix of other project
+            case (key, value)
+                if key.r.findFirstIn(name).isDefined &&
+                  !name.startsWith(key) =>
+              value
+          }
+        }
+      testingModeForBuild(projectOverrides.flatMap(_.tests).getOrElse(config.tests))
+    }
+    def testModuleOf(module: Module): Option[TestModule & JavaModule] =
+      module.moduleInternal.modules.toList
         .collect { case module: (TestModule & JavaModule) => module } match {
         case Nil =>
           ctx.log.info(s"No test module defined in $module")
@@ -291,6 +278,44 @@ object MillCommunityBuild {
           ctx.log.info(s"Multiple test modules defined in $module, using $first")
           Some(first)
       }
+
+    val isMigrating = isMigratingBuild
+    if isMigrating then
+      ctx.log.info(
+        "Migration rewrite build detected: skipping test execution, tolerating doc and publish failures"
+      )
+    // Compile all modules (and their docs and tests) in a single evaluation so that Mill can
+    // schedule independent modules concurrently. Results are cached by Mill, so the per-module
+    // steps below reuse them; tasks that failed here are evaluated again by those steps, which
+    // keeps the reported results and failures the same as in a sequential build.
+    val buildInParallel = !isMigrating && !sys.props.get("communitybuild.parallel").contains("false")
+    if buildInParallel then {
+      val tasks: Seq[Task[?]] = projectsToTest.toSeq.flatMap {
+        case ModuleInfo(_, name, module: ScalaModule) =>
+          val testsCompile =
+            if testingModeFor(name) == TestingMode.Disabled then None
+            else testModuleOf(module).map(_.compile)
+          Seq(module.compile, module.docJar) ++ testsCompile
+        case _ => Nil
+      }
+      val start = System.currentTimeMillis()
+      ctx.log.info(s"Building ${projectsToTest.size} modules in parallel (${tasks.size} tasks)")
+      val outcome = ctx.evaluator.execute(tasks).values match {
+        case Result.Success(_) => "all tasks succeeded"
+        case _: Result.Failure => "some tasks failed, they are evaluated again per module"
+      }
+      ctx.log.info(s"Parallel build finished in ${System.currentTimeMillis() - start}ms: $outcome")
+    }
+
+    val projectsBuildResults = for {
+      case (ModuleInfo(org, name, module: ScalaModule), idx) <- projectsToTest.toList.zipWithIndex
+    } yield {
+      System.gc()
+      ctx.log.info(s"\nStarting build for $name - [$idx/${projectsToTest.size}]")
+      val evaluator = new MillTaskEvaluator()
+      import evaluator._
+      val testingMode = testingModeFor(name)
+      val testModule = testModuleOf(module)
       def test[T](selector: (TestModule & JavaModule) => Task.Named[T]): Option[Task.Named[T]] =
         testModule.map(selector)
 
