@@ -192,6 +192,7 @@ function checkLogsForRetry() {
     echo "OutOfMemoryError when building modules in parallel, would retry building modules sequentially"
     parallelModules=false
     shouldRetry=true
+    retryIsFree=true
     return 0
   fi
 
@@ -253,7 +254,7 @@ function retryBuild() {
     checkLogsForRetry
     if [[ "$shouldRetry" == "true" ]]; then
       if [[ "$retryIsFree" == "true" ]]; then
-        echo "Retrying rate limited build, retry $rateLimitRetries/$OPENCB_RATE_LIMIT_MAX_RETRIES"
+        echo "Retrying build (not counted), rate limit retries $rateLimitRetries/$OPENCB_RATE_LIMIT_MAX_RETRIES, parallel modules:$parallelModules"
       else
         retry=$((retry + 1))
         echo "Retrying build, retry $retry/$maxRetries, force Scala version:$forceScalaVersion, unshallowed for dynver:$unshallowedForDynver"

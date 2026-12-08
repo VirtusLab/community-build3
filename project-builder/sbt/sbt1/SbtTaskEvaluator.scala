@@ -21,31 +21,12 @@ class SbtTaskEvaluator(val project: ProjectRef, private var state: State)
         result.toEither match {
           case Right(value) => EvalResult.Value(value, tookMs)
           case Left(incomplete) =>
-            val causes = getAllDirectCauses(incomplete)
+            val causes = TaskFailures.directCauses(incomplete)
             EvalResult.Failure(causes, tookMs)
         }
       }
   }
 
-  private def getAllDirectCauses(incomplete: Incomplete): List[Throwable] = {
-    val Limit = 10
-    @scala.annotation.tailrec
-    def loop(
-        incomplete: List[Incomplete],
-        acc: List[Throwable]
-    ): List[Throwable] = {
-      incomplete match {
-        case Nil                     => acc
-        case _ if acc.length > Limit => acc
-        case head :: tail =>
-          loop(
-            incomplete = tail ::: head.causes.toList,
-            acc = acc ::: head.directCause.toList
-          )
-      }
-    }
-    loop(incomplete :: Nil, Nil)
-  }
 }
 
 object WithExtractedScala3Suffix {
