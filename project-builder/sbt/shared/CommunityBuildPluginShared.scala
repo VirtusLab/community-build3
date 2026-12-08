@@ -426,6 +426,13 @@ trait CommunityBuildPluginShared extends AutoPlugin {
         )
       }
 
+      if (isMigratingBuild) {
+        // Docs are not part of a migration build's outcome; generating them for large builds
+        // (e.g. tapir) can push the migration and the final build past the time limit
+        val refs = sbt.Project.extract(cState).structure.allProjectRefs
+        cState = cState.appendWithSession(refs.map(ref => (ref / Compile / doc / sources) := Nil))
+      }
+
       val extracted = sbt.Project.extract(cState)
       val s = extracted.structure
       val refsByName = s.allProjectRefs.map(r => r.project -> r).toMap
