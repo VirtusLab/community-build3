@@ -52,8 +52,10 @@ class Scaladex:
     */
   private val SearchPageDelayMs = 500
 
-  /** Floor between successful calls. A cold run lists ~2k projects; faster than this trips Cloudflare 429s. */
-  private val MinGapMs = 350
+  /** Floor between successful calls. Cloudflare sustains about one call per 1.5s: at a lower gap the
+    * 2026-12-07 plan run got a 429 every ~60 calls, and starting at 350ms tripped six 429s in a row.
+    */
+  private val MinGapMs = 1500
   private val MaxGapMs = 15_000
   private val MaxAttempts = 4
   private val CircuitAfter = 8
@@ -96,9 +98,12 @@ class Scaladex:
           Fetch.Transport(err)
     }
 
+  /** Geometric decay: ~20 calls from the 15s ceiling back to the floor. The old linear 25ms per call
+    * needed ~590 calls, which kept the gap above 3s for the first 76 minutes of the plan run.
+    */
   private def recordSuccess(): Unit =
     consecutiveFailures.set(0)
-    val decayed = math.max(MinGapMs, gapMs.get() - 25)
+    val decayed = math.max(MinGapMs, gapMs.get() * 7 / 8)
     gapMs.set(decayed)
     nextRequestAtMs.set(System.currentTimeMillis() + decayed)
 
