@@ -15,4 +15,11 @@ object SbtAdapterSupport {
     module.platformOpt
       .orElse((ref / Keys.platform).get(structure.data))
       .filterNot(_ == sbt.librarymanagement.Platform.jvm)
+
+  // Task defined for the key in the scope (with delegation), as used by the task engine
+  def taskDefinition[T](
+      structure: sbt.internal.BuildStructure,
+      scope: Scope,
+      key: sbt.internal.util.AttributeKey[Task[T]]
+  ): Option[Task[T]] = structure.data.get(Def.ScopedKey(scope, key))
 }
