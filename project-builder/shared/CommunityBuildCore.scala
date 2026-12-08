@@ -144,9 +144,8 @@ object Scala3CommunityBuild {
       crossScalaVersions: Seq[String]
   ) {
     lazy val toJson = {
-      def quoted(v: String) = "\"" + v + "\""
       s"""{
-      |  "crossScalaVersions": [${crossScalaVersions.map(quoted).mkString(", ")}]
+      |  "crossScalaVersions": [${crossScalaVersions.map(SummaryJson.string).mkString(", ")}]
       |}""".mkString
     }
   }
@@ -169,7 +168,7 @@ object Scala3CommunityBuild {
     }
     lazy val toJson = {
       s"""{
-       | "module": "$artifactName",
+       | "module": ${SummaryJson.string(artifactName)},
        | "compile": ${compile.toJson},
        | "doc": ${doc.toJson},
        | "test-compile": ${testsCompile.toJson},
@@ -239,7 +238,7 @@ object Scala3CommunityBuild {
   ) extends StepResult {
     def toJson = {
       val optionals = Seq(
-        sourceVersion.map(v => s""""sourceVersion": "$v"""")
+        sourceVersion.map(v => s""""sourceVersion": ${SummaryJson.string(v)}""")
       ).flatten
       val optionalsString =
         if (optionals.isEmpty) ""
@@ -325,7 +324,7 @@ object Scala3CommunityBuild {
       val byFrameworkJson = byFramework.toSeq
         .sortBy(_._1)
         .map { case (name, stats) =>
-          s"""{"framework": "$name", "stats": ${stats.toJson()}}"""
+          s"""{"framework": ${SummaryJson.string(name)}, "stats": ${stats.toJson()}}"""
         }
         .mkString("[", ",", "]")
       s"""{$commonJsonFields, ${overall.toJson(inlined =
@@ -369,16 +368,13 @@ object Scala3CommunityBuild {
     case object Failed extends Status("failed")
   }
 
-  sealed trait FailureContext {
-    def toJson: String
-  }
-  object FailureContext {
+  object SummaryJson {
     // Matches any ANSI escape sequence: CSI (colors, cursor moves, erase commands),
     // OSC (terminated by BEL or ST) and two-character escapes
     private val AnsiEscapePattern =
       "\\u001B(?:\\[[0-?]*[ -/]*[@-~]|\\][^\\u0007\\u001B]*(?:\\u0007|\\u001B\\\\)?|[@-Z\\\\-_])"
 
-    private def jsonString(value: String): String = {
+    def string(value: String): String = {
       val escaped = value
         .replaceAll(AnsiEscapePattern, "")
         .replace("\\", "\\\\")
@@ -388,14 +384,20 @@ object Scala3CommunityBuild {
         .replace("\t", "\\t")
       s""""$escaped""""
     }
+  }
+
+  sealed trait FailureContext {
+    def toJson: String
+  }
+  object FailureContext {
 
     case class WrongVersion(expected: String, actual: String) extends FailureContext {
       override def toJson: String =
-        s"""{"type": "wrongVersion", "expected": ${jsonString(expected)}, "actual": ${jsonString(actual)}}"""
+        s"""{"type": "wrongVersion", "expected": ${SummaryJson.string(expected)}, "actual": ${SummaryJson.string(actual)}}"""
     }
     case class BuildError(reasons: List[String]) extends FailureContext {
       override def toJson: String = {
-        val reasonsArray = reasons.distinct.map(jsonString).mkString("[", ", ", "]")
+        val reasonsArray = reasons.distinct.map(SummaryJson.string).mkString("[", ", ", "]")
         s"""{"type": "buildError", "reasons": $reasonsArray}"""
       }
     }
@@ -405,6 +407,12 @@ object Scala3CommunityBuild {
     type Milliseconds = Int
     sealed trait EvalResult[+T] {
       def evalTime: Milliseconds
+
+      def isOk: Boolean = this.isInstanceOf[EvalResult.Value[_]]
+      def getOrElse[U >: T](default: => U): U = this match {
+        case EvalResult.Value(value, _) => value
+        case _                          => default
+      }
 
       def map[U](fn: T => U): EvalResult[U] = this match {
         case EvalResult.Value(value, tookMs) => EvalResult.Value(fn(value), tookMs)
@@ -452,7 +460,7 @@ object Scala3CommunityBuild {
     def evalAsDependencyOf[T](
         dependencies: EvalResult[_]*
     )(task: Task[T]): EvalResult[T] = {
-      val shouldSkip = dependencies.exists(!_.isInstanceOf[EvalResult.Value[_]])
+      val shouldSkip = dependencies.exists(!_.isOk)
       if (shouldSkip) EvalResult.Skipped
       else eval(task)
     }

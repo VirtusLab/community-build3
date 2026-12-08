@@ -90,6 +90,8 @@ excludedCompilerPluginOptPrefixes=(
 
 shouldRetry=false
 forceScalaVersion=false
+# runBuild evaluates independent modules in parallel, unless disabled
+parallelModules="${OPENCB_SBT_PARALLEL:-true}"
 unshallowedForDynver=false
 appendScalacOptions="${extraScalacOptions},-Wconf:msg=can be rewritten automatically under:s"
 removeScalacOptions="${disabledScalacOption}"
@@ -130,7 +132,7 @@ function runSbt() {
     cmdFile="$(mktemp "${TMPDIR:-/tmp}/opencb-sbt-cmds.XXXXXX")"
     printf '%s\n' "${sbtCommands[@]}" >"$cmdFile"
     timeout 6600 \
-      sbt ${sbtSettings[@]} \
+      sbt ${sbtSettings[@]} "-Dcommunitybuild.parallel=$parallelModules" \
       "< $cmdFile" 2>&1 | tee $logFile
     exit_code=${PIPESTATUS[0]}
     rm -f "$cmdFile"
@@ -141,7 +143,7 @@ function runSbt() {
     fi
   else
     timeout 6600 \
-      sbt ${sbtSettings[@]} \
+      sbt ${sbtSettings[@]} "-Dcommunitybuild.parallel=$parallelModules" \
       "--batch" \
       "${sbtCommands[@]}" 2>&1 | tee $logFile
     exit_code=${PIPESTATUS[0]}
@@ -185,6 +187,15 @@ function checkLogsForRetry() {
     echo "Build timeouts: $buildTimeouts, would not try to restart"
   fi
   
+  # Modules built in parallel need more memory than one at a time, retry them sequentially
+  if [ "$parallelModules" = true ] && grep -qF 'java.lang.OutOfMemoryError' -- "$logFile"; then
+    echo "OutOfMemoryError when building modules in parallel, would retry building modules sequentially"
+    parallelModules=false
+    shouldRetry=true
+    retryIsFree=true
+    return 0
+  fi
+
   # Failed to download artifacts
 if grep -qF -e 'sbt.librarymanagement.ResolveException' \
             -e 'coursier.error.FetchError$DownloadingArtifacts' \
@@ -243,7 +254,7 @@ function retryBuild() {
     checkLogsForRetry
     if [[ "$shouldRetry" == "true" ]]; then
       if [[ "$retryIsFree" == "true" ]]; then
-        echo "Retrying rate limited build, retry $rateLimitRetries/$OPENCB_RATE_LIMIT_MAX_RETRIES"
+        echo "Retrying build (not counted), rate limit retries $rateLimitRetries/$OPENCB_RATE_LIMIT_MAX_RETRIES, parallel modules:$parallelModules"
       else
         retry=$((retry + 1))
         echo "Retrying build, retry $retry/$maxRetries, force Scala version:$forceScalaVersion, unshallowed for dynver:$unshallowedForDynver"

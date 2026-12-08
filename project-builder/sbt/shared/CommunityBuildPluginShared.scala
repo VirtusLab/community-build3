@@ -24,6 +24,11 @@ trait CommunityBuildPluginShared extends AutoPlugin {
 
   val runBuild = inputKey[Unit]("")
   val moduleMappings = inputKey[Unit]("")
+  // Evaluates the task graph planned by runBuild for a parallel build of all modules.
+  // @transient: must never be cached (sbt 2), its value is set right before evaluation.
+  @transient
+  val runPlannedBuild = taskKey[Unit]("Internal OpenCB task, evaluated by runBuild")
+  private val plannedBuild = new java.util.concurrent.atomic.AtomicReference[Task[Unit]]()
 
   import complete.DefaultParsers._
 
@@ -582,7 +587,8 @@ trait CommunityBuildPluginShared extends AutoPlugin {
         moduleIds.get(key).orElse(originalModuleIds.get(key))
       }
 
-      var coordinateEdgeCount = 0
+      // in-build dependencies only through libraryDependencies, consumers need them published locally
+      val coordinateDeps = mutable.Map.empty[ProjectRef, Set[ProjectRef]].withDefaultValue(Set.empty)
       val projectDeps = s.allProjectPairs.map { case (rp, ref) =>
         val dependsOnDeps = rp.dependencies.map(_.project)
         val sv = (ref / scalaVersion).get(s.data).getOrElse(scalaVersionArg)
@@ -592,10 +598,10 @@ trait CommunityBuildPluginShared extends AutoPlugin {
           .flatMap(dep => resolveInBuildDep(ref, dep, sv, sbv))
           .filterNot(_ == ref)
           .distinct
-        val added = libraryDeps.filterNot(dependsOnDeps.contains)
-        coordinateEdgeCount += added.size
+        coordinateDeps(ref) = libraryDeps.filterNot(dependsOnDeps.contains).toSet
         ref -> (dependsOnDeps ++ libraryDeps).distinct
       }.toMap
+      val coordinateEdgeCount = coordinateDeps.values.map(_.size).sum
       if (coordinateEdgeCount > 0) {
         println(
           s"OpenCB::Added $coordinateEdgeCount build-order edge(s) from in-build libraryDependencies"
@@ -617,131 +623,290 @@ trait CommunityBuildPluginShared extends AutoPlugin {
       val allToBuild = flatten(topLevelProjects, topLevelProjects)
       println("Projects: " + allToBuild.map(_.project))
 
-      val buildOrder = topologicalBuildOrder(allToBuild, projectDeps)
-      val compileOkByProject = mutable.Map.empty[ProjectRef, Boolean]
+      val (buildOrder, hasCycle) = topologicalBuildOrder(allToBuild, projectDeps)
+      def inBuildDeps(r: ProjectRef): Seq[ProjectRef] =
+        projectDeps.getOrElse(r, Nil).filter(allToBuild.contains)
 
-      val projectsBuildResults = buildOrder.zipWithIndex.map { case (r, idx) =>
-        val evaluator = new SbtTaskEvaluator(r, cState)
-        val s = sbt.Project.extract(cState).structure
-        val projectName = (r / moduleName).get(s.data).get
-
-        val failedInBuildDeps = projectDeps
-          .getOrElse(r, Nil)
-          .filter(allToBuild.contains)
-          .filter(dep => compileOkByProject.get(dep).contains(false))
-        if (failedInBuildDeps.nonEmpty) {
-          val failedNames = failedInBuildDeps.map(_.project).sorted.mkString(", ")
-          println(
-            s"Skipping build for $r ($projectName): dependency compile did not succeed ($failedNames)... [$idx/${buildOrder.size}]"
-          )
-          val skipCtx = Some(
+      def projectNameOf(r: ProjectRef): String = (r / moduleName).get(s.data).get
+      def overrideSettingsFor(projectName: String): Option[ProjectOverrides] = {
+        val overrides = config.projects.overrides
+        overrides
+          .get(projectName)
+          .orElse {
+            overrides.collectFirst {
+              // No Regex.matches in Scala 2.12
+              // Exclude cases when excluded name is a prefix of other projects
+              case (key, value)
+                  if key.r.findFirstIn(projectName).isDefined &&
+                    !projectName.startsWith(key) =>
+                value
+            }
+          }
+      }
+      def testingModeFor(projectName: String): TestingMode = testingModeForBuild(
+        overrideSettingsFor(projectName).flatMap(_.tests).getOrElse(config.tests)
+      )
+      def crossScalaVersionsOf(r: ProjectRef) = projectCrossScalaVersions.getOrElse(r.project, Nil)
+      def skippedModule(
+          r: ProjectRef,
+          projectName: String,
+          idx: Int,
+          failedDeps: Seq[ProjectRef]
+      ): ModuleBuildResults = {
+        val failedNames = failedDeps.map(_.project).sorted.mkString(", ")
+        println(
+          s"Skipping build for $r ($projectName): dependency compile did not succeed ($failedNames)... [$idx/${buildOrder.size}]"
+        )
+        ModuleBuildResults.skippedDueToFailedDependencies(
+          artifactName = projectName,
+          compileSkipContext = Some(
             FailureContext.BuildError(
               List(
                 s"Skipped because these community-build dependency module(s) did not compile successfully: $failedNames"
               )
             )
-          )
-          compileOkByProject(r) = false
-          ModuleBuildResults.skippedDueToFailedDependencies(
-            artifactName = projectName,
-            compileSkipContext = skipCtx,
-            crossScalaVersions = projectCrossScalaVersions.getOrElse(r.project, Nil)
-          )
-        } else {
-          println(s"Starting build for $r ($projectName)... [$idx/${buildOrder.size}]")
+          ),
+          crossScalaVersions = crossScalaVersionsOf(r)
+        )
+      }
+      def logModuleStart(r: ProjectRef, projectName: String, idx: Int, scalacOptions: Seq[String]): Unit =
+        println(
+          s"Starting build for $r ($projectName)... [$idx/${buildOrder.size}]\n" +
+            s"Compile scalacOptions: ${scalacOptions.mkString(", ")}"
+        )
+      def moduleResults(
+          r: ProjectRef,
+          projectName: String,
+          scalacOptions: Seq[String],
+          compileResult: EvalResult[CompileAnalysis],
+          docsResult: EvalResult[File],
+          testsCompileResult: EvalResult[CompileAnalysis],
+          tested: Tested,
+          publishResult: EvalResult[Unit]
+      ) = ModuleBuildResults(
+        artifactName = projectName,
+        compile = collectCompileResult(compileResult, scalacOptions),
+        doc = DocsResult(docsResult),
+        testsCompile = collectCompileResult(testsCompileResult, scalacOptions),
+        testsExecute = collectTestResults(tested.execute, tested.definedTests, tested.frameworks),
+        publish = PublishResult(publishResult),
+        metadata = ModuleMetadata(crossScalaVersions = crossScalaVersionsOf(r))
+      )
 
-          val overrideSettings = {
-            val overrides = config.projects.overrides
-            overrides
-              .get(projectName)
-              .orElse {
-                overrides.collectFirst {
-                  // No Regex.matches in Scala 2.12
-                  // Exclude cases when excluded name is a prefix of other projects
-                  case (key, value)
-                      if key.r.findFirstIn(projectName).isDefined &&
-                        !projectName.startsWith(key) =>
-                    value
-                }
-              }
-          }
-          import evaluator._
-          val scalacOptions = eval(Compile / Keys.scalacOptions) match {
-            case EvalResult.Value(settings, _) => settings
-            case _                             => Nil
-          }
-          println(s"Compile scalacOptions: ${scalacOptions.mkString(", ")}")
-          val isMigrating = isMigratingBuild
-          if (isMigrating) {
-            println(
-              "Migration rewrite build detected: skipping test execution, tolerating doc and publish failures"
-            )
-          }
-          val testingMode = testingModeForBuild(
-            overrideSettings.flatMap(_.tests).getOrElse(config.tests)
-          )
-          def mayRetry[T](task: TaskKey[T])(
-              evaluate: TaskKey[T] => EvalResult[T]
-          ): EvalResult[T] = evaluate(task) match {
-            case EvalResult.Failure(reasons, _) if reasons.exists {
-                  case ex: AssertionError =>
-                    ex.getMessage.contains("overlapping patches")
-                  case _ => false
-                } =>
-              evaluate(task)
-            case result => result
-          }
-          val compileResult = mayRetry(Compile / compile)(eval)
+      val isMigrating = isMigratingBuild
+      if (isMigrating) {
+        println(
+          "Migration rewrite build detected: skipping test execution, tolerating doc and publish failures"
+        )
+      }
 
-          val shouldBuildDocs = eval(Compile / doc / skip) match {
-            case EvalResult.Value(skip, _) => skip
-            case _                         => false
-          }
-          val docsResult = mayRetry(Compile / doc) {
-            evalWhen(shouldBuildDocs, compileResult)
-          }
+      // Original strategy: each module and each of its steps is a separate task-engine run, one
+      // module after another. Kept for migration rewrite builds: -rewrite patches sources in place
+      // and projects can share source directories (e.g. sbt-projectmatrix JVM/JS/Native variants),
+      // so compiling them concurrently could corrupt the rewritten files.
+      def buildSequentially(): Seq[ModuleBuildResults] = {
+        val compileOkByProject = mutable.Map.empty[ProjectRef, Boolean]
+        buildOrder.zipWithIndex.map { case (r, idx) =>
+          val evaluator = new SbtTaskEvaluator(r, cState)
+          val projectName = projectNameOf(r)
 
-          val testsCompileResult = mayRetry(Test / compile) {
-            evalWhen(testingMode != TestingMode.Disabled, compileResult)
-          }
-          // Introduced to fix publishing artifact locally in scala-debug-adapter
-          lazy val testOptionsResult = eval(Test / testOptions)
-          val testsExecuteResult =
-            evalWhen(
-              testingMode == TestingMode.Full,
+          val failedInBuildDeps =
+            inBuildDeps(r).filter(dep => compileOkByProject.get(dep).contains(false))
+          if (failedInBuildDeps.nonEmpty) {
+            compileOkByProject(r) = false
+            skippedModule(r, projectName, idx, failedInBuildDeps)
+          } else {
+            import evaluator._
+            val scalacOptions = eval(Compile / Keys.scalacOptions).getOrElse(Nil)
+            logModuleStart(r, projectName, idx, scalacOptions)
+            val testingMode = testingModeFor(projectName)
+            def mayRetry[T](task: TaskKey[T])(
+                evaluate: TaskKey[T] => EvalResult[T]
+            ): EvalResult[T] = evaluate(task) match {
+              case EvalResult.Failure(reasons, _) if reasons.exists {
+                    case ex: AssertionError =>
+                      ex.getMessage.contains("overlapping patches")
+                    case _ => false
+                  } =>
+                evaluate(task)
+              case result => result
+            }
+            val compileResult = mayRetry(Compile / compile)(eval)
+
+            // Note: the value of doc/skip (and publish/skip below) is used as the predicate as-is
+            val shouldBuildDocs = eval(Compile / doc / skip).getOrElse(false)
+            val docsResult = mayRetry(Compile / doc) {
+              evalWhen(shouldBuildDocs, compileResult)
+            }
+
+            val testsCompileResult = mayRetry(Test / compile) {
+              evalWhen(testingMode != TestingMode.Disabled, compileResult)
+            }
+            // Introduced to fix publishing artifact locally in scala-debug-adapter
+            lazy val testOptionsResult = eval(Test / testOptions)
+            val testsExecuteResult =
+              evalWhen(
+                testingMode == TestingMode.Full,
+                testsCompileResult,
+                testOptionsResult
+              )(
+                Test / executeTests
+              )
+            // definedTests would compile tests even when testing is disabled, evaluate it only when needed
+            val tested =
+              if (!testsExecuteResult.isOk) Tested.Skipped.copy(execute = testsExecuteResult)
+              else Tested(testsExecuteResult, eval(Test / definedTests), eval(Test / loadedTestFrameworks))
+
+            val shouldPublish = eval(Compile / publish / skip).getOrElse(false)
+            val publishResult = evalWhen(shouldPublish, compileResult)(Compile / publishLocal)
+
+            compileOkByProject(r) = compileResult.isOk
+            moduleResults(
+              r,
+              projectName,
+              scalacOptions,
+              compileResult,
+              docsResult,
               testsCompileResult,
-              testOptionsResult
-            )(
-              Test / executeTests
+              tested,
+              publishResult
             )
-
-          val shouldPublish = eval(Compile / publish / skip) match {
-            case EvalResult.Value(skip, _) => skip
-            case _                         => false
           }
-          val publishResult = PublishResult(
-            evalWhen(shouldPublish, compileResult)(Compile / publishLocal)
-          )
-
-          val built = ModuleBuildResults(
-            artifactName = projectName,
-            compile = collectCompileResult(compileResult, scalacOptions),
-            doc = DocsResult(docsResult),
-            testsCompile = collectCompileResult(testsCompileResult, scalacOptions),
-            testsExecute = collectTestResults(
-              testsExecuteResult,
-              eval(Test / definedTests),
-              eval(Test / loadedTestFrameworks)
-            ),
-            publish = publishResult,
-            metadata = ModuleMetadata(
-              crossScalaVersions = projectCrossScalaVersions.getOrElse(r.project, Nil)
-            )
-          )
-          compileOkByProject(r) = built.compile.status == Status.Ok
-          built
         }
       }
+
+      // All modules are evaluated in a single task-engine run, so sbt schedules modules whose
+      // dependencies are done concurrently (within its concurrentRestrictions) and every task,
+      // e.g. an upstream compile or the doc used by packageDoc, is evaluated once.
+      def buildInParallel(): Option[Seq[ModuleBuildResults]] = {
+        val planner = new ParallelBuildPlanner(s)
+        import planner._
+
+        final class ModuleNode(val ref: ProjectRef, val idx: Int) {
+          val projectName = projectNameOf(ref)
+          val testingMode = testingModeFor(projectName)
+
+          // In-build dependencies that did not compile, this module is skipped if there are any.
+          // Dependencies through in-build libraryDependencies must also be published locally first,
+          // dependsOn dependencies are ordered by sbt itself.
+          lazy val failedDeps: Task[Seq[ProjectRef]] =
+            sequence(inBuildDeps(ref).map { dep =>
+              val node = nodes(dep)
+              val gate = if (coordinateDeps(ref).contains(dep)) node.ready else node.compiledOk
+              gate.map(ok => if (ok) Nil else dep :: Nil)
+            }).map(_.flatten)
+          // scalacOptions can depend on update (compiler plugins), so it must wait for dependencies too
+          lazy val scalacOptions: Task[Seq[String]] =
+            failedDeps.flatMap {
+              case Seq() => step(ref / Compile / Keys.scalacOptions).map(_.getOrElse(Nil))
+              case _     => pure(Seq.empty[String])
+            }
+          lazy val compiled: Task[EvalResult[CompileAnalysis]] =
+            zip(failedDeps, scalacOptions).flatMap {
+              case (Seq(), options) =>
+                logModuleStart(ref, projectName, idx, options)
+                step(ref / Compile / compile)
+              case _ => pure[EvalResult[CompileAnalysis]](EvalResult.skipped)
+            }
+          lazy val compiledOk: Task[Boolean] = compiled.map(_.isOk)
+
+          private def whenCompiled[T](enabled: Task[Boolean])(
+              task: => Task[EvalResult[T]]
+          ): Task[EvalResult[T]] =
+            zip(compiledOk, enabled).flatMap {
+              case (true, true) => task
+              case _            => pure[EvalResult[T]](EvalResult.skipped)
+            }
+          lazy val docs: Task[EvalResult[File]] =
+            whenCompiled(step(ref / Compile / doc / skip).map(_.getOrElse(false)))(
+              step(ref / Compile / doc)
+            )
+          lazy val testsCompiled: Task[EvalResult[CompileAnalysis]] =
+            whenCompiled(pure(testingMode != TestingMode.Disabled))(step(ref / Test / compile))
+          lazy val published: Task[EvalResult[Unit]] =
+            whenCompiled(step(ref / Compile / publish / skip).map(_.getOrElse(false)))(
+              step(ref / Compile / publishLocal)
+            )
+          lazy val ready: Task[Boolean] = zip(compiledOk, published).map(_._1)
+
+          // Test execution is chained after the previous module's tests, so at most one module
+          // runs its tests at a time, as in sequential builds (tests may bind ports, use shared files...)
+          def tested(previous: Task[Any]): Task[Tested] =
+            zip(previous, testsCompiled).flatMap {
+              case (_, testsCompileResult)
+                  if testingMode == TestingMode.Full && testsCompileResult.isOk =>
+                step(ref / Test / testOptions).flatMap {
+                  case testOptionsResult if !testOptionsResult.isOk => pure(Tested.Skipped)
+                  case _ =>
+                    step(ref / Test / executeTests).flatMap {
+                      case executed if !executed.isOk => pure(Tested.Skipped.copy(execute = executed))
+                      case executed =>
+                        zip(step(ref / Test / definedTests), step(ref / Test / loadedTestFrameworks))
+                          .map { case (defined, frameworks) => Tested(executed, defined, frameworks) }
+                    }
+                }
+              case _ => pure(Tested.Skipped)
+            }
+
+          def result(testedTask: Task[Tested]): Task[ModuleBuildResults] =
+            zip(
+              zip(zip(failedDeps, scalacOptions), zip(compiled, docs)),
+              zip(zip(testsCompiled, published), testedTask)
+            ).map {
+              case (((failed, _), _), _) if failed.nonEmpty =>
+                skippedModule(ref, projectName, idx, failed)
+              case (((_, options), (compileResult, docsResult)), ((testsCompileResult, publishResult), tested)) =>
+                moduleResults(
+                  ref,
+                  projectName,
+                  options,
+                  compileResult,
+                  docsResult,
+                  testsCompileResult,
+                  tested,
+                  publishResult
+                )
+            }
+        }
+        lazy val nodes: Map[ProjectRef, ModuleNode] =
+          buildOrder.zipWithIndex.map { case (r, idx) => r -> new ModuleNode(r, idx) }.toMap
+
+        val results = buildOrder
+          .foldLeft((pure(()): Task[Any], List.empty[Task[ModuleBuildResults]])) {
+            case ((previousTests, acc), r) =>
+              val node = nodes(r)
+              val testedTask = node.tested(previousTests)
+              (testedTask, node.result(testedTask) :: acc)
+          }
+          ._2
+          .reverse
+        val collected = new java.util.concurrent.atomic.AtomicReference[Seq[ModuleBuildResults]]()
+        val root = sequence(results).map(collected.set(_))
+        println(s"OpenCB::Building ${buildOrder.size} modules in parallel")
+        plannedBuild.set(root)
+        val evalResult =
+          try new SbtTaskEvaluator(buildOrder.head, cState).eval(runPlannedBuild)
+          finally plannedBuild.set(null)
+        evalResult match {
+          case EvalResult.Value(_, _) if collected.get() != null => Some(collected.get())
+          case other =>
+            System.err.println(
+              s"OpenCB::Parallel build failed unexpectedly, falling back to sequential build: ${other.toBuildError}"
+            )
+            None
+        }
+      }
+
+      // Set by build.sh (OPENCB_SBT_PARALLEL), it retries sequentially after OutOfMemoryError
+      val parallelBuildDisabled = sys.props.get("communitybuild.parallel").contains("false")
+      val useParallelBuild = buildOrder.nonEmpty && !hasCycle && !isMigrating && !parallelBuildDisabled
+      if (!useParallelBuild && buildOrder.nonEmpty)
+        println(
+          s"OpenCB::Building modules sequentially (migrating=$isMigrating, cycle=$hasCycle, parallel disabled=$parallelBuildDisabled)"
+        )
+      val projectsBuildResults =
+        (if (useParallelBuild) buildInParallel() else None)
+          .getOrElse(buildSequentially())
 
       val buildSummary = BuildSummary(projectsBuildResults)
       println(s"""
@@ -769,14 +934,20 @@ trait CommunityBuildPluginShared extends AutoPlugin {
       IO.write(communityStatusFile, buildStatus)
       if (hasFailedSteps) throw new ProjectBuildFailureException(failedModules)
     },
-    (runBuild / aggregate) := false
+    (runBuild / aggregate) := false,
+    runPlannedBuild := Def.taskDyn {
+      val planned = plannedBuild.get()
+      if (planned == null) sys.error("runPlannedBuild can only be evaluated by runBuild")
+      Def.valueStrict(planned)
+    }.value,
+    (runPlannedBuild / aggregate) := false
   )
 
   /** Project dependency order for the community-build subset: dependencies first when acyclic. */
   private def topologicalBuildOrder(
       nodes: Set[ProjectRef],
       deps: Map[ProjectRef, Seq[ProjectRef]]
-  ): List[ProjectRef] = {
+  ): (List[ProjectRef], Boolean) = {
     def inBuildDeps(ref: ProjectRef): Seq[ProjectRef] =
       deps.getOrElse(ref, Nil).filter(nodes.contains)
 
@@ -806,14 +977,14 @@ trait CommunityBuildPluginShared extends AutoPlugin {
       becameReady.sortBy(_.project).foreach(queue.enqueue(_))
     }
 
-    if (ordered.size == nodes.size) ordered.toList
+    if (ordered.size == nodes.size) (ordered.toList, false)
     else {
       val remaining = (nodes -- ordered.toSet).toSeq.sortBy(_.project)
       println(
         s"OpenCB::Project dependency graph has a cycle or missing edges among ${nodes.size} modules; " +
           s"${remaining.size} module(s) were not topologically ordered before dependents."
       )
-      ordered.toList ++ remaining
+      (ordered.toList ++ remaining, true)
     }
   }
 
@@ -884,5 +1055,68 @@ trait CommunityBuildPluginShared extends AutoPlugin {
       case EvalResult.Skipped =>
         CompileResult.skipped()
     }
+  }
+}
+
+/** Builds the task graph of a parallel build from the tasks defined in the build structure. Tasks
+  * obtained from the structure are the same instances sbt would use, so each is evaluated once
+  * per task-engine run.
+  */
+class ParallelBuildPlanner(structure: sbt.internal.BuildStructure) {
+  def pure[T](value: => T): Task[T] = sbt.std.TaskExtra.task(value)
+
+  def sequence[T](tasks: Seq[Task[T]]): Task[Seq[T]] =
+    sbt.std.TaskExtra.joinTasks(tasks.toList).join.map(_.toSeq)
+
+  /** Both tasks are scheduled together, unlike `a.flatMap(x => b.map(...))` */
+  def zip[A, B](a: Task[A], b: Task[B]): Task[(A, B)] =
+    sequence(Seq[Task[Either[A, B]]](a.map(Left(_)), b.map(Right(_)))).map {
+      case Seq(Left(x), Right(y)) => (x, y)
+      case other                  => sys.error(s"Unexpected zip result: $other")
+    }
+
+  /** Evaluates the task; failures are captured in the result, they never fail the whole graph. */
+  def step[T](key: TaskKey[T]): Task[EvalResult[T]] = {
+    val scope = Scope.replaceThis(Scope.Global.copy(project = key.scope.project))(key.scope)
+    SbtAdapterSupport.taskDefinition(structure, scope, key.key) match {
+      case None =>
+        val reason = TaskEvaluator.UnkownTaskException(key.toString())
+        pure[EvalResult[T]](EvalResult.Failure(reason :: Nil, 0))
+      case Some(definedTask) =>
+        pure(System.currentTimeMillis()).flatMap { start =>
+          definedTask.result.map { result =>
+            val tookMs = (System.currentTimeMillis() - start).toInt
+            result.toEither match {
+              case Right(value)     => EvalResult.Value(value, tookMs)
+              case Left(incomplete) => EvalResult.Failure(TaskFailures.directCauses(incomplete), tookMs)
+            }
+          }
+        }
+    }
+  }
+}
+/** Results of test execution with what is needed to collect per-framework stats */
+case class Tested(
+    execute: EvalResult[Any],
+    definedTests: EvalResult[Seq[sbt.TestDefinition]],
+    frameworks: EvalResult[Map[sbt.TestFramework, sbt.testing.Framework]]
+)
+object Tested {
+  val Skipped: Tested = Tested(EvalResult.skipped, EvalResult.skipped, EvalResult.skipped)
+}
+
+object TaskFailures {
+  /** Exceptions that caused the task failure, without the (very verbose) Incomplete wrappers */
+  def directCauses(incomplete: Incomplete): List[Throwable] = {
+    val Limit = 10
+    @scala.annotation.tailrec
+    def loop(incomplete: List[Incomplete], acc: List[Throwable]): List[Throwable] =
+      incomplete match {
+        case Nil                     => acc
+        case _ if acc.length > Limit => acc
+        case head :: tail =>
+          loop(tail ::: head.causes.toList, acc ::: head.directCause.toList)
+      }
+    loop(incomplete :: Nil, Nil)
   }
 }
