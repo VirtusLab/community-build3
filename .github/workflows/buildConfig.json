@@ -676,13 +676,69 @@
       ]
     }
   },
-  "acsgh/scala-common":{
-    "project":"acsgh/scala-common",
-    "repoUrl":"https://github.com/acsgh/scala-common.git",
-    "revision":"",
-    "version":"1.3.0",
-    "targets":"com.github.acsgh.common.scala%core",
-    "publishedScalaVersion":"3.0.0"
+  "achird-labs/rift-scala":{
+    "project":"achird-labs/rift-scala",
+    "repoUrl":"https://github.com/achird-labs/rift-scala.git",
+    "revision":"v0.4.0",
+    "version":"0.4.0",
+    "targets":"io.github.achird-labs%rift-scala-bridge io.github.achird-labs%rift-scala-cats io.github.achird-labs%rift-scala-cats-testkit io.github.achird-labs%rift-scala-circe io.github.achird-labs%rift-scala-fs2 io.github.achird-labs%rift-scala-kyo io.github.achird-labs%rift-scala-model io.github.achird-labs%rift-scala-pure io.github.achird-labs%rift-scala-zio io.github.achird-labs%rift-scala-zio-bdd io.github.achird-labs%rift-scala-zio-json io.github.achird-labs%rift-scala-zio-testkit",
+    "publishedScalaVersion":"3.3.7",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val scala3 = \"3.3.7\"",
+          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        "dev.zio::zio-test-junit:2.1.26",
+        "dev.zio::zio:2.1.26",
+        "dev.zio::zio-test-magnolia:2.1.26",
+        "dev.zio::zio-streams:2.1.26",
+        "dev.zio::zio-test-junit-engine:2.1.26",
+        "dev.zio::zio-managed:2.1.26",
+        "dev.zio::zio-internal-macros:2.1.26",
+        "dev.zio::zio-test-sbt:2.1.26",
+        "dev.zio::zio-stacktracer:2.1.26",
+        "dev.zio::zio-test-scalacheck:2.1.26",
+        "dev.zio::zio-test:2.1.26",
+        "dev.zio::zio-macros:2.1.26",
+        "dev.zio::zio-concurrent:2.1.26",
+        "dev.zio::zio-test-refined:2.1.26"
+      ]
+    }
   },
   "active-group/scalajasper":{
     "project":"active-group/scalajasper",
@@ -992,6 +1048,57 @@
         {
           "path":"build.sbt",
           "pattern":"val Scala3     = \"3.9.0\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "ahjohannessen/smithy4s-repro-lib":{
+    "project":"ahjohannessen/smithy4s-repro-lib",
+    "repoUrl":"https://github.com/ahjohannessen/smithy4s-repro-lib.git",
+    "revision":"v0.1.2",
+    "version":"0.1.2",
+    "targets":"io.github.ahjohannessen%s4s-lib",
+    "publishedScalaVersion":"3.2.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3 = \"3.2.1\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -2217,6 +2324,14 @@
       ]
     }
   },
+  "alexarchambault/class-path-inspector":{
+    "project":"alexarchambault/class-path-inspector",
+    "repoUrl":"https://github.com/alexarchambault/class-path-inspector.git",
+    "revision":"v0.1.1",
+    "version":"0.1.1",
+    "targets":"io.github.alexarchambault%class-path-inspector",
+    "publishedScalaVersion":"3.2.2"
+  },
   "alexarchambault/data-class":{
     "project":"alexarchambault/data-class",
     "repoUrl":"https://github.com/alexarchambault/data-class.git",
@@ -3160,6 +3275,14 @@
     "targets":"net.andimiller%decline-completion",
     "publishedScalaVersion":"3.3.0"
   },
+  "andimiller/enumerive":{
+    "project":"andimiller/enumerive",
+    "repoUrl":"https://github.com/andimiller/enumerive.git",
+    "revision":"1.0.0",
+    "version":"1.0.0",
+    "targets":"net.andimiller%enumerive-circe net.andimiller%enumerive-core net.andimiller%enumerive-tapir",
+    "publishedScalaVersion":"3.3.7"
+  },
   "andimiller/hedgehogs":{
     "project":"andimiller/hedgehogs",
     "repoUrl":"https://github.com/andimiller/hedgehogs.git",
@@ -3273,13 +3396,6 @@
         
       ]
     }
-  },
-  "andrzejressel/joiners":{
-    "project":"andrzejressel/joiners",
-    "repoUrl":"https://github.com/andrzejressel/joiners.git",
-    "revision":"v0.0.0.3",
-    "version":"0.0.0.3",
-    "targets":"pl.andrzejressel%joiners4s"
   },
   "andyglow/scala-jsonschema":{
     "project":"andyglow/scala-jsonschema",
@@ -3454,6 +3570,53 @@
     "version":"0.4.0",
     "targets":"com.github.andyglow%websocket-scala-client",
     "publishedScalaVersion":"3.0.0"
+  },
+  "anjunar/json-mapper":{
+    "project":"anjunar/json-mapper",
+    "repoUrl":"https://github.com/anjunar/json-mapper.git",
+    "revision":"",
+    "version":"1.2.0",
+    "targets":"com.anjunar%json-mapper com.anjunar%json-mapper-core",
+    "publishedScalaVersion":"3.3.8",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "ant8e/uuid4cats-effect":{
     "project":"ant8e/uuid4cats-effect",
@@ -4584,14 +4747,6 @@
       ]
     }
   },
-  "arauhala/booktest-scala":{
-    "project":"arauhala/booktest-scala",
-    "repoUrl":"https://github.com/arauhala/booktest-scala.git",
-    "revision":"v0.3.1",
-    "version":"0.3.1",
-    "targets":"io.github.arauhala%booktest-scala",
-    "publishedScalaVersion":"3.3.1"
-  },
   "argonaut-io/argonaut":{
     "project":"argonaut-io/argonaut",
     "repoUrl":"https://github.com/argonaut-io/argonaut.git",
@@ -4927,6 +5082,60 @@
       ],
       "sourcePatches":[
         
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "armanbilge/feral":{
+    "project":"armanbilge/feral",
+    "repoUrl":"https://github.com/armanbilge/feral.git",
+    "revision":"",
+    "version":"0.1-f497734",
+    "targets":"com.armanbilge%feral-core com.armanbilge%feral-lambda com.armanbilge%feral-lambda-api-gateway-proxy-http4s com.armanbilge%feral-lambda-cloudformation-custom-resource com.armanbilge%feral-lambda-events com.armanbilge%feral-lambda-natchez",
+    "publishedScalaVersion":"3.1.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          "com.armanbilge%feral-lambda-events",
+          "com.armanbilge%feral-lambda-natchez",
+          "com.armanbilge%feral-lambda-api-gateway-proxy-http4s",
+          "com.armanbilge%feral-core"
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3 = \"3.3.1\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
       ],
       "dependencyOverrides":[
         
@@ -6383,53 +6592,6 @@
       ]
     }
   },
-  "awfl-us/compiler-yaml":{
-    "project":"awfl-us/compiler-yaml",
-    "repoUrl":"https://github.com/awfl-us/compiler-yaml.git",
-    "revision":"v0.3.2",
-    "version":"0.3.2",
-    "targets":"us.awfl%compiler-yaml",
-    "publishedScalaVersion":"3.3.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "awfl-us/dsl":{
     "project":"awfl-us/dsl",
     "repoUrl":"https://github.com/awfl-us/dsl.git",
@@ -6495,6 +6657,53 @@
       },
       "java":{
         "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "awfl-us/workflows":{
+    "project":"awfl-us/workflows",
+    "repoUrl":"https://github.com/awfl-us/workflows.git",
+    "revision":"v0.3.1",
+    "version":"0.3.1",
+    "targets":"us.awfl%workflows",
+    "publishedScalaVersion":"3.4.2",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
       },
       "sbt":{
         "commands":[
@@ -6939,14 +7148,6 @@
       ]
     }
   },
-  "beangle/cache":{
-    "project":"beangle/cache",
-    "repoUrl":"https://github.com/beangle/cache.git",
-    "revision":"v0.1.7",
-    "version":"0.1.7",
-    "targets":"org.beangle.cache%beangle-cache-api org.beangle.cache%beangle-cache-caffeine org.beangle.cache%beangle-cache-ehcache org.beangle.cache%beangle-cache-jgroups org.beangle.cache%beangle-cache-redis",
-    "publishedScalaVersion":"3.3.1"
-  },
   "beangle/commons":{
     "project":"beangle/commons",
     "repoUrl":"https://github.com/beangle/commons.git",
@@ -7052,14 +7253,6 @@
         
       ]
     }
-  },
-  "beangle/web":{
-    "project":"beangle/web",
-    "repoUrl":"https://github.com/beangle/web.git",
-    "revision":"v0.4.10",
-    "version":"0.4.10",
-    "targets":"org.beangle.web%beangle-web-action org.beangle.web%beangle-web-servlet",
-    "publishedScalaVersion":"3.3.1"
   },
   "beangle/webmvc":{
     "project":"beangle/webmvc",
@@ -7210,13 +7403,60 @@
       ]
     }
   },
-  "bilal-fazlani/jslt-parser":{
-    "project":"bilal-fazlani/jslt-parser",
-    "repoUrl":"https://github.com/bilal-fazlani/jslt-parser.git",
-    "revision":"v0.0.8",
-    "version":"0.0.8",
-    "targets":"com.bilal-fazlani%jslt-parser",
+  "bilal-fazlani/circe-json-schema":{
+    "project":"bilal-fazlani/circe-json-schema",
+    "repoUrl":"https://github.com/bilal-fazlani/circe-json-schema.git",
+    "revision":"v0.4.3",
+    "version":"0.4.3",
+    "targets":"com.bilal-fazlani%circe-json-schema",
     "publishedScalaVersion":"3.2.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"compile-only",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "bilal-fazlani/csv-codec":{
+    "project":"bilal-fazlani/csv-codec",
+    "repoUrl":"https://github.com/bilal-fazlani/csv-codec.git",
+    "revision":"v0.2.2",
+    "version":"0.2.2",
+    "targets":"com.bilal-fazlani%csv-codec",
+    "publishedScalaVersion":"3.2.2",
     "config":{
       "projects":{
         "exclude":[
@@ -7252,25 +7492,59 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val scala3Version = \"3.2.0\"",
+          "pattern":"val scala3Version = \"3.2.2\"",
           "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
         }
       ],
       "dependencyOverrides":[
-        "dev.zio::zio-test-junit:2.1.26",
-        "dev.zio::zio:2.1.26",
-        "dev.zio::zio-test-magnolia:2.1.26",
-        "dev.zio::zio-streams:2.1.26",
-        "dev.zio::zio-test-junit-engine:2.1.26",
-        "dev.zio::zio-managed:2.1.26",
-        "dev.zio::zio-internal-macros:2.1.26",
-        "dev.zio::zio-test-sbt:2.1.26",
-        "dev.zio::zio-stacktracer:2.1.26",
-        "dev.zio::zio-test-scalacheck:2.1.26",
-        "dev.zio::zio-test:2.1.26",
-        "dev.zio::zio-macros:2.1.26",
-        "dev.zio::zio-concurrent:2.1.26",
-        "dev.zio::zio-test-refined:2.1.26"
+        
+      ]
+    }
+  },
+  "bilal-fazlani/rainbowcli":{
+    "project":"bilal-fazlani/rainbowcli",
+    "repoUrl":"https://github.com/bilal-fazlani/rainbowcli.git",
+    "revision":"v3.0.1",
+    "version":"3.0.1",
+    "targets":"com.bilal-fazlani%rainbowcli",
+    "publishedScalaVersion":"3.1.3",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
       ]
     }
   },
@@ -8035,14 +8309,6 @@
         "dev.zio::zio-test-refined:2.1.26"
       ]
     }
-  },
-  "bp3r/jsonrpc2":{
-    "project":"bp3r/jsonrpc2",
-    "repoUrl":"https://github.com/bp3r/jsonrpc2.git",
-    "revision":"",
-    "version":"0.1.0",
-    "targets":"io.github.bp3r%jsonrpc2",
-    "publishedScalaVersion":"3.1.3"
   },
   "bpholt/java-time-literals":{
     "project":"bpholt/java-time-literals",
@@ -9385,6 +9651,53 @@
       ]
     }
   },
+  "chili-piper/scala-quartz":{
+    "project":"chili-piper/scala-quartz",
+    "repoUrl":"https://github.com/chili-piper/scala-quartz.git",
+    "revision":"v0.4.13",
+    "version":"0.4.13",
+    "targets":"com.chilipiper%scala-quartz",
+    "publishedScalaVersion":"3.3.7",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "chrisnappin/play-recaptcha":{
     "project":"chrisnappin/play-recaptcha",
     "repoUrl":"https://github.com/chrisnappin/play-recaptcha.git",
@@ -10266,6 +10579,14 @@
       ]
     }
   },
+  "clulab/nxmlreader":{
+    "project":"clulab/nxmlreader",
+    "repoUrl":"https://github.com/clulab/nxmlreader.git",
+    "revision":"",
+    "version":"0.2.0",
+    "targets":"org.clulab%nxmlreader",
+    "publishedScalaVersion":"3.1.3"
+  },
   "clulab/processors":{
     "project":"clulab/processors",
     "repoUrl":"https://github.com/clulab/processors.git",
@@ -10333,52 +10654,13 @@
       ]
     }
   },
-  "codacy/scalaj-http":{
-    "project":"codacy/scalaj-http",
-    "repoUrl":"https://github.com/codacy/scalaj-http.git",
-    "revision":"",
-    "version":"2.5.0",
-    "targets":"com.codacy%scalaj-http",
-    "publishedScalaVersion":"3.1.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"compile-only",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
+  "codacy/kamon-http4s":{
+    "project":"codacy/kamon-http4s",
+    "repoUrl":"https://github.com/codacy/kamon-http4s.git",
+    "revision":"0.1.2",
+    "version":"0.1.2",
+    "targets":"com.codacy%kamon-http4s-0.23",
+    "publishedScalaVersion":"3.3.3"
   },
   "codedx/mapk":{
     "project":"codedx/mapk",
@@ -12734,53 +13016,6 @@
       ]
     }
   },
-  "cozydev-pink/textmogrify":{
-    "project":"cozydev-pink/textmogrify",
-    "repoUrl":"https://github.com/cozydev-pink/textmogrify.git",
-    "revision":"v0.0.8",
-    "version":"0.0.8",
-    "targets":"pink.cozydev%textmogrify-docs pink.cozydev%textmogrify-lucene",
-    "publishedScalaVersion":"3.3.5",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "cquiroz/kuyfi":{
     "project":"cquiroz/kuyfi",
     "repoUrl":"https://github.com/cquiroz/kuyfi.git",
@@ -13736,6 +13971,61 @@
       ]
     }
   },
+  "dacr/json2props":{
+    "project":"dacr/json2props",
+    "repoUrl":"https://github.com/dacr/json2props.git",
+    "revision":"v1.0.2",
+    "version":"1.0.2",
+    "targets":"fr.janalyse%json2props",
+    "publishedScalaVersion":"3.5.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "dacr/lorem-ipsum-server-akkahttp":{
+    "project":"dacr/lorem-ipsum-server-akkahttp",
+    "repoUrl":"https://github.com/dacr/lorem-ipsum-server-akkahttp.git",
+    "revision":"v2.0.0",
+    "version":"2.0.0",
+    "targets":"fr.janalyse%lorem-ipsum-server-akkahttp",
+    "publishedScalaVersion":"3.10.1"
+  },
   "dacr/naturalsort":{
     "project":"dacr/naturalsort",
     "repoUrl":"https://github.com/dacr/naturalsort.git",
@@ -13848,53 +14138,6 @@
         "dev.zio::zio-macros:2.1.26",
         "dev.zio::zio-concurrent:2.1.26",
         "dev.zio::zio-test-refined:2.1.26"
-      ]
-    }
-  },
-  "dacr/split":{
-    "project":"dacr/split",
-    "repoUrl":"https://github.com/dacr/split.git",
-    "revision":"v1.0.2",
-    "version":"1.0.2",
-    "targets":"fr.janalyse%split",
-    "publishedScalaVersion":"3.5.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
       ]
     }
   },
@@ -14179,6 +14422,14 @@
         
       ]
     }
+  },
+  "daghemberg/paut-program":{
+    "project":"daghemberg/paut-program",
+    "repoUrl":"https://github.com/daghemberg/paut-program.git",
+    "revision":"",
+    "version":"0.1.4",
+    "targets":"io.github.daghemberg%paut-program",
+    "publishedScalaVersion":"3.2.0"
   },
   "danbills/iron-mcp":{
     "project":"danbills/iron-mcp",
@@ -15835,53 +16086,6 @@
       ]
     }
   },
-  "davenverse/natchez-local":{
-    "project":"davenverse/natchez-local",
-    "repoUrl":"https://github.com/davenverse/natchez-local.git",
-    "revision":"v0.3.0",
-    "version":"0.3.0",
-    "targets":"io.chrisdavenport%natchez-local",
-    "publishedScalaVersion":"3.3.8",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "davenverse/natchez-rediculous":{
     "project":"davenverse/natchez-rediculous",
     "repoUrl":"https://github.com/davenverse/natchez-rediculous.git",
@@ -17194,8 +17398,8 @@
   "disneystreaming/alloy":{
     "project":"disneystreaming/alloy",
     "repoUrl":"https://github.com/disneystreaming/alloy.git",
-    "revision":"v0.3.42",
-    "version":"0.3.42",
+    "revision":"v0.3.43",
+    "version":"0.3.43",
     "targets":"com.disneystreaming.alloy%alloy-openapi",
     "publishedScalaVersion":"3.3.7",
     "config":{
@@ -17462,6 +17666,14 @@
         
       ]
     }
+  },
+  "dmytromitin/allow-experimental":{
+    "project":"dmytromitin/allow-experimental",
+    "repoUrl":"https://github.com/dmytromitin/allow-experimental.git",
+    "revision":"v0.1.0",
+    "version":"0.1.0",
+    "targets":"com.github.dmytromitin%allow-experimental-annotation",
+    "publishedScalaVersion":"3.3.8"
   },
   "dmytromitin/quasiquotes-scala3":{
     "project":"dmytromitin/quasiquotes-scala3",
@@ -19256,13 +19468,65 @@
     "targets":"io.github.edadma%csv",
     "publishedScalaVersion":"3.7.1"
   },
-  "edadma/dllist":{
-    "project":"edadma/dllist",
-    "repoUrl":"https://github.com/edadma/dllist.git",
-    "revision":"",
-    "version":"0.0.8",
-    "targets":"io.github.edadma%dllist",
-    "publishedScalaVersion":"3.8.4"
+  "edadma/highlighter":{
+    "project":"edadma/highlighter",
+    "repoUrl":"https://github.com/edadma/highlighter.git",
+    "revision":"v0.0.10",
+    "version":"0.0.10",
+    "targets":"io.github.edadma%highlighter",
+    "publishedScalaVersion":"3.8.4",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        "dev.zio::zio-test-junit:2.1.26",
+        "dev.zio::zio:2.1.26",
+        "dev.zio::zio-test-magnolia:2.1.26",
+        "dev.zio::zio-streams:2.1.26",
+        "dev.zio::zio-test-junit-engine:2.1.26",
+        "dev.zio::zio-managed:2.1.26",
+        "dev.zio::zio-internal-macros:2.1.26",
+        "dev.zio::zio-test-sbt:2.1.26",
+        "dev.zio::zio-stacktracer:2.1.26",
+        "dev.zio::zio-test-scalacheck:2.1.26",
+        "dev.zio::zio-test:2.1.26",
+        "dev.zio::zio-macros:2.1.26",
+        "dev.zio::zio-concurrent:2.1.26",
+        "dev.zio::zio-test-refined:2.1.26"
+      ]
+    }
   },
   "edadma/hocon":{
     "project":"edadma/hocon",
@@ -19310,14 +19574,6 @@
         
       ]
     }
-  },
-  "edadma/indentation":{
-    "project":"edadma/indentation",
-    "repoUrl":"https://github.com/edadma/indentation.git",
-    "revision":"v0.0.9",
-    "version":"0.0.9",
-    "targets":"io.github.edadma%indentation",
-    "publishedScalaVersion":"3.8.4"
   },
   "edadma/juicer":{
     "project":"edadma/juicer",
@@ -19437,14 +19693,6 @@
     "targets":"io.github.edadma%numbers",
     "publishedScalaVersion":"3.7.0"
   },
-  "edadma/oniguruma":{
-    "project":"edadma/oniguruma",
-    "repoUrl":"https://github.com/edadma/oniguruma.git",
-    "revision":"",
-    "version":"0.0.8",
-    "targets":"io.github.edadma%oniguruma",
-    "publishedScalaVersion":"3.8.4"
-  },
   "edadma/path":{
     "project":"edadma/path",
     "repoUrl":"https://github.com/edadma/path.git",
@@ -19469,13 +19717,13 @@
     "targets":"io.github.edadma%qr",
     "publishedScalaVersion":"3.8.4"
   },
-  "edadma/recursive_descent_parser":{
-    "project":"edadma/recursive_descent_parser",
-    "repoUrl":"https://github.com/edadma/recursive_descent_parser.git",
-    "revision":"v0.0.1",
-    "version":"0.0.1",
-    "targets":"io.github.edadma%recursive_descent_parser",
-    "publishedScalaVersion":"3.8.1"
+  "edadma/recognizer":{
+    "project":"edadma/recognizer",
+    "repoUrl":"https://github.com/edadma/recognizer.git",
+    "revision":"",
+    "version":"0.0.3",
+    "targets":"io.github.edadma%recognizer",
+    "publishedScalaVersion":"3.6.4"
   },
   "edadma/squiggly":{
     "project":"edadma/squiggly",
@@ -19607,14 +19855,6 @@
         
       ]
     }
-  },
-  "edadma/yaml":{
-    "project":"edadma/yaml",
-    "repoUrl":"https://github.com/edadma/yaml.git",
-    "revision":"",
-    "version":"0.0.2",
-    "targets":"io.github.edadma%yaml",
-    "publishedScalaVersion":"3.8.1"
   },
   "eed3si9n/expecty":{
     "project":"eed3si9n/expecty",
@@ -20170,56 +20410,13 @@
       ]
     }
   },
-  "eikek/bitpeace":{
-    "project":"eikek/bitpeace",
-    "repoUrl":"https://github.com/eikek/bitpeace.git",
-    "revision":"v0.9.0-M3",
-    "version":"0.9.0-M3",
-    "targets":"com.github.eikek%bitpeace-core",
-    "publishedScalaVersion":"3.0.2",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"project/Dependencies.scala",
-          "pattern":"val scala3          = \"3.0.2\"",
-          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
+  "eikek/borer-compats":{
+    "project":"eikek/borer-compats",
+    "repoUrl":"https://github.com/eikek/borer-compats.git",
+    "revision":"v0.4.0",
+    "version":"0.4.0",
+    "targets":"com.github.eikek%borer-compats-fs2 com.github.eikek%borer-compats-http4s",
+    "publishedScalaVersion":"3.3.9"
   },
   "eikek/calev":{
     "project":"eikek/calev",
@@ -21535,53 +21732,6 @@
       ]
     }
   },
-  "esamson/better-xdg":{
-    "project":"esamson/better-xdg",
-    "repoUrl":"https://github.com/esamson/better-xdg.git",
-    "revision":"v1.0",
-    "version":"1.0",
-    "targets":"ph.samson.xdg%basedir ph.samson.xdg%basedir-tests2",
-    "publishedScalaVersion":"3.3.3",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "etacassiopeia/zio-bdd":{
     "project":"etacassiopeia/zio-bdd",
     "repoUrl":"https://github.com/etacassiopeia/zio-bdd.git",
@@ -22862,53 +23012,6 @@
       ]
     }
   },
-  "firstbirdtech/akka-persistence-inmemory":{
-    "project":"firstbirdtech/akka-persistence-inmemory",
-    "repoUrl":"https://github.com/firstbirdtech/akka-persistence-inmemory.git",
-    "revision":"v2.6.0",
-    "version":"2.6.0",
-    "targets":"com.firstbird%akka-persistence-inmemory",
-    "publishedScalaVersion":"3.3.3",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        "3.4"
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "firstbirdtech/backbone":{
     "project":"firstbirdtech/backbone",
     "repoUrl":"https://github.com/firstbirdtech/backbone.git",
@@ -23421,8 +23524,8 @@
   "fortemate/dicechess-engine":{
     "project":"fortemate/dicechess-engine",
     "repoUrl":"https://github.com/fortemate/dicechess-engine.git",
-    "revision":"v0.19.2",
-    "version":"0.19.2",
+    "revision":"v0.19.3",
+    "version":"0.19.3",
     "targets":"com.fortemate%dicechess-engine com.fortemate%dicechess-rules",
     "publishedScalaVersion":"3.10.0",
     "config":{
@@ -25095,8 +25198,8 @@
   "gemini-hlsw/lucuma-core":{
     "project":"gemini-hlsw/lucuma-core",
     "repoUrl":"https://github.com/gemini-hlsw/lucuma-core.git",
-    "revision":"v0.298.1",
-    "version":"0.298.1",
+    "revision":"v0.299.0",
+    "version":"0.299.0",
     "targets":"edu.gemini%lucuma-ags edu.gemini%lucuma-catalog edu.gemini%lucuma-catalog-testkit edu.gemini%lucuma-core edu.gemini%lucuma-core-testkit edu.gemini%lucuma-horizons edu.gemini%lucuma-itac",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -25142,8 +25245,8 @@
   "gemini-hlsw/lucuma-graphql-routes":{
     "project":"gemini-hlsw/lucuma-graphql-routes",
     "repoUrl":"https://github.com/gemini-hlsw/lucuma-graphql-routes.git",
-    "revision":"v0.19.0",
-    "version":"0.19.0",
+    "revision":"v0.20.0",
+    "version":"0.20.0",
     "targets":"edu.gemini%lucuma-graphql-routes",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -27054,8 +27157,8 @@
   "guardian/facia-scala-client":{
     "project":"guardian/facia-scala-client",
     "repoUrl":"https://github.com/guardian/facia-scala-client.git",
-    "revision":"v47.2.5",
-    "version":"47.2.5",
+    "revision":"v47.2.6-PREVIEW.jdpcapi-bump.2026-12-08T1355.5c4359f7",
+    "version":"47.2.6-PREVIEW.jdpcapi-bump.2026-12-08T1355.5c4359f7",
     "targets":"com.gu%facia-json-play30 com.gu%fapiclient_core",
     "publishedScalaVersion":"3.3.8",
     "config":{
@@ -27265,53 +27368,6 @@
     "revision":"v23.2.0",
     "version":"23.2.0",
     "targets":"com.gu%pan-domain-auth-core com.gu%pan-domain-auth-play_2-9 com.gu%pan-domain-auth-play_3-0 com.gu%pan-domain-auth-verification",
-    "publishedScalaVersion":"3.3.7",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "guardian/panda-hmac":{
-    "project":"guardian/panda-hmac",
-    "repoUrl":"https://github.com/guardian/pan-domain-authentication.git",
-    "revision":"v23.2.0",
-    "version":"23.2.0",
-    "targets":"com.gu%panda-hmac-core com.gu%panda-hmac-play_2-9 com.gu%panda-hmac-play_3-0",
     "publishedScalaVersion":"3.3.7",
     "config":{
       "projects":{
@@ -28151,6 +28207,70 @@
       ]
     }
   },
+  "guymers/foobie":{
+    "project":"guymers/foobie",
+    "repoUrl":"https://github.com/guymers/foobie.git",
+    "revision":"v0.17.0",
+    "version":"0.17.0",
+    "targets":"io.github.guymers%foobie-core io.github.guymers%foobie-free io.github.guymers%foobie-h2 io.github.guymers%foobie-h2-circe io.github.guymers%foobie-hikari io.github.guymers%foobie-munit io.github.guymers%foobie-mysql io.github.guymers%foobie-postgis io.github.guymers%foobie-postgres io.github.guymers%foobie-postgres-circe io.github.guymers%foobie-scalatest io.github.guymers%foobie-weaver io.github.guymers%zoobie",
+    "publishedScalaVersion":"3.3.8",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"compile-only",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3 = \"3.3.8\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        "dev.zio::zio-test-junit:2.1.26",
+        "dev.zio::zio:2.1.26",
+        "dev.zio::zio-test-magnolia:2.1.26",
+        "dev.zio::zio-streams:2.1.26",
+        "dev.zio::zio-test-junit-engine:2.1.26",
+        "dev.zio::zio-managed:2.1.26",
+        "dev.zio::zio-internal-macros:2.1.26",
+        "dev.zio::zio-test-sbt:2.1.26",
+        "dev.zio::zio-stacktracer:2.1.26",
+        "dev.zio::zio-test-scalacheck:2.1.26",
+        "dev.zio::zio-test:2.1.26",
+        "dev.zio::zio-macros:2.1.26",
+        "dev.zio::zio-concurrent:2.1.26",
+        "dev.zio::zio-test-refined:2.1.26"
+      ]
+    }
+  },
   "gvolpe/trading":{
     "project":"gvolpe/trading",
     "repoUrl":"https://github.com/gvolpe/trading.git",
@@ -28388,70 +28508,6 @@
       ]
     }
   },
-  "gzoller/testkit":{
-    "project":"gzoller/testkit",
-    "repoUrl":"https://github.com/gzoller/testkit.git",
-    "revision":"v1.0.4",
-    "version":"1.0.4",
-    "targets":"co.blocke%testkit",
-    "publishedScalaVersion":"3.7.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3Version = \"3.7.1\"",
-          "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        "dev.zio::zio-test-junit:2.1.26",
-        "dev.zio::zio:2.1.26",
-        "dev.zio::zio-test-magnolia:2.1.26",
-        "dev.zio::zio-streams:2.1.26",
-        "dev.zio::zio-test-junit-engine:2.1.26",
-        "dev.zio::zio-managed:2.1.26",
-        "dev.zio::zio-internal-macros:2.1.26",
-        "dev.zio::zio-test-sbt:2.1.26",
-        "dev.zio::zio-stacktracer:2.1.26",
-        "dev.zio::zio-test-scalacheck:2.1.26",
-        "dev.zio::zio-test:2.1.26",
-        "dev.zio::zio-macros:2.1.26",
-        "dev.zio::zio-concurrent:2.1.26",
-        "dev.zio::zio-test-refined:2.1.26"
-      ]
-    }
-  },
   "h8io/borscht":{
     "project":"h8io/borscht",
     "repoUrl":"https://github.com/h8io/borscht.git",
@@ -28504,9 +28560,9 @@
   "h8io/cfg":{
     "project":"h8io/cfg",
     "repoUrl":"https://github.com/h8io/cfg.git",
-    "revision":"v0.6.2",
-    "version":"0.6.2",
-    "targets":"io.h8%cfg io.h8%cfg-hocon io.h8%cfg-psi io.h8%cfg-psi-hocon io.h8%cfg-psi-yaml io.h8%cfg-yaml",
+    "revision":"v0.7.0",
+    "version":"0.7.0",
+    "targets":"io.h8%cfg io.h8%cfg-psi io.h8%cfg-psi-hocon",
     "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
@@ -28537,6 +28593,57 @@
         "unshallow":false
       },
       "tests":"compile-only",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"case Some((3, 9))",
+          "replaceWith":"case Some((3, _))"
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "h8io/reflect":{
+    "project":"h8io/reflect",
+    "repoUrl":"https://github.com/h8io/reflect.git",
+    "revision":"v0.2.2",
+    "version":"0.2.2",
+    "targets":"io.h8%reflect",
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
       "migrationVersions":[
         
       ],
@@ -30247,6 +30354,14 @@
       ]
     }
   },
+  "hsci-r/octavo-indexer":{
+    "project":"hsci-r/octavo-indexer",
+    "repoUrl":"https://github.com/hsci-r/octavo-indexer.git",
+    "revision":"",
+    "version":"1.2.7",
+    "targets":"io.github.hsci-r%octavo-indexer",
+    "publishedScalaVersion":"3.1.2"
+  },
   "hseeberger/slf4s":{
     "project":"hseeberger/slf4s",
     "repoUrl":"https://github.com/hseeberger/slf4s.git",
@@ -30342,6 +30457,66 @@
       ],
       "dependencyOverrides":[
         
+      ]
+    }
+  },
+  "hshn/zlick":{
+    "project":"hshn/zlick",
+    "repoUrl":"https://github.com/hshn/zlick.git",
+    "revision":"v1.0.0-rc.3",
+    "version":"1.0.0-rc.3",
+    "targets":"dev.hshn%zlick-core dev.hshn%zlick-prelude",
+    "publishedScalaVersion":"3.3.7",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        "dev.zio::zio-test-junit:2.1.26",
+        "dev.zio::zio:2.1.26",
+        "dev.zio::zio-test-magnolia:2.1.26",
+        "dev.zio::zio-streams:2.1.26",
+        "dev.zio::zio-test-junit-engine:2.1.26",
+        "dev.zio::zio-managed:2.1.26",
+        "dev.zio::zio-internal-macros:2.1.26",
+        "dev.zio::zio-test-sbt:2.1.26",
+        "dev.zio::zio-stacktracer:2.1.26",
+        "dev.zio::zio-test-scalacheck:2.1.26",
+        "dev.zio::zio-test:2.1.26",
+        "dev.zio::zio-macros:2.1.26",
+        "dev.zio::zio-concurrent:2.1.26",
+        "dev.zio::zio-test-refined:2.1.26"
       ]
     }
   },
@@ -30552,53 +30727,6 @@
       "tests":"full",
       "migrationVersions":[
         "3.4"
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "http4s/http4s-async-http-client":{
-    "project":"http4s/http4s-async-http-client",
-    "repoUrl":"https://github.com/http4s/http4s-async-http-client.git",
-    "revision":"v0.23.12",
-    "version":"0.23.12",
-    "targets":"org.http4s%http4s-async-http-client",
-    "publishedScalaVersion":"3.3.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
       ],
       "sourcePatches":[
         
@@ -31690,53 +31818,6 @@
       ]
     }
   },
-  "ibm/diesel-i18n":{
-    "project":"ibm/diesel-i18n",
-    "repoUrl":"https://github.com/ibm/diesel-i18n.git",
-    "revision":"v1.0.0",
-    "version":"1.0.0",
-    "targets":"com.ibm.cloud.diesel%diesel-i18n",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"25"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "ichoran/kse3":{
     "project":"ichoran/kse3",
     "repoUrl":"https://github.com/ichoran/kse3.git",
@@ -32397,6 +32478,57 @@
     "version":"0.3.6",
     "targets":"com.indoorvivants%decline-derive",
     "publishedScalaVersion":"3.3.7"
+  },
+  "indoorvivants/detective":{
+    "project":"indoorvivants/detective",
+    "repoUrl":"https://github.com/indoorvivants/detective.git",
+    "revision":"v0.1.0",
+    "version":"0.1.0",
+    "targets":"com.indoorvivants.detective%platform",
+    "publishedScalaVersion":"3.3.3",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3 = \"3.3.3\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "indoorvivants/fxprof":{
     "project":"indoorvivants/fxprof",
@@ -33122,6 +33254,57 @@
       ]
     }
   },
+  "ingarabr/http4s-cloud-functions":{
+    "project":"ingarabr/http4s-cloud-functions",
+    "repoUrl":"https://github.com/ingarabr/http4s-cloud-functions.git",
+    "revision":"v0.5.0",
+    "version":"0.5.0",
+    "targets":"com.github.ingarabr%http4s-cloud-functions",
+    "publishedScalaVersion":"3.3.5",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"project/Versions.scala",
+          "pattern":"val scala3 = \"3.3.5\"",
+          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "ingarabr/sbt-firebase":{
     "project":"ingarabr/sbt-firebase",
     "repoUrl":"https://github.com/ingarabr/sbt-firebase.git",
@@ -33803,6 +33986,53 @@
     "version":"0.11.0",
     "targets":"pt.tecnico.dsi%scala-openstack-common-clients",
     "publishedScalaVersion":"3.3.0"
+  },
+  "iterative-works/claude-code-query":{
+    "project":"iterative-works/claude-code-query",
+    "repoUrl":"https://github.com/iterative-works/claude-code-query.git",
+    "revision":"v0.4.1",
+    "version":"0.4.1",
+    "targets":"works.iterative%claude-code-query-core works.iterative%claude-code-query-direct works.iterative%claude-code-query-effectful works.iterative%claude-code-query-zio",
+    "publishedScalaVersion":"3.3.7",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "itv/quartz4s":{
     "project":"itv/quartz4s",
@@ -34731,53 +34961,6 @@
       ]
     }
   },
-  "jamesward/zio-auth-server":{
-    "project":"jamesward/zio-auth-server",
-    "repoUrl":"https://github.com/jamesward/zio-auth-server.git",
-    "revision":"v0.0.2",
-    "version":"0.0.2",
-    "targets":"com.jamesward%zio-auth-server com.jamesward%zio-auth-server-magnum com.jamesward%zio-auth-server-test",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"25"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "jamesward/zio-bedrock-converse":{
     "project":"jamesward/zio-bedrock-converse",
     "repoUrl":"https://github.com/jamesward/zio-bedrock-converse.git",
@@ -34825,12 +35008,106 @@
       ]
     }
   },
+  "jamesward/zio-decisions":{
+    "project":"jamesward/zio-decisions",
+    "repoUrl":"https://github.com/jamesward/zio-decisions.git",
+    "revision":"v0.2.1",
+    "version":"0.2.1",
+    "targets":"com.jamesward%zio-decisions",
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "jamesward/zio-evals":{
     "project":"jamesward/zio-evals",
     "repoUrl":"https://github.com/jamesward/zio-evals.git",
     "revision":"v0.4.0",
     "version":"0.4.0",
     "targets":"com.jamesward%zio-evals",
+    "publishedScalaVersion":"3.10.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "jamesward/zio-git":{
+    "project":"jamesward/zio-git",
+    "repoUrl":"https://github.com/jamesward/zio-git.git",
+    "revision":"v0.0.4",
+    "version":"0.0.4",
+    "targets":"com.jamesward%zio-git",
     "publishedScalaVersion":"3.10.1",
     "config":{
       "projects":{
@@ -37044,12 +37321,59 @@
     "version":"0.6.0",
     "targets":"io.crashbox%codename"
   },
-  "jodersky/keg":{
-    "project":"jodersky/keg",
-    "repoUrl":"https://github.com/jodersky/keg.git",
-    "revision":"0.3.0",
-    "version":"0.3.0",
-    "targets":"io.crashbox%keg io.crashbox%keg-contrib io.crashbox%keg-forms io.crashbox%keg-util",
+  "jodersky/cronic":{
+    "project":"jodersky/cronic",
+    "repoUrl":"https://github.com/jodersky/cronic.git",
+    "revision":"",
+    "version":"0.1.0",
+    "targets":"io.crashbox%cronic",
+    "publishedScalaVersion":"3.2.2",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        "3.7"
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "jodersky/qtags":{
+    "project":"jodersky/qtags",
+    "repoUrl":"https://github.com/jodersky/qtags.git",
+    "revision":"0.1.1",
+    "version":"0.1.1",
+    "targets":"io.crashbox%qtags",
     "config":{
       "projects":{
         "exclude":[
@@ -37395,9 +37719,9 @@
   "joernio/joern":{
     "project":"joernio/joern",
     "repoUrl":"https://github.com/joernio/joern.git",
-    "revision":"v4.0.703",
-    "version":"4.0.703",
-    "targets":"io.joern%abap2cpg io.joern%c2cpg io.joern%console io.joern%csharpsrc2cpg io.joern%dataflowengineoss io.joern%ghidra2cpg io.joern%gosrc2cpg io.joern%javasrc2cpg io.joern%jimple2cpg io.joern%joern-cli io.joern%jssrc2cpg io.joern%kotlin2cpg io.joern%linter-rules io.joern%macros io.joern%php2cpg io.joern%pysrc2cpg io.joern%querydb io.joern%rubysrc2cpg io.joern%rust2cpg io.joern%semanticcpg io.joern%swiftsrc2cpg io.joern%x2cpg",
+    "revision":"v4.0.705",
+    "version":"4.0.705",
+    "targets":"io.joern%abap2cpg io.joern%c2cpg io.joern%console io.joern%csharpsrc2cpg io.joern%dataflowengineoss io.joern%gosrc2cpg io.joern%jimple2cpg io.joern%joern-cli io.joern%jssrc2cpg io.joern%kotlin2cpg io.joern%linter-rules io.joern%macros io.joern%php2cpg io.joern%pysrc2cpg io.joern%querydb io.joern%rubysrc2cpg io.joern%rust2cpg io.joern%semanticcpg io.joern%swiftsrc2cpg io.joern%x2cpg",
     "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
@@ -38319,53 +38643,6 @@
       ]
     }
   },
-  "julianpeeters/dc10-sbt":{
-    "project":"julianpeeters/dc10-sbt",
-    "repoUrl":"https://github.com/julianpeeters/dc10-sbt.git",
-    "revision":"v0.3.0",
-    "version":"0.3.0",
-    "targets":"com.julianpeeters%dc10-sbt",
-    "publishedScalaVersion":"3.5.2",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "julianpeeters/dc10-scala":{
     "project":"julianpeeters/dc10-scala",
     "repoUrl":"https://github.com/julianpeeters/dc10-scala.git",
@@ -38654,53 +38931,6 @@
     "revision":"v0.1.3",
     "version":"0.1.3",
     "targets":"com.julianpeeters%schemabuilder4cats",
-    "publishedScalaVersion":"3.3.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "julianpeeters/typesize":{
-    "project":"julianpeeters/typesize",
-    "repoUrl":"https://github.com/julianpeeters/typesize.git",
-    "revision":"v0.1.0",
-    "version":"0.1.0",
-    "targets":"com.julianpeeters%typesize",
     "publishedScalaVersion":"3.3.1",
     "config":{
       "projects":{
@@ -40450,6 +40680,53 @@
       ]
     }
   },
+  "katrix/typed-json":{
+    "project":"katrix/typed-json",
+    "repoUrl":"https://github.com/katrix/typed-json.git",
+    "revision":"v0.1.0",
+    "version":"0.1.0",
+    "targets":"net.katsstuff%typed-json net.katsstuff%typed-json-codegen",
+    "publishedScalaVersion":"3.3.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        "3.4"
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "katrix/typenbt":{
     "project":"katrix/typenbt",
     "repoUrl":"https://github.com/katrix/typenbt.git",
@@ -41000,14 +41277,6 @@
     "targets":"io.kevinlee%just-spinner-core",
     "publishedScalaVersion":"3.3.7"
   },
-  "kevin-lee/just-sysprocess":{
-    "project":"kevin-lee/just-sysprocess",
-    "repoUrl":"https://github.com/kevin-lee/just-sysprocess.git",
-    "revision":"v1.0.0",
-    "version":"1.0.0",
-    "targets":"io.kevinlee%just-sysprocess",
-    "publishedScalaVersion":"3.0.0"
-  },
   "kevin-lee/logger-f":{
     "project":"kevin-lee/logger-f",
     "repoUrl":"https://github.com/kevin-lee/logger-f.git",
@@ -41046,6 +41315,53 @@
       "tests":"full",
       "migrationVersions":[
         "3.4"
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "kevin-lee/logger-f-sbt-logging":{
+    "project":"kevin-lee/logger-f-sbt-logging",
+    "repoUrl":"https://github.com/kevin-lee/logger-f-sbt-logging.git",
+    "revision":"v2.15.0",
+    "version":"2.15.0",
+    "targets":"io.kevinlee%logger-f-sbt-logging",
+    "publishedScalaVersion":"3.8.4",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
       ],
       "sourcePatches":[
         
@@ -41112,6 +41428,57 @@
         {
           "path":"build.sbt",
           "pattern":"val Scala3Version = \"3.3.1\"",
+          "replaceWith":"val Scala3Version = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "kevin-lee/orphan":{
+    "project":"kevin-lee/orphan",
+    "repoUrl":"https://github.com/kevin-lee/orphan.git",
+    "revision":"v0.7.0",
+    "version":"0.7.0",
+    "targets":"io.kevinlee%orphan-cats io.kevinlee%orphan-circe io.kevinlee%orphan-spray-json",
+    "publishedScalaVersion":"3.3.3",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3Version      = \"3.3.3\"",
           "replaceWith":"val Scala3Version = \"<SCALA_VERSION>\""
         }
       ],
@@ -42006,6 +42373,53 @@
     "version":"0.1.1",
     "targets":"com.github.kmizu%macro_peg",
     "publishedScalaVersion":"3.3.8",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "kmizu/scomb":{
+    "project":"kmizu/scomb",
+    "repoUrl":"https://github.com/kmizu/scomb.git",
+    "revision":"v0.9.1",
+    "version":"0.9.1",
+    "targets":"com.github.kmizu%scomb",
+    "publishedScalaVersion":"3.3.9",
     "config":{
       "projects":{
         "exclude":[
@@ -44475,6 +44889,53 @@
       ]
     }
   },
+  "lene/menger-common":{
+    "project":"lene/menger-common",
+    "repoUrl":"https://github.com/lene/menger-common.git",
+    "revision":"0.4.2",
+    "version":"0.4.2",
+    "targets":"io.github.lene%menger-common",
+    "publishedScalaVersion":"3.8.3",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "leoprover/ciao":{
     "project":"leoprover/ciao",
     "repoUrl":"https://github.com/leoprover/ciao.git",
@@ -44956,12 +45417,12 @@
       ]
     }
   },
-  "lhns/fs2-utils":{
-    "project":"lhns/fs2-utils",
-    "repoUrl":"https://github.com/lhns/fs2-utils.git",
-    "revision":"0.4.0",
-    "version":"0.4.0",
-    "targets":"de.lolhens%fs2-io-utils de.lolhens%fs2-utils",
+  "lhns/http4s-errors":{
+    "project":"lhns/http4s-errors",
+    "repoUrl":"https://github.com/lhns/http4s-errors.git",
+    "revision":"0.5.1",
+    "version":"0.5.1",
+    "targets":"de.lolhens%http4s-errors",
     "publishedScalaVersion":"3.2.2",
     "config":{
       "projects":{
@@ -45003,13 +45464,13 @@
       ]
     }
   },
-  "lhns/http4s-errors":{
-    "project":"lhns/http4s-errors",
-    "repoUrl":"https://github.com/lhns/http4s-errors.git",
-    "revision":"0.5.1",
-    "version":"0.5.1",
-    "targets":"de.lolhens%http4s-errors",
-    "publishedScalaVersion":"3.2.2",
+  "lhns/http4s-proxy":{
+    "project":"lhns/http4s-proxy",
+    "repoUrl":"https://github.com/lhns/http4s-proxy.git",
+    "revision":"0.5.0",
+    "version":"0.5.0",
+    "targets":"de.lhns%http4s-proxy",
+    "publishedScalaVersion":"3.3.8",
     "config":{
       "projects":{
         "exclude":[
@@ -45020,7 +45481,7 @@
         }
       },
       "java":{
-        "version":"17"
+        "version":"21"
       },
       "sbt":{
         "commands":[
@@ -45151,53 +45612,6 @@
     "version":"0.3.0",
     "targets":"de.lhns%munit-tagless-final",
     "publishedScalaVersion":"3.3.3",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "lhns/nifi-scala":{
-    "project":"lhns/nifi-scala",
-    "repoUrl":"https://github.com/lhns/nifi-scala.git",
-    "revision":"0.3.2",
-    "version":"0.3.2",
-    "targets":"de.lhns%nifi-scala",
-    "publishedScalaVersion":"3.2.1",
     "config":{
       "projects":{
         "exclude":[
@@ -46979,57 +47393,6 @@
       ]
     }
   },
-  "lowmelvin/mini-task":{
-    "project":"lowmelvin/mini-task",
-    "repoUrl":"https://github.com/lowmelvin/mini-task.git",
-    "revision":"v0.1.2",
-    "version":"0.1.2",
-    "targets":"com.melvinlow%mini-task",
-    "publishedScalaVersion":"3.3.3",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3Version     = \"3.3.3\"",
-          "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "lowmelvin/scala-json-schema":{
     "project":"lowmelvin/scala-json-schema",
     "repoUrl":"https://github.com/lowmelvin/scala-json-schema.git",
@@ -47748,13 +48111,13 @@
       ]
     }
   },
-  "malliina/sbt-utils":{
-    "project":"malliina/sbt-utils",
-    "repoUrl":"https://github.com/malliina/sbt-utils.git",
-    "revision":"v2.0.13",
-    "version":"2.0.13",
-    "targets":"com.malliina%common-build com.malliina%netlify",
-    "publishedScalaVersion":"3.9.0",
+  "malyszaryczlowiek/kessenger-lib":{
+    "project":"malyszaryczlowiek/kessenger-lib",
+    "repoUrl":"https://github.com/malyszaryczlowiek/kessenger-lib.git",
+    "revision":"v0.3.28",
+    "version":"0.3.28",
+    "targets":"io.github.malyszaryczlowiek%kessenger-lib",
+    "publishedScalaVersion":"3.1.1",
     "config":{
       "projects":{
         "exclude":[
@@ -47765,7 +48128,7 @@
         }
       },
       "java":{
-        "version":"17"
+        
       },
       "sbt":{
         "commands":[
@@ -47789,8 +48152,8 @@
       ],
       "sourcePatches":[
         {
-          "path":"project/versions.scala",
-          "pattern":"val scala3 = \"3.9.0\"",
+          "path":"build.sbt",
+          "pattern":"val scala3   = \"3.1.1\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -47868,6 +48231,14 @@
     "revision":"v0.12.0",
     "version":"0.12.0",
     "targets":"io.github.marcinzh%enterprise-core",
+    "publishedScalaVersion":"3.3.7"
+  },
+  "marcinzh/spot":{
+    "project":"marcinzh/spot",
+    "repoUrl":"https://github.com/marcinzh/spot.git",
+    "revision":"v0.16.0",
+    "version":"0.16.0",
+    "targets":"io.github.marcinzh%spot-core",
     "publishedScalaVersion":"3.3.7"
   },
   "marcinzh/turbolift":{
@@ -48021,13 +48392,6 @@
     "revision":"v1.3.1",
     "version":"1.3.1",
     "targets":"digital.junkie%mill-explicit-dependencies"
-  },
-  "marmaladesky/murcache":{
-    "project":"marmaladesky/murcache",
-    "repoUrl":"https://github.com/marmaladesky/murcache.git",
-    "revision":"v0.0.1",
-    "version":"0.0.1",
-    "targets":"digital.junkie%murcache"
   },
   "martinhh/scalacheck-derived":{
     "project":"martinhh/scalacheck-derived",
@@ -48598,6 +48962,14 @@
       ]
     }
   },
+  "mbryzek/lib-util":{
+    "project":"mbryzek/lib-util",
+    "repoUrl":"https://github.com/mbryzek/lib-util.git",
+    "revision":"0.0.77",
+    "version":"0.0.77",
+    "targets":"com.bryzek%lib-util",
+    "publishedScalaVersion":"3.8.4"
+  },
   "mchv/play-brotli-filter":{
     "project":"mchv/play-brotli-filter",
     "repoUrl":"https://github.com/mchv/play-brotli-filter.git",
@@ -48792,6 +49164,57 @@
       ],
       "sourcePatches":[
         
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "megafarad/esl4s":{
+    "project":"megafarad/esl4s",
+    "repoUrl":"https://github.com/megafarad/esl4s.git",
+    "revision":"",
+    "version":"0.1.0",
+    "targets":"com.megafarad%esl4s",
+    "publishedScalaVersion":"3.8.3",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val scala3Version = \"3.8.3\"",
+          "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
+        }
       ],
       "dependencyOverrides":[
         
@@ -49390,6 +49813,65 @@
         
       ]
     }
+  },
+  "mixql/mixql-engine":{
+    "project":"mixql/mixql-engine",
+    "repoUrl":"https://github.com/mixql/mixql-engine.git",
+    "revision":"v.0.1.0",
+    "version":"0.1.0",
+    "targets":"org.mixql%mixql-cluster org.mixql%mixql-engine",
+    "publishedScalaVersion":"3.2.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3 = \"3.2.1\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "mixql/mixql-engine-stub":{
+    "project":"mixql/mixql-engine-stub",
+    "repoUrl":"https://github.com/mixql/mixql-engine-stub.git",
+    "revision":"",
+    "version":"0.9.3",
+    "targets":"org.mixql%mixql-engine-sqlite org.mixql%mixql-engine-sqlite-local org.mixql%mixql-engine-stub org.mixql%mixql-engine-stub-local",
+    "publishedScalaVersion":"3.1.3"
   },
   "mjakubowski84/parquet4s":{
     "project":"mjakubowski84/parquet4s",
@@ -50347,6 +50829,70 @@
       ],
       "dependencyOverrides":[
         
+      ]
+    }
+  },
+  "mschuwalow/play-ziojson":{
+    "project":"mschuwalow/play-ziojson",
+    "repoUrl":"https://github.com/mschuwalow/play-ziojson.git",
+    "revision":"v0.1.0",
+    "version":"0.1.0",
+    "targets":"com.schuwalow%play-ziojson",
+    "publishedScalaVersion":"3.3.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"project/BuildHelper.scala",
+          "pattern":"val Scala3   = \"3.3.1\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        "dev.zio::zio-test-junit:2.1.26",
+        "dev.zio::zio:2.1.26",
+        "dev.zio::zio-test-magnolia:2.1.26",
+        "dev.zio::zio-streams:2.1.26",
+        "dev.zio::zio-test-junit-engine:2.1.26",
+        "dev.zio::zio-managed:2.1.26",
+        "dev.zio::zio-internal-macros:2.1.26",
+        "dev.zio::zio-test-sbt:2.1.26",
+        "dev.zio::zio-stacktracer:2.1.26",
+        "dev.zio::zio-test-scalacheck:2.1.26",
+        "dev.zio::zio-test:2.1.26",
+        "dev.zio::zio-macros:2.1.26",
+        "dev.zio::zio-concurrent:2.1.26",
+        "dev.zio::zio-test-refined:2.1.26"
       ]
     }
   },
@@ -51394,53 +51940,6 @@
     "targets":"uk.gov.nationalarchives%tdr-generated-graphql",
     "publishedScalaVersion":"3.10.0"
   },
-  "natural-transformation/avocet":{
-    "project":"natural-transformation/avocet",
-    "repoUrl":"https://github.com/natural-transformation/avocet.git",
-    "revision":"v2.0.2",
-    "version":"2.0.2",
-    "targets":"com.natural-transformation%avocet-core com.natural-transformation%avocet-events",
-    "publishedScalaVersion":"3.3.7",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        "3.4"
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "natural-transformation/avro4s":{
     "project":"natural-transformation/avro4s",
     "repoUrl":"https://github.com/natural-transformation/avro4s.git",
@@ -51549,53 +52048,6 @@
           "pattern":"val scala3Version    = \"3.3.7\"",
           "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
         }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "natural-transformation/levsha":{
-    "project":"natural-transformation/levsha",
-    "repoUrl":"https://github.com/natural-transformation/levsha.git",
-    "revision":"v1.6.2",
-    "version":"1.6.2",
-    "targets":"com.natural-transformation%levsha-core com.natural-transformation%levsha-events",
-    "publishedScalaVersion":"3.1.3",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        "3.4"
-      ],
-      "sourcePatches":[
-        
       ],
       "dependencyOverrides":[
         
@@ -52121,6 +52573,53 @@
         "dev.zio::zio-macros:2.1.26",
         "dev.zio::zio-concurrent:2.1.26",
         "dev.zio::zio-test-refined:2.1.26"
+      ]
+    }
+  },
+  "nestor10/spark-declarative-pipelines-scala":{
+    "project":"nestor10/spark-declarative-pipelines-scala",
+    "repoUrl":"https://github.com/nestor10/spark-declarative-pipelines-scala.git",
+    "revision":"v0.2.3",
+    "version":"0.2.3",
+    "targets":"io.github.nestor10%sdp",
+    "publishedScalaVersion":"3.8.4",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
       ]
     }
   },
@@ -53392,53 +53891,6 @@
       ]
     }
   },
-  "oluies/p4r-type":{
-    "project":"oluies/p4r-type",
-    "repoUrl":"https://github.com/oluies/p4r-type.git",
-    "revision":"v0.2.2",
-    "version":"0.2.2",
-    "targets":"io.github.oluies%p4rt-scala",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"25"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "opaliasystems/opalia-commons-core":{
     "project":"opaliasystems/opalia-commons-core",
     "repoUrl":"https://github.com/opaliasystems/opalia-commons-core.git",
@@ -53539,6 +53991,66 @@
       ],
       "sourcePatches":[
         
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "openmole/container":{
+    "project":"openmole/container",
+    "repoUrl":"https://github.com/openmole/container.git",
+    "revision":"v1.33",
+    "version":"1.33",
+    "targets":"org.openmole%container",
+    "publishedScalaVersion":"3.3.3",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        "3.4",
+        "3.6"
+      ],
+      "sourcePatches":[
+        {
+          "path":"src/main/scala/container/Singularity.scala",
+          "pattern":") createDirectoryIfNotExists (",
+          "replaceWith":").createDirectoryIfNotExists("
+        },
+        {
+          "path":"**/*.scala",
+          "pattern":"→",
+          "replaceWith":"->",
+          "selectVersion":{
+            "min":"3.10"
+          }
+        }
       ],
       "dependencyOverrides":[
         
@@ -54430,57 +54942,6 @@
         {
           "path":"build.sbt",
           "pattern":"val scala3 = \"3.3.7\"",
-          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "outr/sendgrid4s":{
-    "project":"outr/sendgrid4s",
-    "repoUrl":"https://github.com/outr/sendgrid4s.git",
-    "revision":"1.0.19",
-    "version":"1.0.19",
-    "targets":"com.outr%sendgrid4s",
-    "publishedScalaVersion":"3.3.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3 = \"3.3.0\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -55859,6 +56320,57 @@
       ]
     }
   },
+  "philwalk/pallet":{
+    "project":"philwalk/pallet",
+    "repoUrl":"https://github.com/philwalk/pallet.git",
+    "revision":"v0.11.3",
+    "version":"0.11.3",
+    "targets":"org.vastblue%pallet",
+    "publishedScalaVersion":"3.6.4",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val scala3 = \"3.6.4\"",
+          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "philwalk/uni":{
     "project":"philwalk/uni",
     "repoUrl":"https://github.com/philwalk/uni.git",
@@ -56687,103 +57199,12 @@
       ]
     }
   },
-  "pjfanning/pekko-http-session":{
-    "project":"pjfanning/pekko-http-session",
-    "repoUrl":"https://github.com/pjfanning/pekko-http-session.git",
-    "revision":"v2.0.0",
-    "version":"2.0.0",
-    "targets":"com.github.pjfanning%pekko-http-session-core com.github.pjfanning%pekko-http-session-jwt",
-    "publishedScalaVersion":"3.3.9",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3 = \"3.3.9\"",
-          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "pjfanning/pekko-mock-scheduler":{
-    "project":"pjfanning/pekko-mock-scheduler",
-    "repoUrl":"https://github.com/pjfanning/pekko-mock-scheduler.git",
-    "revision":"v0.6.0",
-    "version":"0.6.0",
-    "targets":"com.github.pjfanning%pekko-mock-scheduler",
-    "publishedScalaVersion":"3.3.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
+  "pjfanning/pekko-libraries-bom":{
+    "project":"pjfanning/pekko-libraries-bom",
+    "repoUrl":"https://github.com/pjfanning/pekko-libraries-bom.git",
+    "revision":"pekko1.3-2026.3.0",
+    "version":"2026.3.0",
+    "targets":"com.github.pjfanning%pekko1.3-libraries-bom com.github.pjfanning%pekko1.4-libraries-bom"
   },
   "pjfanning/pekko-rabbitmq":{
     "project":"pjfanning/pekko-rabbitmq",
@@ -56826,57 +57247,6 @@
       ],
       "sourcePatches":[
         
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "pjfanning/pekko-serialization-jackson215":{
-    "project":"pjfanning/pekko-serialization-jackson215",
-    "repoUrl":"https://github.com/pjfanning/pekko-serialization-jackson215.git",
-    "revision":"v1.0.0",
-    "version":"1.0.0",
-    "targets":"com.github.pjfanning%pekko-serialization-jackson215",
-    "publishedScalaVersion":"3.3.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3Version = \"3.3.0\"",
-          "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
-        }
       ],
       "dependencyOverrides":[
         
@@ -56941,6 +57311,57 @@
     "version":"0.5.3",
     "targets":"com.github.pjfanning%scala-faker",
     "publishedScalaVersion":"3.0.0"
+  },
+  "pjfanning/scala3-reflection":{
+    "project":"pjfanning/scala3-reflection",
+    "repoUrl":"https://github.com/pjfanning/scala3-reflection.git",
+    "revision":"v1.3.1",
+    "version":"1.3.1",
+    "targets":"com.github.pjfanning%scala3-reflection",
+    "publishedScalaVersion":"3.3.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"src/main/scala/co.blocke.scala_reflection/ReflectionWorker.scala",
+          "pattern":"def init(options: List[String]): List[PluginPhase]",
+          "replaceWith":"override def init(options: List[String]): List[PluginPhase]"
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "pjfanning/zio-metrics-micrometer":{
     "project":"pjfanning/zio-metrics-micrometer",
@@ -57757,57 +58178,6 @@
       ]
     }
   },
-  "pmbmegalom/xkafka":{
-    "project":"pmbmegalom/xkafka",
-    "repoUrl":"https://github.com/pmbmegalom/xkafka.git",
-    "revision":"v0.8.1",
-    "version":"0.8.1",
-    "targets":"io.github.pmbmegalom%xkafka-avro io.github.pmbmegalom%xkafka-avro-vulcan io.github.pmbmegalom%xkafka-avro4s io.github.pmbmegalom%xkafka-client io.github.pmbmegalom%xkafka-codegen io.github.pmbmegalom%xkafka-json-schema io.github.pmbmegalom%xkafka-kernel io.github.pmbmegalom%xkafka-protobuf io.github.pmbmegalom%xkafka-protobuf-scalapb io.github.pmbmegalom%xkafka-schema-registry io.github.pmbmegalom%xkafka-schema-registry-http4s io.github.pmbmegalom%xkafka-smithy4s io.github.pmbmegalom%xkafka-streams-http4s io.github.pmbmegalom%xkafka-streams-java",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"ThisBuild / tlFatalWarnings := true",
-          "replaceWith":""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "pme123/camundala":{
     "project":"pme123/camundala",
     "repoUrl":"https://github.com/pme123/camundala.git",
@@ -58253,6 +58623,57 @@
           "path":"build.sbt",
           "pattern":"val Scala3 = \"3.9.0\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "polyvariant/sbt-scala-dotfiles":{
+    "project":"polyvariant/sbt-scala-dotfiles",
+    "repoUrl":"https://github.com/polyvariant/sbt-scala-dotfiles.git",
+    "revision":"v0.4.0",
+    "version":"0.4.0",
+    "targets":"org.polyvariant%scala-dotfiles-core",
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val scala3 = \"3.9.0\"",
+          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
       ],
       "dependencyOverrides":[
@@ -58880,53 +59301,6 @@
           "pattern":"val scala3 = \"3.7.0\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "ponkotuy/flyway-play":{
-    "project":"ponkotuy/flyway-play",
-    "repoUrl":"https://github.com/ponkotuy/flyway-play.git",
-    "revision":"",
-    "version":"10.2.0",
-    "targets":"com.ponkotuy%flyway-play",
-    "publishedScalaVersion":"3.3.8",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
       ],
       "dependencyOverrides":[
         
@@ -59574,6 +59948,57 @@
       ]
     }
   },
+  "pureharm/pureharm-testkit":{
+    "project":"pureharm/pureharm-testkit",
+    "repoUrl":"https://github.com/pureharm/pureharm-testkit.git",
+    "revision":"v0.4.0",
+    "version":"0.4.0",
+    "targets":"com.busymachines%pureharm-testkit com.busymachines%pureharm-testkit-ce2",
+    "publishedScalaVersion":"3.0.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3        = \"3.0.1\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "purplekingdomgames/indigoengine":{
     "project":"purplekingdomgames/indigoengine",
     "repoUrl":"https://github.com/purplekingdomgames/indigoengine.git",
@@ -59722,53 +60147,6 @@
       ]
     }
   },
-  "quafadas/dairect-democracy":{
-    "project":"quafadas/dairect-democracy",
-    "repoUrl":"https://github.com/quafadas/dairect-democracy.git",
-    "revision":"v0.0.6",
-    "version":"0.0.6",
-    "targets":"io.github.quafadas%agentic io.github.quafadas%api",
-    "publishedScalaVersion":"3.6.2",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        "3.7"
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "quafadas/inspirerad":{
     "project":"quafadas/inspirerad",
     "repoUrl":"https://github.com/quafadas/inspirerad.git",
@@ -59902,6 +60280,57 @@
       ],
       "sourcePatches":[
         
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "quincyjo/braid":{
+    "project":"quincyjo/braid",
+    "repoUrl":"https://github.com/quincyjo/braid.git",
+    "revision":"v0.1.1",
+    "version":"0.1.1",
+    "targets":"com.quincyjo%braid com.quincyjo%braid-circe com.quincyjo%braid-json-operations com.quincyjo%braid-json4s com.quincyjo%braid-play",
+    "publishedScalaVersion":"3.3.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val Scala3 = \"3.3.1\"",
+          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
+        }
       ],
       "dependencyOverrides":[
         
@@ -60764,53 +61193,6 @@
       ]
     }
   },
-  "reactivecore/datacomparison":{
-    "project":"reactivecore/datacomparison",
-    "repoUrl":"https://github.com/reactivecore/datacomparison.git",
-    "revision":"v0.2.1",
-    "version":"0.2.1",
-    "targets":"net.reactivecore%datacomparison",
-    "publishedScalaVersion":"3.7.4",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "reactivecore/kreuzberg":{
     "project":"reactivecore/kreuzberg",
     "repoUrl":"https://github.com/reactivecore/kreuzberg.git",
@@ -61497,57 +61879,6 @@
           "path":"build.sbt",
           "pattern":"val scala3 = \"3.1.3\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "risquanter/hdr-rng":{
-    "project":"risquanter/hdr-rng",
-    "repoUrl":"https://github.com/risquanter/hdr-rng.git",
-    "revision":"v0.1.0",
-    "version":"0.1.0",
-    "targets":"com.risquanter%hdr-rng",
-    "publishedScalaVersion":"3.7.4",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3Version = \"3.7.4\"",
-          "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
         }
       ],
       "dependencyOverrides":[
@@ -62271,14 +62602,6 @@
       ]
     }
   },
-  "rtyley/rate-limit-status":{
-    "project":"rtyley/rate-limit-status",
-    "repoUrl":"https://github.com/rtyley/rate-limit-status.git",
-    "revision":"v1.0.1",
-    "version":"1.0.1",
-    "targets":"com.madgag%rate-limit-status",
-    "publishedScalaVersion":"3.3.4"
-  },
   "rtyley/scala-collection-plus":{
     "project":"rtyley/scala-collection-plus",
     "repoUrl":"https://github.com/rtyley/scala-collection-plus.git",
@@ -62752,8 +63075,8 @@
   "sageserpent-open/kineticmerge":{
     "project":"sageserpent-open/kineticmerge",
     "repoUrl":"https://github.com/sageserpent-open/kineticmerge.git",
-    "revision":"v1.26.0",
-    "version":"1.26.0",
+    "revision":"v1.26.1",
+    "version":"1.26.1",
     "targets":"com.sageserpent%kinetic-merge com.sageserpent%kinetic-merge-core com.sageserpent%kinetic-merge-tool",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -62914,6 +63237,53 @@
       },
       "java":{
         "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "sake92/formson":{
+    "project":"sake92/formson",
+    "repoUrl":"https://github.com/sake92/formson.git",
+    "revision":"0.25.0",
+    "version":"0.25.0",
+    "targets":"ba.sake%formson",
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
       },
       "sbt":{
         "commands":[
@@ -63104,9 +63474,9 @@
   "sake92/sharaf":{
     "project":"sake92/sharaf",
     "repoUrl":"https://github.com/sake92/sharaf.git",
-    "revision":"0.24.0",
-    "version":"0.24.0",
-    "targets":"ba.sake%formson ba.sake%querson ba.sake%sharaf-core ba.sake%sharaf-hepek-components ba.sake%sharaf-http4s ba.sake%sharaf-jdbc-session ba.sake%sharaf-pac4j ba.sake%sharaf-potateh ba.sake%sharaf-undertow ba.sake%validson",
+    "revision":"0.25.0",
+    "version":"0.25.0",
+    "targets":"ba.sake%sharaf-brotli ba.sake%sharaf-hepek-components ba.sake%sharaf-jdbc-session ba.sake%sharaf-pac4j ba.sake%sharaf-undertow",
     "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
@@ -64827,6 +65197,53 @@
     "targets":"io.github.alexarchambault.scala-cli%directive-handler",
     "publishedScalaVersion":"3.3.0"
   },
+  "scala-cli/java-class-name":{
+    "project":"scala-cli/java-class-name",
+    "repoUrl":"https://github.com/scala-cli/java-class-name.git",
+    "revision":"v0.1.0",
+    "version":"0.1.0",
+    "targets":"io.github.alexarchambault.scala-cli%java-class-name",
+    "publishedScalaVersion":"3.1.2",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "scala-cli/libdaemon-jvm":{
     "project":"scala-cli/libdaemon-jvm",
     "repoUrl":"https://github.com/scala-cli/libdaemon-jvm.git",
@@ -65403,6 +65820,53 @@
       },
       "java":{
         "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "scala-ml/scala-torch":{
+    "project":"scala-ml/scala-torch",
+    "repoUrl":"https://github.com/scala-ml/scala-torch.git",
+    "revision":"",
+    "version":"0.1.5",
+    "targets":"com.github.kmizu%scala-torch-autograd com.github.kmizu%scala-torch-core com.github.kmizu%scala-torch-cpu com.github.kmizu%scala-torch-ffm com.github.kmizu%scala-torch-io com.github.kmizu%scala-torch-models com.github.kmizu%scala-torch-nn",
+    "publishedScalaVersion":"3.3.8",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
       },
       "sbt":{
         "commands":[
@@ -69677,53 +70141,6 @@
       ]
     }
   },
-  "scf37/filewatch":{
-    "project":"scf37/filewatch",
-    "repoUrl":"https://github.com/scf37/filewatch.git",
-    "revision":"v1.0.0",
-    "version":"1.0.0",
-    "targets":"me.scf37%filewatch",
-    "publishedScalaVersion":"3.0.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "scf37/hottie":{
     "project":"scf37/hottie",
     "repoUrl":"https://github.com/scf37/hottie.git",
@@ -69786,6 +70203,14 @@
     "version":"0.1.3",
     "targets":"de.sciss%linkernighantsp",
     "publishedScalaVersion":"3.0.1"
+  },
+  "sciss/model":{
+    "project":"sciss/model",
+    "repoUrl":"https://github.com/sciss/model.git",
+    "revision":"",
+    "version":"0.3.5",
+    "targets":"de.sciss%model",
+    "publishedScalaVersion":"3.0.0"
   },
   "sciss/transform4s":{
     "project":"sciss/transform4s",
@@ -70909,6 +71334,57 @@
       ]
     }
   },
+  "sgtswagrid/annotated-text-format":{
+    "project":"sgtswagrid/annotated-text-format",
+    "repoUrl":"https://github.com/sgtswagrid/annotated-text-format.git",
+    "revision":"v0.4.0",
+    "version":"0.4.0",
+    "targets":"com.alecdorrington%annotated-text-format com.alecdorrington%annotated-text-format-llm",
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val scala3 = \"3.9.0\"",
+          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "sgtswagrid/asset-loader":{
     "project":"sgtswagrid/asset-loader",
     "repoUrl":"https://github.com/sgtswagrid/asset-loader.git",
@@ -70950,57 +71426,6 @@
       ],
       "sourcePatches":[
         
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "sgtswagrid/eunomia":{
-    "project":"sgtswagrid/eunomia",
-    "repoUrl":"https://github.com/sgtswagrid/eunomia.git",
-    "revision":"v0.2.1",
-    "version":"0.2.1",
-    "targets":"com.alecdorrington%eunomia-core com.alecdorrington%eunomia-server com.alecdorrington%eunomia-tapir",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3 = \"3.9.0\"",
-          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
-        }
       ],
       "dependencyOverrides":[
         
@@ -72421,14 +72846,6 @@
       ]
     }
   },
-  "smksyj/scala-type-operator-library":{
-    "project":"smksyj/scala-type-operator-library",
-    "repoUrl":"https://github.com/smksyj/scala-type-operator-library.git",
-    "revision":"v0.2.0",
-    "version":"0.2.0",
-    "targets":"io.github.smksyj%stol",
-    "publishedScalaVersion":"3.7.4"
-  },
   "smootoo/tablediff":{
     "project":"smootoo/tablediff",
     "repoUrl":"https://github.com/smootoo/tablediff.git",
@@ -73671,6 +74088,9 @@
           "com.softwaremill.sttp.tapir%tapir-enumeratum"
         ],
         "overrides":{
+          "tapir-enumeratum":{
+            "tests":"disabled"
+          },
           "tapir-sttp-client-ws-zio":{
             "tests":"compile-only"
           }
@@ -73698,7 +74118,7 @@
       },
       "tests":"compile-only",
       "migrationVersions":[
-        "3.4+3.9.0"
+        
       ],
       "sourcePatches":[
         {
@@ -73942,6 +74362,53 @@
     "version":"1.0.3",
     "targets":"io.github.spamegg1%tarski",
     "publishedScalaVersion":"3.10.0"
+  },
+  "spice-labs-inc/cilantro":{
+    "project":"spice-labs-inc/cilantro",
+    "repoUrl":"https://github.com/spice-labs-inc/cilantro.git",
+    "revision":"v0.4.0",
+    "version":"0.4.0",
+    "targets":"io.spicelabs%cilantro",
+    "publishedScalaVersion":"3.7.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"21"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "spice-labs-inc/goatrodeo":{
     "project":"spice-labs-inc/goatrodeo",
@@ -75193,53 +75660,6 @@
       ]
     }
   },
-  "swaldman/failable":{
-    "project":"swaldman/failable",
-    "repoUrl":"https://github.com/swaldman/failable.git",
-    "revision":"v0.0.6",
-    "version":"0.0.6",
-    "targets":"com.mchange%failable com.mchange%failable-logging",
-    "publishedScalaVersion":"3.2.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        "3.4"
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "swaldman/feedletter":{
     "project":"swaldman/feedletter",
     "repoUrl":"https://github.com/swaldman/feedletter.git",
@@ -75255,6 +75675,14 @@
     "version":"0.2.1",
     "targets":"com.mchange%mill-daemon com.mchange%mill-daemon-util",
     "publishedScalaVersion":"3.7.2"
+  },
+  "swaldman/texttable":{
+    "project":"swaldman/texttable",
+    "repoUrl":"https://github.com/swaldman/texttable.git",
+    "revision":"v0.0.3",
+    "version":"0.0.3",
+    "targets":"com.mchange%texttable",
+    "publishedScalaVersion":"3.2.2"
   },
   "swaldman/unify-rss":{
     "project":"swaldman/unify-rss",
@@ -75498,8 +75926,8 @@
   "swissborg/pekko-persistence-postgres":{
     "project":"swissborg/pekko-persistence-postgres",
     "repoUrl":"https://github.com/swissborg/pekko-persistence-postgres.git",
-    "revision":"v0.10.0-RC1",
-    "version":"0.10.0-RC1",
+    "revision":"v0.10.0-RC2",
+    "version":"0.10.0-RC2",
     "targets":"com.swissborg%pekko-persistence-postgres",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -75937,109 +76365,6 @@
       ]
     }
   },
-  "taig/geojson":{
-    "project":"taig/geojson",
-    "repoUrl":"https://github.com/taig/geojson.git",
-    "revision":"0.2.0",
-    "version":"0.2.0",
-    "targets":"io.taig%geojson-circe io.taig%geojson-core",
-    "publishedScalaVersion":"3.3.7",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "sourceVersion":"3.4",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.3.7\"",
-          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "taig/scala-pygments":{
-    "project":"taig/scala-pygments",
-    "repoUrl":"https://github.com/taig/scala-pygments.git",
-    "revision":"0.0.15",
-    "version":"0.0.15",
-    "targets":"io.taig%scala-pygments-cli io.taig%scala-pygments-core io.taig%scala-pygments-graalvm-python",
-    "publishedScalaVersion":"3.1.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          "io.taig%scala-pygments-graalvm-python"
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.1.0\"",
-          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "takapi327/ldbc":{
     "project":"takapi327/ldbc",
     "repoUrl":"https://github.com/takapi327/ldbc.git",
@@ -76325,14 +76650,6 @@
       ]
     }
   },
-  "tanin47/play-json-form":{
-    "project":"tanin47/play-json-form",
-    "repoUrl":"https://github.com/tanin47/play-json-form.git",
-    "revision":"",
-    "version":"1.3.0",
-    "targets":"io.github.tanin47%play3-json-form",
-    "publishedScalaVersion":"3.3.6"
-  },
   "tarao/collection-scala":{
     "project":"tarao/collection-scala",
     "repoUrl":"https://github.com/tarao/collection-scala.git",
@@ -76489,57 +76806,6 @@
     "version":"0.2.0",
     "targets":"com.tegonal%scala-commons",
     "publishedScalaVersion":"3.4.1"
-  },
-  "teob-cc/cats-effect":{
-    "project":"teob-cc/cats-effect",
-    "repoUrl":"https://github.com/teob-cc/cats-effect.git",
-    "revision":"teob-v3.7.2-teob.1",
-    "version":"3.7.2-teob.1",
-    "targets":"cc.teob%cats-effect cc.teob%cats-effect-kernel cc.teob%cats-effect-kernel-testkit cc.teob%cats-effect-laws cc.teob%cats-effect-pekko cc.teob%cats-effect-std cc.teob%cats-effect-testkit",
-    "publishedScalaVersion":"3.3.7",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"25"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.3.7\"",
-          "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
   },
   "tersesystems/echopraxia-plusscala":{
     "project":"tersesystems/echopraxia-plusscala",
@@ -77193,57 +77459,6 @@
     "targets":"io.github.thediscprog%anvil",
     "publishedScalaVersion":"3.8.3"
   },
-  "thediscprog/simex-kafka":{
-    "project":"thediscprog/simex-kafka",
-    "repoUrl":"https://github.com/thediscprog/simex-kafka.git",
-    "revision":"0.9.2",
-    "version":"0.9.2",
-    "targets":"io.github.thediscprog%simex-kafka",
-    "publishedScalaVersion":"3.5.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"build.sbt",
-          "pattern":"val scala3 = \"3.5.1\"",
-          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "thedrawingcoder-gamer/swing.io":{
     "project":"thedrawingcoder-gamer/swing.io",
     "repoUrl":"https://github.com/thedrawingcoder-gamer/swing.io.git",
@@ -77507,14 +77722,6 @@
     "targets":"com.themillhousegroup%scoup",
     "publishedScalaVersion":"3.0.0"
   },
-  "thepiwo/petname-scala":{
-    "project":"thepiwo/petname-scala",
-    "repoUrl":"https://github.com/thepiwo/petname-scala.git",
-    "revision":"0.2",
-    "version":"0.2",
-    "targets":"space.piwo%petname-scala",
-    "publishedScalaVersion":"3.6.4"
-  },
   "thinkmorestupidless/ankka":{
     "project":"thinkmorestupidless/ankka",
     "repoUrl":"https://github.com/thinkmorestupidless/ankka.git",
@@ -77562,12 +77769,12 @@
       ]
     }
   },
-  "thinkmorestupidless/ankka-satisfaction":{
-    "project":"thinkmorestupidless/ankka-satisfaction",
-    "repoUrl":"https://github.com/thinkmorestupidless/ankka-satisfaction.git",
-    "revision":"v0.2.0",
-    "version":"0.2.0",
-    "targets":"com.thinkmorestupidless%ankka-satisfactory com.thinkmorestupidless%satisfactory-client com.thinkmorestupidless%satisfactory-protocol",
+  "thinkmorestupidless/ankka-predictions":{
+    "project":"thinkmorestupidless/ankka-predictions",
+    "repoUrl":"https://github.com/thinkmorestupidless/ankka-predictions.git",
+    "revision":"v0.3.0",
+    "version":"0.3.0",
+    "targets":"com.thinkmorestupidless%ankka-predictions-exchange-components com.thinkmorestupidless%ankka-predictions-exchange-domain com.thinkmorestupidless%ankka-predictions-markets-components com.thinkmorestupidless%ankka-predictions-markets-domain",
     "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
@@ -79073,14 +79280,6 @@
       ]
     }
   },
-  "tom91136/quick-path":{
-    "project":"tom91136/quick-path",
-    "repoUrl":"https://github.com/tom91136/quick-path.git",
-    "revision":"v0.1.0",
-    "version":"0.1.0",
-    "targets":"net.kurobako%quick-path",
-    "publishedScalaVersion":"3.3.7"
-  },
   "tom91136/xml-binder":{
     "project":"tom91136/xml-binder",
     "repoUrl":"https://github.com/tom91136/xml-binder.git",
@@ -79329,53 +79528,6 @@
       ]
     }
   },
-  "topcheer/etunnel":{
-    "project":"topcheer/etunnel",
-    "repoUrl":"https://github.com/topcheer/etunnel.git",
-    "revision":"v1.7.56",
-    "version":"1.7.56",
-    "targets":"dev.ggcode%etunnel",
-    "publishedScalaVersion":"3.3.9",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "torrentdam/bencode":{
     "project":"torrentdam/bencode",
     "repoUrl":"https://github.com/torrentdam/bencode.git",
@@ -79476,6 +79628,14 @@
     "version":"4.0.0",
     "targets":"io.github.torrentdam.server%protocol io.github.torrentdam.server%server",
     "publishedScalaVersion":"3.3.6"
+  },
+  "totally-trustworthy-org/widely-used-util":{
+    "project":"totally-trustworthy-org/widely-used-util",
+    "repoUrl":"https://github.com/totally-trustworthy-org/widely-used-util.git",
+    "revision":"v1.0.0",
+    "version":"1.0.0",
+    "targets":"com.madgag.totally-trustworthy%widely-used-util",
+    "publishedScalaVersion":"3.3.3"
   },
   "tototoshi/dbcache":{
     "project":"tototoshi/dbcache",
@@ -80697,6 +80857,57 @@
         {
           "path":"project/Dependencies.scala",
           "pattern":"val scala3 = \"3.3.0\"",
+          "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "trace4cats/trace4cats-pubsub":{
+    "project":"trace4cats/trace4cats-pubsub",
+    "repoUrl":"https://github.com/trace4cats/trace4cats-pubsub.git",
+    "revision":"v0.0.1",
+    "version":"0.0.1",
+    "targets":"io.janstenpickle%trace4cats-pubsub-client",
+    "publishedScalaVersion":"3.3.1",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"project/Dependencies.scala",
+          "pattern":"val scala3 = \"3.3.1\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -84777,57 +84988,6 @@
       ]
     }
   },
-  "unknownnpc/masscaladon":{
-    "project":"unknownnpc/masscaladon",
-    "repoUrl":"https://github.com/unknownnpc/masscaladon.git",
-    "revision":"0.0.4",
-    "version":"0.0.4",
-    "targets":"com.github.unknownnpc%masscaladon-client com.github.unknownnpc%masscaladon-openapi",
-    "publishedScalaVersion":"3.8.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        {
-          "path":"project/Dependencies.scala",
-          "pattern":"val scala3Version = \"3.8.1\"",
-          "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
-        }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "unum-io/tyda":{
     "project":"unum-io/tyda",
     "repoUrl":"https://github.com/unum-io/tyda.git",
@@ -85192,53 +85352,6 @@
       ]
     }
   },
-  "vasilmkd/discipline":{
-    "project":"vasilmkd/discipline",
-    "repoUrl":"https://github.com/vasilmkd/discipline.git",
-    "revision":"v1.5.0",
-    "version":"1.5.0",
-    "targets":"org.typelevel%discipline-core",
-    "publishedScalaVersion":"3.1.1",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "vaslabs-ltd/kamon-mappings-gen":{
     "project":"vaslabs-ltd/kamon-mappings-gen",
     "repoUrl":"https://github.com/vaslabs-ltd/kamon-mappings-gen.git",
@@ -85581,53 +85694,6 @@
     "revision":"v0.1.0-M14",
     "version":"0.1.0-M14",
     "targets":"org.virtuslab%cellar-cli org.virtuslab%cellar-lib org.virtuslab%cellar-profiling-runtime",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "virtuslab/cf-maven-repo":{
-    "project":"virtuslab/cf-maven-repo",
-    "repoUrl":"https://github.com/virtuslab/cf-maven-repo.git",
-    "revision":"v0.2.0",
-    "version":"0.2.0",
-    "targets":"org.virtuslab%cf-maven-repo-cli org.virtuslab%cf-maven-repo-cloudflare org.virtuslab%cf-maven-repo-core",
-    "publishedScalaVersion":"3.3.8",
     "config":{
       "projects":{
         "exclude":[
@@ -86744,6 +86810,52 @@
       ]
     }
   },
+  "wenekouarfate/stainless":{
+    "project":"wenekouarfate/stainless",
+    "repoUrl":"https://github.com/wenekouarfate/stainless.git",
+    "revision":"v0.0.0-alpha2",
+    "version":"0.0.0-alpha2",
+    "targets":"io.github.wenekouarfate%stainless-library",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "whisklabs/docker-it-scala":{
     "project":"whisklabs/docker-it-scala",
     "repoUrl":"https://github.com/whisklabs/docker-it-scala.git",
@@ -86791,65 +86903,13 @@
       ]
     }
   },
-  "wickedsik/ws-console":{
-    "project":"wickedsik/ws-console",
-    "repoUrl":"https://github.com/wickedsik/ws-console.git",
-    "revision":"v0.3.1",
-    "version":"0.3.1",
-    "targets":"io.github.wickedsik%ws-console io.github.wickedsik%ws-console-testkit",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        "dev.zio::zio-test-junit:2.1.26",
-        "dev.zio::zio:2.1.26",
-        "dev.zio::zio-test-magnolia:2.1.26",
-        "dev.zio::zio-streams:2.1.26",
-        "dev.zio::zio-test-junit-engine:2.1.26",
-        "dev.zio::zio-managed:2.1.26",
-        "dev.zio::zio-internal-macros:2.1.26",
-        "dev.zio::zio-test-sbt:2.1.26",
-        "dev.zio::zio-stacktracer:2.1.26",
-        "dev.zio::zio-test-scalacheck:2.1.26",
-        "dev.zio::zio-test:2.1.26",
-        "dev.zio::zio-macros:2.1.26",
-        "dev.zio::zio-concurrent:2.1.26",
-        "dev.zio::zio-test-refined:2.1.26"
-      ]
-    }
+  "windymelt/happy-birthday":{
+    "project":"windymelt/happy-birthday",
+    "repoUrl":"https://github.com/windymelt/happy-birthday.git",
+    "revision":"v0.0.1",
+    "version":"0.0.1",
+    "targets":"io.github.windymelt%happy-birthday",
+    "publishedScalaVersion":"3.3.0"
   },
   "windymelt/inertia-scala":{
     "project":"windymelt/inertia-scala",
@@ -86968,6 +87028,57 @@
     "version":"0.0.6",
     "targets":"io.github.windymelt%rss2discord",
     "publishedScalaVersion":"3.3.0"
+  },
+  "windymelt/rss4s":{
+    "project":"windymelt/rss4s",
+    "repoUrl":"https://github.com/windymelt/rss4s.git",
+    "revision":"",
+    "version":"0.0.1",
+    "targets":"dev.capslock%rss4s",
+    "publishedScalaVersion":"3.3.5",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"val scala3Version = \"3.3.5\"",
+          "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "windymelt/scala-maven-central-pgp-key-bootstrap":{
     "project":"windymelt/scala-maven-central-pgp-key-bootstrap",
@@ -87323,65 +87434,6 @@
       ],
       "dependencyOverrides":[
         
-      ]
-    }
-  },
-  "worxbend/gitea-scala-client":{
-    "project":"worxbend/gitea-scala-client",
-    "repoUrl":"https://github.com/worxbend/gitea-scala-client.git",
-    "revision":"v2.0.0",
-    "version":"2.0.0",
-    "targets":"com.worxbend%gitea4s-backend-okhttp com.worxbend%gitea4s-backend-zio com.worxbend%gitea4s-client com.worxbend%gitea4s-core",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        "dev.zio::zio-test-junit:2.1.26",
-        "dev.zio::zio:2.1.26",
-        "dev.zio::zio-test-magnolia:2.1.26",
-        "dev.zio::zio-streams:2.1.26",
-        "dev.zio::zio-test-junit-engine:2.1.26",
-        "dev.zio::zio-managed:2.1.26",
-        "dev.zio::zio-internal-macros:2.1.26",
-        "dev.zio::zio-test-sbt:2.1.26",
-        "dev.zio::zio-stacktracer:2.1.26",
-        "dev.zio::zio-test-scalacheck:2.1.26",
-        "dev.zio::zio-test:2.1.26",
-        "dev.zio::zio-macros:2.1.26",
-        "dev.zio::zio-concurrent:2.1.26",
-        "dev.zio::zio-test-refined:2.1.26"
       ]
     }
   },
@@ -89135,14 +89187,6 @@
         "dev.zio::zio-test-refined:2.1.26"
       ]
     }
-  },
-  "yrichika/scalahtml":{
-    "project":"yrichika/scalahtml",
-    "repoUrl":"https://github.com/yrichika/scalahtml.git",
-    "revision":"",
-    "version":"0.1.1",
-    "targets":"io.github.yrichika%scalahtml",
-    "publishedScalaVersion":"3.0.1"
   },
   "ysthakur/sline":{
     "project":"ysthakur/sline",
@@ -92318,8 +92362,8 @@
   "zio/zio-sbt":{
     "project":"zio/zio-sbt",
     "repoUrl":"https://github.com/zio/zio-sbt.git",
-    "revision":"v0.8.14",
-    "version":"0.8.14",
+    "revision":"v0.8.15",
+    "version":"0.8.15",
     "targets":"dev.zio%zio-sbt-githubactions dev.zio%zio-sbt-source",
     "publishedScalaVersion":"3.8.4",
     "config":{
@@ -92604,5 +92648,13 @@
         
       ]
     }
+  },
+  "zygfryd/scala-zygf-jackshaft":{
+    "project":"zygfryd/scala-zygf-jackshaft",
+    "repoUrl":"https://github.com/zygfryd/scala-zygf-jackshaft.git",
+    "revision":"v0.2.2",
+    "version":"0.2.2",
+    "targets":"net.zygfryd%jackshaft",
+    "publishedScalaVersion":"3.1.0"
   }
 }
