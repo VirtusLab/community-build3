@@ -125,6 +125,11 @@ trait CommunityBuildPluginShared extends AutoPlugin {
       val scalaVersion = args.head
       val partialVersion = CrossVersion.partialVersion(scalaVersion)
       val targetsScala3 = partialVersion.exists(_._1 == 3)
+      // sbt-projectmatrix builds (e.g. tapir) define separate Scala 2 and Scala 3 projects;
+      // only builds without a dedicated Scala 3 project need their Scala 2 projects cross-built
+      lazy val buildHasScala3Project = extracted.structure.allProjectRefs.exists { ref =>
+        CrossVersion.partialVersion(extracted.get(ref / Keys.scalaVersion)).exists(_._1 == 3)
+      }
 
       (ref: ProjectRef, currentCrossVersions: Seq[String]) => {
         val currentScalaVersion = extracted.get(ref / Keys.scalaVersion)
@@ -171,7 +176,7 @@ trait CommunityBuildPluginShared extends AutoPlugin {
           case pv if partialCrossVersions.contains(pv) =>
             mapVersions(allPartialVersions)
           // Default scalaVersion is Scala 2, but the project cross-builds for Scala 3 (e.g. scalaVersion := 2.13.x, crossScalaVersions += 3.x)
-          case _ if targetsScala3 && partialCrossVersions.exists(_.exists(_._1 == 3)) =>
+          case _ if targetsScala3 && !buildHasScala3Project && partialCrossVersions.exists(_.exists(_._1 == 3)) =>
             mapVersions(allPartialVersions)
           case _ => // if version is not a part of cross version allow only current version
             val allowedCrossVersions = mapVersions(currentScalaWithPartial)
