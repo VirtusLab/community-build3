@@ -33,7 +33,8 @@ object Scaladex:
   private case class SearchHit(
       organization: String,
       repository: String,
-      stars: Option[Int] = None
+      stars: Option[Int] = None,
+      dependents: Option[Int] = None
   ) derives Reader
   private case class SearchPagination(current: Int, pageCount: Int, totalSize: Long) derives Reader
   private case class SearchPage(pagination: SearchPagination, items: Seq[SearchHit]) derives Reader
@@ -145,7 +146,7 @@ class Scaladex:
   private inline def get[T: Reader](uri: Uri): AsyncResponse[T] =
     Future(getSync[T](uri))
 
-  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), most-starred first. */
+  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), in [[candidateOrdering]]. */
   def starredProjects(scalaBinaryVersion: String): Seq[StarredProject] =
     def page(pageNumber: Int): SearchPage =
       getSync[SearchPage](
@@ -162,8 +163,10 @@ class Scaladex:
         }
     (first +: rest)
       .flatMap(_.items)
-      .map(hit => StarredProject(hit.organization, hit.repository)(hit.stars.getOrElse(-1)))
-      .sortBy(-_.stars)
+      .map(hit =>
+        StarredProject(hit.organization, hit.repository)(hit.stars.getOrElse(-1), hit.dependents.getOrElse(0))
+      )
+      .sorted(using candidateOrdering)
 
   def projects: AsyncResponse[Seq[Project]] = {
     case class ProjectEntry(organization: String, repository: String) derives Reader

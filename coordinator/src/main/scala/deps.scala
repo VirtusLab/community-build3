@@ -10,6 +10,10 @@ import Scaladex.ProjectArtifact
 def loadProjects(scalaBinaryVersion: String)(using scaladex: Scaladex): Seq[StarredProject] =
   scaladex.starredProjects(scalaBinaryVersion)
 
+/** Scaladex projects in [[candidateOrdering]]. Sorted again after the cache read: older caches were not. */
+def rankedScaladexProjects(scalaBinaryVersion: String)(using Scaladex): Seq[StarredProject] =
+  cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion)).sorted(using candidateOrdering)
+
 case class ModuleInVersion(version: String, modules: Seq[String], groupIds: Map[String, String] = Map.empty)
 enum CandidateProject:
   def project: Project
@@ -348,31 +352,18 @@ def loadDepenenecyGraph(
           CandidateProject.BuildSelected(filtered.project, filtered.mvs)
         }
 
-  val required = LazyList
-    .from(requiredProjects)
-    .map(loadProject)
-
-  val customProjectsStream = customProjects.to(LazyList).map(loadProject)
-
   // Projects that would take a slot of `maxProjectsCount` and then not be in the build plan:
   // already loaded as required or custom projects, or the compiler itself.
   val notFromScaladex =
     (requiredProjects ++ customProjects :+ DottyProject).map(_.coordinates).toSet
-  val optionalStream =
-    customProjectsStream #:::
-      cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
-        .takeWhile(_.stars >= minStarsCount)
-        .filterNot(p => notFromScaladex(p.coordinates))
-        .to(LazyList)
-        .map(loadProject)
-  def optional(from: Int, limit: Option[Int]) =
-    limit.foldLeft(optionalStream.drop(from))(_.take(_))
+  val candidates = rankedScaladexProjects(scalaBinaryVersion)
+    .takeWhile(_.stars >= minStarsCount)
+    .filterNot(p => notFromScaladex(p.coordinates))
+    .toIndexedSeq
 
   val projectLoadParallelism = 8
-  def load(
-      candidates: LazyList[() => AsyncResponse[CandidateProject]]
-  ): Future[Seq[Option[LoadedProject]]] =
-    traverseBounded(candidates.iterator, projectLoadParallelism) { (start, projectIndex) =>
+  def load(projects: Seq[Project]): Future[Seq[Option[LoadedProject]]] =
+    traverseBounded(projects.iterator.map(loadProject), projectLoadParallelism) { (start, projectIndex) =>
       start().flatMap { project =>
         val name = s"${project.project.organization}/${project.project.repository}"
         project match
@@ -396,32 +387,12 @@ def loadDepenenecyGraph(
       }
     }
 
-  load(
-    required #::: optional(
-      from = 0,
-      limit = maxProjectsCount
-        .map(_ - requiredProjects.length - customProjects.length)
-        .map(_ max 0)
-    )
-  ).flatMap { loaded =>
-    val available = loaded.flatten
-    def skip = Future.successful(available)
-    maxProjectsCount.fold(skip) { limit =>
-      val remainingSlots = limit - available.size
-      if remainingSlots <= 0 then skip
-      else {
-        val continueFrom = loaded.size - required.size
-        // Load '10 < 1/2n < 50' more projects then number of remaining slots to filter out possibly empty entries
-        val toLoad =
-          remainingSlots + (remainingSlots * 0.5).toInt.max(10).min(50)
-        println(
-          s"Filling remaining ${remainingSlots} slots, trying to load $toLoad next projects"
-        )
-        load(optional(from = continueFrom, limit = Some(toLoad)))
-          .map(available ++ _.flatten.take(remainingSlots))
-      }
-    }
-  }.map(DependencyGraph(scalaBinaryVersion, _))
+  for
+    fixed <- load(requiredProjects ++ customProjects).map(_.flatten)
+    selected <- maxProjectsCount match
+      case None        => load(candidates).map(_.flatten)
+      case Some(limit) => selectCandidates(candidates, limit - fixed.size, load)
+  yield DependencyGraph(scalaBinaryVersion, fixed ++ selected)
 
 def projectModulesFilter(
     filterPatterns: Seq[util.matching.Regex]

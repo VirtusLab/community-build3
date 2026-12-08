@@ -30,8 +30,10 @@ sealed case class Project(organization: String, repository: String):
   def raw = this match
     case _: StarredProject => Project(organization, repository)
     case _                 => this
-class StarredProject(organization: String, repository: String)(val stars: Int) extends Project(organization, repository) {
-  override def serialize = s"$organization;$repository;$stars"
+/** A Scaladex search hit. `dependents` counts Scaladex projects that depend on it. */
+class StarredProject(organization: String, repository: String)(val stars: Int, val dependents: Int = 0)
+    extends Project(organization, repository) {
+  override def serialize = s"$organization;$repository;$stars;$dependents"
 }
 
 object Project:
@@ -39,7 +41,8 @@ object Project:
 
   def load(line: String) =
     line match {
-      case s"$org;$repo;$stars" => StarredProject(org, repo)(stars.toInt)
+      case s"$org;$repo;$stars;$dependents" => StarredProject(org, repo)(stars.toInt, dependents.toInt)
+      case s"$org;$repo;$stars"             => StarredProject(org, repo)(stars.toInt)
       case s"$org;$repo"        => Project(org, repo)
       case s"$org/$repo"        => Project(org, repo)
       case s"$org,$repo"        => Project(org, repo)
