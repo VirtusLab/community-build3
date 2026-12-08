@@ -293,14 +293,15 @@ object MillCommunityBuild {
     // keeps the reported results and failures the same as in a sequential build.
     val buildInParallel = !isMigrating && !sys.props.get("communitybuild.parallel").contains("false")
     if buildInParallel then {
-      val tasks: Seq[Task[?]] = projectsToTest.toSeq.flatMap {
+      // Task is invariant in some Mill 1.x versions, while `execute` needs a single result type
+      val tasks: Seq[Task[Any]] = projectsToTest.toSeq.flatMap {
         case ModuleInfo(_, name, module: ScalaModule) =>
           val testsCompile =
             if testingModeFor(name) == TestingMode.Disabled then None
             else testModuleOf(module).map(_.compile)
           Seq(module.compile, module.docJar) ++ testsCompile
         case _ => Nil
-      }
+      }.map(_.asInstanceOf[Task[Any]])
       val start = System.currentTimeMillis()
       ctx.log.info(s"Building ${projectsToTest.size} modules in parallel (${tasks.size} tasks)")
       val outcome =
