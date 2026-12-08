@@ -161,16 +161,68 @@ private def modulesAfterScaladexGaveUp(project: Project, err: Scaladex.GaveUp)(u
 private def hasGroupIds(pm: ProjectModules): Boolean =
   pm.mvs.forall(mv => mv.modules.forall(mv.groupIds.contains))
 
-/** Cached project modules with a cheap Scaladex version check before skipping the full load. */
+/** A cached entry is trusted without asking Scaladex for at most this long (spread per project, so entries
+  * written by one run do not all expire in the same later run). Catches what the Maven check cannot see:
+  * modules added to an already cached version, releases that skip the checked module.
+  */
+private val MaxUncheckedAgeDays = 14
+
+private def uncheckedAgeLimitDays(project: Project): Int =
+  MaxUncheckedAgeDays + Math.floorMod(project.coordinates.hashCode, MaxUncheckedAgeDays)
+
+/** True when Maven Central lists exactly the cached versions of the module from the newest cached release.
+  *
+  * Scaladex sustains about one call per 1.5s, so asking it about each of ~2k projects costs ~1h even
+  * when nothing changed (in the 2026-12-07 run 96% of cached entries were still valid). Maven Central
+  * has no such limit. Any mismatch or read failure falls back to the Scaladex check.
+  */
+private def unchangedOnMavenCentral(cached: ProjectModules)(using
+    driver: CacheDriver[Project, ProjectModules]
+): Boolean =
+  val ageDays =
+    java.time.Duration
+      .between(Files.getLastModifiedTime(driver.dest(cached.project)).toInstant, java.time.Instant.now())
+      .toDays
+  val newest = cached.mvs.maxByOption(mv => versionSortKey(mv.version))
+  ageDays < uncheckedAgeLimitDays(cached.project) && newest.exists { mv =>
+    mv.modules.iterator
+      .flatMap(module => mv.groupIds.get(module).map(module -> _))
+      .nextOption()
+      .exists { (module, groupId) =>
+        val cachedVersions = cached.mvs.filter(_.modules.contains(module)).map(_.version).toSet
+        Maven.publishedVersions(groupId, Maven.scalaArtifactId(module, "3")).contains(cachedVersions)
+      }
+  }
+
+/** Cached project modules with a cheap version check (Maven Central, then Scaladex) before skipping the full load. */
 def loadProjectModulesWithVersionCheck(releaseCutOffDate: Option[LocalDate] = None)(
     project: Project
 )(using scaladex: Scaladex, driver: CacheDriver[Project, ProjectModules]): AsyncResponse[ProjectModules] =
+  Future {
+    if releaseCutOffDate.isDefined then None
+    else
+      readCachedProjectModules(project).filter(cached =>
+        cached.mvs.nonEmpty && hasGroupIds(cached) && unchangedOnMavenCentral(cached)
+      )
+  }.flatMap {
+    case Some(cached) =>
+      CoordinatorProgress.scaladexAvoided()
+      Future.successful(cached)
+    case None => loadProjectModulesFromScaladex(releaseCutOffDate)(project)
+  }
+
+private def loadProjectModulesFromScaladex(releaseCutOffDate: Option[LocalDate])(
+    project: Project
+)(using scaladex: Scaladex, driver: CacheDriver[Project, ProjectModules]): AsyncResponse[ProjectModules] =
+  CoordinatorProgress.scaladexChecked()
   scaladex
     .artifacts(project)
     .flatMap { artifacts =>
       val freshVersions = testableArtifactVersions(artifacts)
       readCachedProjectModules(project) match
         case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions && hasGroupIds(cached) =>
+          // Restart the age limit of [[unchangedOnMavenCentral]]: Scaladex just confirmed this entry.
+          Files.setLastModifiedTime(driver.dest(project), java.nio.file.attribute.FileTime.from(java.time.Instant.now()))
           Future.successful(cached)
         case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions =>
           refreshProjectModules(releaseCutOffDate, project, artifacts, "cache without groupIds")

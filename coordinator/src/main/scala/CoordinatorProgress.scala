@@ -10,6 +10,8 @@ object CoordinatorProgress:
   private val configsDiscovered = AtomicInteger(0)
   private val configsCacheHits = AtomicInteger(0)
   private val scaladexSkips = AtomicInteger(0)
+  private val scaladexChecks = AtomicInteger(0)
+  private val scaladexAvoids = AtomicInteger(0)
   @volatile private var ticker: Thread | Null = null
 
   def start(interval: FiniteDuration = 15.seconds): Unit =
@@ -21,6 +23,8 @@ object CoordinatorProgress:
     configsDiscovered.set(0)
     configsCacheHits.set(0)
     scaladexSkips.set(0)
+    scaladexChecks.set(0)
+    scaladexAvoids.set(0)
     val t = new Thread(
       () =>
         try
@@ -68,10 +72,18 @@ object CoordinatorProgress:
 
   def scaladexSkippedCount: Int = scaladexSkips.get()
 
+  /** Project modules checked against Scaladex (one rate-limited call each). */
+  def scaladexChecked(): Unit =
+    scaladexChecks.incrementAndGet()
+
+  /** Cached project modules confirmed unchanged on Maven Central, no Scaladex call. */
+  def scaladexAvoided(): Unit =
+    scaladexAvoids.incrementAndGet()
+
   private def report(): Unit =
     val elapsedSec = ((System.currentTimeMillis() - startedAtMs.get()).max(0L) / 1000L)
     val current = detail.get()
     val suffix = if current.nonEmpty then s" | $current" else ""
     Console.err.println(
-      s"[progress] ${elapsedSec}s | ${phase.get()} | maven=${mavenLoaded.get()} configs=${configsDiscovered.get()} cacheHits=${configsCacheHits.get()} scaladexSkips=${scaladexSkips.get()}$suffix"
+      s"[progress] ${elapsedSec}s | ${phase.get()} | maven=${mavenLoaded.get()} scaladexCalls=${scaladexChecks.get()} modulesUnchanged=${scaladexAvoids.get()} configs=${configsDiscovered.get()} configCacheHits=${configsCacheHits.get()} scaladexSkips=${scaladexSkips.get()}$suffix"
     )
