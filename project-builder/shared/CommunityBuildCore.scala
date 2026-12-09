@@ -478,6 +478,9 @@ object Scala3CommunityBuild {
     /** Mill plugins publish JVM artifacts with a `_mill<binVersion>` platform suffix, eg. `_mill1`, `_mill0.11`. */
     def isMillPluginSuffix(suffix: String): Boolean = MillPluginSuffix.pattern.matcher(suffix).matches()
     private val MillPluginSuffix = raw"_mill\d+(\.\d+)?".r
+    /** Target `org%name` of a Mill plugin artifact, eg. `com.goyeau%mill-git_mill1` */
+    def isMillPluginTarget(target: String): Boolean =
+      MillPluginSuffix.findAllMatchIn(target).exists(_.end == target.length)
 
     /** Set by build-revision.sh via OPENCB_MIGRATING / -Dcommunitybuild.migrating. */
     def isMigratingBuild: Boolean =
