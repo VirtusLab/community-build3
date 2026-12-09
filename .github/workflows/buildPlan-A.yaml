@@ -406,6 +406,7 @@ jobs:
         - name: "grouzen/zio-apache-parquet"
         - name: "guardian/fastly-api-client"
         - name: "guardian/janus-app"
+        - name: "guardian/pan-domain-authentication"
         - name: "guardian/play-brotli-filter"
         - name: "guardian/play-googleauth"
         - name: "guardian/play-secret-rotation"
@@ -436,6 +437,7 @@ jobs:
         - name: "http4s/http4s-jdk-http-client"
         - name: "http4s/http4s-netty"
         - name: "http4s/http4s-otel4s-middleware"
+        - name: "http4s/http4s-prometheus-metrics"
         - name: "ichoran/kse3"
         - name: "igor-vovk/connect-rpc-scala"
         - name: "iheartradio/ficus"
@@ -608,11 +610,9 @@ jobs:
         - name: "mkurz/deadbolt-2-scala"
         - name: "mockito/mockito-scala"
         - name: "mongocamp/mongodb-driver"
-        - name: "mongodb/mongo-java-driver"
         - name: "monix/implicitbox"
         - name: "monix/minitest"
         - name: "monix/monix"
-        - name: "monix/monix-bio"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,6 +639,7 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "monix/monix-bio"
         - name: "monix/monix-connect"
         - name: "mpollmeier/scala-repl-pp"
         - name: "mrumkovskis/tresql"
@@ -774,7 +775,6 @@ jobs:
         - name: "sagifogel/proptics"
         - name: "sake92/deder"
         - name: "sake92/hepek"
-        - name: "sake92/sharaf"
         - name: "sake92/squery"
         - name: "sake92/tupson"
         - name: "samueleresca/pekko-quartz-scheduler"
