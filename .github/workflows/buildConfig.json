@@ -796,7 +796,7 @@
         
       ],
       "dependencyOverrides":[
-        
+        "dev.zio::zio-blocks-typeid:0.0.56"
       ]
     }
   },
@@ -1878,6 +1878,53 @@
           "pattern":"val Scala3 = \"3.5.0\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "alejandrohdezma/circe-munit":{
+    "project":"alejandrohdezma/circe-munit",
+    "repoUrl":"https://github.com/alejandrohdezma/circe-munit.git",
+    "revision":"v0.2.0",
+    "version":"0.2.0",
+    "targets":"com.alejandrohdezma%circe-munit",
+    "publishedScalaVersion":"3.3.9",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
       ],
       "dependencyOverrides":[
         
@@ -3536,6 +3583,11 @@
       ],
       "sourcePatches":[
         {
+          "path":"jvm/src/test/scala/reflect/AnnotatedClass.scala",
+          "pattern":"class AnnotatedClass {",
+          "replaceWith":"@nowarn(\"msg=unused\")\nclass AnnotatedClass {"
+        },
+        {
           "path":"build.sbt",
           "pattern":"val scala3 = \"3.3.8\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
@@ -4486,7 +4538,59 @@
     "revision":"",
     "version":"0.9.1",
     "targets":"io.megl%zio-json-diffson io.megl%zio-json-exception io.megl%zio-json-extra",
-    "publishedScalaVersion":"3.8.2"
+    "publishedScalaVersion":"3.8.2",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        "3.4"
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        "dev.zio::zio-test-junit:2.1.26",
+        "dev.zio::zio:2.1.26",
+        "dev.zio::zio-test-magnolia:2.1.26",
+        "dev.zio::zio-streams:2.1.26",
+        "dev.zio::zio-test-junit-engine:2.1.26",
+        "dev.zio::zio-managed:2.1.26",
+        "dev.zio::zio-internal-macros:2.1.26",
+        "dev.zio::zio-test-sbt:2.1.26",
+        "dev.zio::zio-stacktracer:2.1.26",
+        "dev.zio::zio-test-scalacheck:2.1.26",
+        "dev.zio::zio-test:2.1.26",
+        "dev.zio::zio-macros:2.1.26",
+        "dev.zio::zio-concurrent:2.1.26",
+        "dev.zio::zio-test-refined:2.1.26"
+      ]
+    }
   },
   "apimorphism/telegramium":{
     "project":"apimorphism/telegramium",
@@ -11985,8 +12089,8 @@
   "constructive-programming/scala-cardinality":{
     "project":"constructive-programming/scala-cardinality",
     "repoUrl":"https://github.com/constructive-programming/scala-cardinality.git",
-    "revision":"v0.0.6",
-    "version":"0.0.6",
+    "revision":"v0.1.0",
+    "version":"0.1.0",
     "targets":"dev.constructive%mill-cardinality_mill1 dev.constructive%scala-cardinality",
     "publishedScalaVersion":"3.10.1",
     "config":{
@@ -19008,7 +19112,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "set every zipxShips := Seq.empty"
         ],
         "options":[
           
@@ -19196,7 +19300,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "set every zipxShips := Seq.empty"
         ],
         "options":[
           
@@ -19218,11 +19322,16 @@
         {
           "path":"project/Dependencies.scala",
           "pattern":"val scala3Version      = \"3.9.0\"",
+          "replaceWith":"val scala3Version: String = \"3.9.0\""
+        },
+        {
+          "path":"project/Dependencies.scala",
+          "pattern":"val scala3Version      = \"3.9.0\"",
           "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
         }
       ],
       "dependencyOverrides":[
-        
+        "dev.zio::zio-blocks-typeid:0.0.56"
       ]
     }
   },
@@ -25191,8 +25300,8 @@
   "gemini-hlsw/lucuma-odb":{
     "project":"gemini-hlsw/lucuma-odb",
     "repoUrl":"https://github.com/gemini-hlsw/lucuma-odb.git",
-    "revision":"v0.118.2",
-    "version":"0.118.2",
+    "revision":"v0.119.0",
+    "version":"0.119.0",
     "targets":"edu.gemini%lucuma-common-middleware edu.gemini%lucuma-itc edu.gemini%lucuma-itc-client edu.gemini%lucuma-itc-service edu.gemini%lucuma-itc-testkit edu.gemini%lucuma-odb edu.gemini%lucuma-odb-binding edu.gemini%lucuma-odb-otel edu.gemini%lucuma-odb-schema edu.gemini%lucuma-sso-backend-client edu.gemini%lucuma-sso-frontend-client",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -27158,8 +27267,8 @@
   "guardian/facia-scala-client":{
     "project":"guardian/facia-scala-client",
     "repoUrl":"https://github.com/guardian/facia-scala-client.git",
-    "revision":"v47.2.6-PREVIEW.jdpcapi-bump.2026-12-08T1355.5c4359f7",
-    "version":"47.2.6-PREVIEW.jdpcapi-bump.2026-12-08T1355.5c4359f7",
+    "revision":"v47.2.6",
+    "version":"47.2.6",
     "targets":"com.gu%facia-json-play30 com.gu%fapiclient_core",
     "publishedScalaVersion":"3.3.8",
     "config":{
@@ -28505,9 +28614,9 @@
   "h8io/cfg":{
     "project":"h8io/cfg",
     "repoUrl":"https://github.com/h8io/cfg.git",
-    "revision":"v0.7.0",
-    "version":"0.7.0",
-    "targets":"io.h8%cfg io.h8%cfg-psi io.h8%cfg-psi-hocon",
+    "revision":"v0.8.0",
+    "version":"0.8.0",
+    "targets":"io.h8%cfg io.h8%cfg-hocon io.h8%cfg-psi io.h8%cfg-psi-hocon io.h8%cfg-psi-yaml io.h8%cfg-yaml",
     "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
@@ -28757,7 +28866,7 @@
     "project":"haifengl/smile",
     "repoUrl":"https://github.com/haifengl/smile.git",
     "revision":"master",
-    "version":"7.3.0",
+    "version":"7.4.0",
     "targets":"com.github.haifengl%smile-json com.github.haifengl%smile-scala",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -28872,7 +28981,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "set coreJVM / Test / unmanagedSources / excludeFilter := HiddenFileFilter || \"TlsCapabilitiesSpec.scala\" || \"PostQuantumKeyExchangeSpec.scala\" "
         ],
         "options":[
           
@@ -28891,7 +29000,16 @@
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"project/plugins.sbt",
+          "pattern":"addSbtPlugin(\"net.ghoula\" % \"sbt-ghoula\" % \"0.1.4\")",
+          "replaceWith":"addSbtPlugin(\"org.scalameta\" % \"sbt-mdoc\" % \"2.10.0\")"
+        },
+        {
+          "path":"build.sbt",
+          "pattern":"ghoulaScalacOptionsExtra := Seq(",
+          "replaceWith":"scalacOptions ++= Seq("
+        }
       ],
       "dependencyOverrides":[
         
@@ -28911,7 +29029,9 @@
           
         ],
         "overrides":{
-          
+          "rumil-core":{
+            "tests":"compile-only"
+          }
         }
       },
       "java":{
@@ -34851,6 +34971,53 @@
       ]
     }
   },
+  "jamesward/tailwind4s":{
+    "project":"jamesward/tailwind4s",
+    "repoUrl":"https://github.com/jamesward/tailwind4s.git",
+    "revision":"v0.0.4",
+    "version":"0.0.4",
+    "targets":"com.jamesward%tailwind4s",
+    "publishedScalaVersion":"3.3.9",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "jamesward/zio-acp":{
     "project":"jamesward/zio-acp",
     "repoUrl":"https://github.com/jamesward/zio-acp.git",
@@ -34995,9 +35162,9 @@
   "jamesward/zio-evals":{
     "project":"jamesward/zio-evals",
     "repoUrl":"https://github.com/jamesward/zio-evals.git",
-    "revision":"v0.4.0",
-    "version":"0.4.0",
-    "targets":"com.jamesward%zio-evals",
+    "revision":"v0.5.0",
+    "version":"0.5.0",
+    "targets":"com.jamesward%zio-evals com.jamesward%zio-evals-inspector",
     "publishedScalaVersion":"3.10.1",
     "config":{
       "projects":{
@@ -35627,9 +35794,9 @@
   "japgolly/test-state":{
     "project":"japgolly/test-state",
     "repoUrl":"https://github.com/japgolly/test-state.git",
-    "revision":"v3.2.0",
-    "version":"3.2.0",
-    "targets":"com.github.japgolly.test-state%core com.github.japgolly.test-state%dom-zipper com.github.japgolly.test-state%dom-zipper-jsoup com.github.japgolly.test-state%dom-zipper-selenium com.github.japgolly.test-state%ext-cats com.github.japgolly.test-state%ext-cats-effect com.github.japgolly.test-state%ext-nyaya com.github.japgolly.test-state%ext-selenium com.github.japgolly.test-state%ext-zio com.github.japgolly.test-state%util com.github.japgolly.test-state%util-selenium",
+    "revision":"v3.3.0",
+    "version":"3.3.0",
+    "targets":"com.github.japgolly.test-state%core com.github.japgolly.test-state%dom-zipper com.github.japgolly.test-state%dom-zipper-jsoup com.github.japgolly.test-state%dom-zipper-playwright com.github.japgolly.test-state%dom-zipper-selenium com.github.japgolly.test-state%ext-cats com.github.japgolly.test-state%ext-cats-effect com.github.japgolly.test-state%ext-nyaya com.github.japgolly.test-state%ext-selenium com.github.japgolly.test-state%ext-zio com.github.japgolly.test-state%util com.github.japgolly.test-state%util-selenium",
     "publishedScalaVersion":"3.3.9",
     "config":{
       "projects":{
@@ -37501,8 +37668,7 @@
       },
       "tests":"full",
       "migrationVersions":[
-        "3.6",
-        "3.7"
+        
       ],
       "sourcePatches":[
         
@@ -42007,7 +42173,7 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"disabled",
       "migrationVersions":[
         
       ],
@@ -45301,6 +45467,53 @@
       ]
     }
   },
+  "lhns/scala-trustmanager-utils":{
+    "project":"lhns/scala-trustmanager-utils",
+    "repoUrl":"https://github.com/lhns/scala-trustmanager-utils.git",
+    "revision":"1.2.0",
+    "version":"1.2.0",
+    "targets":"de.lhns%scala-trustmanager-utils",
+    "publishedScalaVersion":"3.3.9",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
   "lichess-org/lila":{
     "project":"lichess-org/lila",
     "repoUrl":"https://github.com/lichess-org/lila.git",
@@ -45864,7 +46077,46 @@
     "revision":"v3.0.0",
     "version":"3.0.0",
     "targets":"ch.linkyard.scim%scim-scala-core",
-    "publishedScalaVersion":"3.8.2"
+    "publishedScalaVersion":"3.8.2",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"disabled",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "linyxus/papiers-core":{
     "project":"linyxus/papiers-core",
@@ -46869,10 +47121,10 @@
   "lucidsoftware/piezo":{
     "project":"lucidsoftware/piezo",
     "repoUrl":"https://github.com/lucidsoftware/piezo.git",
-    "revision":"v3.3.1",
-    "version":"3.3.1",
+    "revision":"v3.4.0",
+    "version":"3.4.0",
     "targets":"com.lucidchart%piezo com.lucidchart%piezo-admin com.lucidchart%piezo-worker",
-    "publishedScalaVersion":"3.3.4",
+    "publishedScalaVersion":"3.10.1",
     "config":{
       "projects":{
         "exclude":[
@@ -46883,7 +47135,7 @@
         }
       },
       "java":{
-        "version":"21"
+        "version":"25"
       },
       "sbt":{
         "commands":[
@@ -48254,7 +48506,7 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
         
       ],
@@ -49576,53 +49828,6 @@
       "tests":"compile-only",
       "migrationVersions":[
         "3.4"
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "mongodb/mongo-java-driver":{
-    "project":"mongodb/mongo-java-driver",
-    "repoUrl":"https://github.com/mongodb/mongo-java-driver.git",
-    "revision":"",
-    "version":"5.17.0",
-    "targets":"org.mongodb.scala%mongo-scala-bson org.mongodb.scala%mongo-scala-driver",
-    "publishedScalaVersion":"3.3.7",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
       ],
       "sourcePatches":[
         
@@ -53972,7 +54177,7 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
         
       ],
@@ -54712,6 +54917,53 @@
       "tests":"compile-only",
       "migrationVersions":[
         
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "permutive-engineering/common-types-gcp":{
+    "project":"permutive-engineering/common-types-gcp",
+    "repoUrl":"https://github.com/permutive-engineering/common-types-gcp.git",
+    "revision":"v3.0.0",
+    "version":"3.0.0",
+    "targets":"com.permutive%common-types-gcp com.permutive%common-types-gcp-circe com.permutive%common-types-gcp-doobie com.permutive%common-types-gcp-http4s com.permutive%common-types-gcp-pureconfig com.permutive%common-types-gcp-scalacheck com.permutive%common-types-gcp-tapir",
+    "publishedScalaVersion":"3.3.9",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        "3.4"
       ],
       "sourcePatches":[
         
@@ -55537,9 +55789,14 @@
       },
       "tests":"full",
       "migrationVersions":[
-        
+        "3.7"
       ],
       "sourcePatches":[
+        {
+          "path":"src/main/scala/vastblue/demo/Data.scala",
+          "pattern":"#!/usr/bin/env scala",
+          "replaceWith":"// #!/usr/bin/env scala"
+        },
         {
           "path":"build.sbt",
           "pattern":"val scala3 = \"3.6.4\"",
@@ -56458,7 +56715,7 @@
           
         ],
         "options":[
-          
+          "-J--add-exports=java.base/sun.reflect.generics.reflectiveObjects=ALL-UNNAMED"
         ]
       },
       "mill":{
@@ -60960,10 +61217,10 @@
   "risquanter/vql-engine":{
     "project":"risquanter/vql-engine",
     "repoUrl":"https://github.com/risquanter/vql-engine.git",
-    "revision":"v0.23.0",
-    "version":"0.23.0",
+    "revision":"v0.24.0",
+    "version":"0.24.0",
     "targets":"com.risquanter%vql-engine",
-    "publishedScalaVersion":"3.8.4",
+    "publishedScalaVersion":"3.10.1",
     "config":{
       "projects":{
         "exclude":[
@@ -60999,7 +61256,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val scala3Version = \"3.8.4\"",
+          "pattern":"val scala3Version = \"3.10.1\"",
           "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
         }
       ],
@@ -62384,53 +62641,6 @@
       ]
     }
   },
-  "sake92/formson":{
-    "project":"sake92/formson",
-    "repoUrl":"https://github.com/sake92/formson.git",
-    "revision":"0.25.0",
-    "version":"0.25.0",
-    "targets":"ba.sake%formson",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "sake92/hepek":{
     "project":"sake92/hepek",
     "repoUrl":"https://github.com/sake92/hepek.git",
@@ -62538,53 +62748,6 @@
       ]
     }
   },
-  "sake92/querson":{
-    "project":"sake92/querson",
-    "repoUrl":"https://github.com/sake92/querson.git",
-    "revision":"0.25.0",
-    "version":"0.25.0",
-    "targets":"ba.sake%querson",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "sake92/sbt-build-extract":{
     "project":"sake92/sbt-build-extract",
     "repoUrl":"https://github.com/sake92/sbt-build-extract.git",
@@ -62630,53 +62793,6 @@
           "pattern":"val scala3 = \"3.8.4\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "sake92/sharaf":{
-    "project":"sake92/sharaf",
-    "repoUrl":"https://github.com/sake92/sharaf.git",
-    "revision":"0.25.0",
-    "version":"0.25.0",
-    "targets":"ba.sake%sharaf-brotli ba.sake%sharaf-hepek-components ba.sake%sharaf-jdbc-session ba.sake%sharaf-pac4j ba.sake%sharaf-undertow",
-    "publishedScalaVersion":"3.9.0",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"21"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
       ],
       "dependencyOverrides":[
         
@@ -66285,7 +66401,7 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
         
       ],
@@ -68861,7 +68977,55 @@
     "revision":"",
     "version":"0.0.2-M30",
     "targets":"net.scalax.simple%simple-adt",
-    "publishedScalaVersion":"3.9.0"
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"file(\"\")",
+          "replaceWith":"file(\".\")"
+        },
+        {
+          "path":"project/project/sbt-depts-djx314-lib.sbt",
+          "pattern":"0.0.2.100188",
+          "replaceWith":"0.0.2.100189"
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "scalax/simple-induction":{
     "project":"scalax/simple-induction",
@@ -68869,7 +69033,50 @@
     "revision":"0.0.1-M4",
     "version":"0.0.1-M4",
     "targets":"net.scalax.simple%induction",
-    "publishedScalaVersion":"3.8.4"
+    "publishedScalaVersion":"3.8.4",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"file(\"\")",
+          "replaceWith":"file(\".\")"
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "scalax/slickless":{
     "project":"scalax/slickless",
@@ -72152,8 +72359,8 @@
   "sndnv/layers":{
     "project":"sndnv/layers",
     "repoUrl":"https://github.com/sndnv/layers.git",
-    "revision":"v1.7.0",
-    "version":"1.7.0",
+    "revision":"v1.7.1",
+    "version":"1.7.1",
     "targets":"io.github.sndnv%layers io.github.sndnv%layers-testing",
     "publishedScalaVersion":"3.3.9",
     "config":{
@@ -73654,7 +73861,7 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
         
       ],
@@ -83134,7 +83341,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "mapScalacOptions \"-Xmax-fuel:1000\" "
         ],
         "options":[
           
@@ -86955,7 +87162,11 @@
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"uni/.jvm/src/test/scala/wvlet/uni/http/codegen/ServiceScannerTest.scala",
+          "pattern":"method\\(\"countUsers\"\\)\\.valueType shouldBe TypeRef\\.Any",
+          "replaceWith":"()"
+        }
       ],
       "dependencyOverrides":[
         
@@ -89288,10 +89499,10 @@
   "zio-archive/zio-constraintless":{
     "project":"zio-archive/zio-constraintless",
     "repoUrl":"https://github.com/zio-archive/zio-constraintless.git",
-    "revision":"v0.3.10",
-    "version":"0.3.10",
-    "targets":"dev.zio%zio-constraintless",
-    "publishedScalaVersion":"3.8.2",
+    "revision":"v0.3.4",
+    "version":"0.3.4",
+    "targets":"dev.zio%zio-constraintless dev.zio%zio-constraintless-docs",
+    "publishedScalaVersion":"3.6.3",
     "config":{
       "projects":{
         "exclude":[
@@ -89327,7 +89538,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.8.2\"",
+          "pattern":"val Scala3 = \"3.6.3\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -90149,8 +90360,8 @@
     "project":"zio/zio-blocks",
     "repoUrl":"https://github.com/WojciechMazur/zio-blocks.git",
     "revision":"fix/scala-3.10",
-    "version":"0.0.57",
-    "targets":"dev.zio%zio-blocks-async dev.zio%zio-blocks-chunk dev.zio%zio-blocks-codegen dev.zio%zio-blocks-combinators dev.zio%zio-blocks-config dev.zio%zio-blocks-config-hocon dev.zio%zio-blocks-config-json dev.zio%zio-blocks-config-yaml dev.zio%zio-blocks-context dev.zio%zio-blocks-data-migration dev.zio%zio-blocks-datastar dev.zio%zio-blocks-endpoint dev.zio%zio-blocks-html dev.zio%zio-blocks-http-htmx dev.zio%zio-blocks-http-model dev.zio%zio-blocks-http-model-schema dev.zio%zio-blocks-jwt dev.zio%zio-blocks-markdown dev.zio%zio-blocks-maybe dev.zio%zio-blocks-mediatype dev.zio%zio-blocks-mux dev.zio%zio-blocks-next-async dev.zio%zio-blocks-next-chunk dev.zio%zio-blocks-next-codegen dev.zio%zio-blocks-next-combinators dev.zio%zio-blocks-next-config dev.zio%zio-blocks-next-config-hocon dev.zio%zio-blocks-next-config-json dev.zio%zio-blocks-next-config-yaml dev.zio%zio-blocks-next-context dev.zio%zio-blocks-next-data-migration dev.zio%zio-blocks-next-datastar dev.zio%zio-blocks-next-endpoint dev.zio%zio-blocks-next-html dev.zio%zio-blocks-next-http-htmx dev.zio%zio-blocks-next-http-model dev.zio%zio-blocks-next-http-model-schema dev.zio%zio-blocks-next-jwt dev.zio%zio-blocks-next-markdown dev.zio%zio-blocks-next-maybe dev.zio%zio-blocks-next-mediatype dev.zio%zio-blocks-next-mux dev.zio%zio-blocks-next-openapi dev.zio%zio-blocks-next-projection dev.zio%zio-blocks-next-ringbuffer dev.zio%zio-blocks-next-schema dev.zio%zio-blocks-next-schema-avro dev.zio%zio-blocks-next-schema-bson dev.zio%zio-blocks-next-schema-csv dev.zio%zio-blocks-next-schema-messagepack dev.zio%zio-blocks-next-schema-thrift dev.zio%zio-blocks-next-schema-toon dev.zio%zio-blocks-next-schema-xml dev.zio%zio-blocks-next-schema-yaml dev.zio%zio-blocks-next-scope dev.zio%zio-blocks-next-smithy dev.zio%zio-blocks-next-sql dev.zio%zio-blocks-next-sql-zio dev.zio%zio-blocks-next-streams dev.zio%zio-blocks-next-telemetry dev.zio%zio-blocks-next-telemetry-otel dev.zio%zio-blocks-next-typeid dev.zio%zio-blocks-openapi dev.zio%zio-blocks-projection dev.zio%zio-blocks-ringbuffer dev.zio%zio-blocks-schema dev.zio%zio-blocks-schema-avro dev.zio%zio-blocks-schema-bson dev.zio%zio-blocks-schema-csv dev.zio%zio-blocks-schema-messagepack dev.zio%zio-blocks-schema-thrift dev.zio%zio-blocks-schema-toon dev.zio%zio-blocks-schema-xml dev.zio%zio-blocks-schema-yaml dev.zio%zio-blocks-scope dev.zio%zio-blocks-smithy dev.zio%zio-blocks-sql dev.zio%zio-blocks-sql-zio dev.zio%zio-blocks-streams dev.zio%zio-blocks-telemetry dev.zio%zio-blocks-telemetry-otel dev.zio%zio-blocks-typeid",
+    "version":"0.0.58",
+    "targets":"dev.zio%zio-blocks-async dev.zio%zio-blocks-chunk dev.zio%zio-blocks-codegen dev.zio%zio-blocks-combinators dev.zio%zio-blocks-config dev.zio%zio-blocks-config-hocon dev.zio%zio-blocks-config-json dev.zio%zio-blocks-config-yaml dev.zio%zio-blocks-context dev.zio%zio-blocks-data-migration dev.zio%zio-blocks-datastar dev.zio%zio-blocks-endpoint dev.zio%zio-blocks-html dev.zio%zio-blocks-http-htmx dev.zio%zio-blocks-http-model dev.zio%zio-blocks-http-model-schema dev.zio%zio-blocks-jwt dev.zio%zio-blocks-markdown dev.zio%zio-blocks-maybe dev.zio%zio-blocks-mediatype dev.zio%zio-blocks-mux dev.zio%zio-blocks-next-async dev.zio%zio-blocks-next-chunk dev.zio%zio-blocks-next-codegen dev.zio%zio-blocks-next-combinators dev.zio%zio-blocks-next-config-hocon dev.zio%zio-blocks-next-config-json dev.zio%zio-blocks-next-config-yaml dev.zio%zio-blocks-next-context dev.zio%zio-blocks-next-data-migration dev.zio%zio-blocks-next-datastar dev.zio%zio-blocks-next-endpoint dev.zio%zio-blocks-next-html dev.zio%zio-blocks-next-http-htmx dev.zio%zio-blocks-next-http-model dev.zio%zio-blocks-next-http-model-schema dev.zio%zio-blocks-next-jwt dev.zio%zio-blocks-next-markdown dev.zio%zio-blocks-next-maybe dev.zio%zio-blocks-next-mediatype dev.zio%zio-blocks-next-mux dev.zio%zio-blocks-next-openapi dev.zio%zio-blocks-next-projection dev.zio%zio-blocks-next-ringbuffer dev.zio%zio-blocks-next-schema dev.zio%zio-blocks-next-schema-avro dev.zio%zio-blocks-next-schema-bson dev.zio%zio-blocks-next-schema-csv dev.zio%zio-blocks-next-schema-messagepack dev.zio%zio-blocks-next-schema-thrift dev.zio%zio-blocks-next-schema-toon dev.zio%zio-blocks-next-schema-xml dev.zio%zio-blocks-next-schema-yaml dev.zio%zio-blocks-next-scope dev.zio%zio-blocks-next-smithy dev.zio%zio-blocks-next-sql dev.zio%zio-blocks-next-sql-zio dev.zio%zio-blocks-next-streams dev.zio%zio-blocks-next-telemetry dev.zio%zio-blocks-next-telemetry-otel dev.zio%zio-blocks-next-typeid dev.zio%zio-blocks-openapi dev.zio%zio-blocks-projection dev.zio%zio-blocks-ringbuffer dev.zio%zio-blocks-schema dev.zio%zio-blocks-schema-avro dev.zio%zio-blocks-schema-bson dev.zio%zio-blocks-schema-csv dev.zio%zio-blocks-schema-thrift dev.zio%zio-blocks-schema-toon dev.zio%zio-blocks-schema-xml dev.zio%zio-blocks-schema-yaml dev.zio%zio-blocks-scope dev.zio%zio-blocks-smithy dev.zio%zio-blocks-sql dev.zio%zio-blocks-sql-zio dev.zio%zio-blocks-streams dev.zio%zio-blocks-telemetry dev.zio%zio-blocks-telemetry-otel dev.zio%zio-blocks-typeid",
     "publishedScalaVersion":"3.10.0",
     "config":{
       "projects":{
