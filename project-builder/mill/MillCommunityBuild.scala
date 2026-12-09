@@ -222,8 +222,15 @@ object MillCommunityBuild {
     println(s"Build config: ${configJson}")
     val config = read[ProjectBuildConfig](configJson)
     println(s"Parsed config: ${config}")
-    val filteredTargets = filterTargets(targets, config.projects.exclude.map(_.r))
+    val skipMillPlugins = !canBuildMillPlugins
+    val (millPluginTargets, filteredTargets) =
+      filterTargets(targets, config.projects.exclude.map(_.r)).partition(skipMillPlugins && isMillPluginTarget(_))
+    if (millPluginTargets.nonEmpty)
+      println(
+        s"Skipping Mill plugin targets, Mill is compiled with Scala 3.${millTastyMinorVersion.getOrElse("?")} which cannot be read by Scala ${ctx.scalaVersion}: ${millPluginTargets.mkString(", ")}"
+      )
     val mappings = checkedModuleMappings(filteredTargets.toSet)
+      .filterNot((target, _) => skipMillPlugins && isMillPluginTarget(target))
     val topLevelModules =
       if (targets.contains("*%*"))
         mappings.map(_._2).toSet.filter(_.org.nonEmpty) // exclude non-published modules
@@ -449,6 +456,23 @@ object MillCommunityBuild {
         None
     }.toMap
   }
+
+  /** Scala 3 minor version of the TASTy Mill itself was compiled with, eg. 8 for Mill 1.1 (Scala 3.8) */
+  private lazy val millTastyMinorVersion: Option[Int] = scala.util.Try {
+    val resource = classOf[mill.api.Module].getName.replace('.', '/') + ".tasty"
+    val in = classOf[mill.api.Module].getClassLoader.getResourceAsStream(resource)
+    // TASTy header: 0x5CA1AB1F magic, then major (28) and minor versions as single-byte Nats
+    val header = try in.readNBytes(6) finally in.close()
+    require(header.take(4).sameElements(Array(0x5c, 0xa1, 0xab, 0x1f).map(_.toByte)))
+    header(5) & 0x7f
+  }.toOption
+
+  /** Mill plugins compile against Mill's own TASTy, which Scala versions older than the one used by Mill cannot read */
+  private def canBuildMillPlugins(using ctx: Ctx): Boolean =
+    (ctx.scalaVersion, millTastyMinorVersion) match {
+      case (SemVersionExt(v), Some(millMinor)) if v.major == 3 => v.minor >= millMinor
+      case _                                                    => true
+    }
 
   private def checkedModuleMappings(targetStrings: Set[String])(using ctx: Ctx): ModuleMappings = {
     val mappings = getModuleMappings
