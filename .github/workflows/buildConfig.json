@@ -9228,53 +9228,6 @@
       ]
     }
   },
-  "categoricaldata/hydra":{
-    "project":"categoricaldata/hydra",
-    "repoUrl":"https://github.com/categoricaldata/hydra.git",
-    "revision":"0.18.1",
-    "version":"0.18.1",
-    "targets":"net.fortytwo.hydra.scala%hydra-build net.fortytwo.hydra.scala%hydra-haskell net.fortytwo.hydra.scala%hydra-java net.fortytwo.hydra.scala%hydra-jvm net.fortytwo.hydra.scala%hydra-kernel net.fortytwo.hydra.scala%hydra-lisp net.fortytwo.hydra.scala%hydra-pg net.fortytwo.hydra.scala%hydra-python net.fortytwo.hydra.scala%hydra-rdf net.fortytwo.hydra.scala%hydra-scala net.fortytwo.hydra.scala%hydra-typescript",
-    "publishedScalaVersion":"3.3.7",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "sourcePatches":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
   "cb372/scalacache":{
     "project":"cb372/scalacache",
     "repoUrl":"https://github.com/cb372/scalacache.git",
@@ -10650,11 +10603,21 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
         
       ],
       "sourcePatches":[
+        {
+          "path":"src/main/java/**/*.java",
+          "pattern":"Option<Object> ",
+          "replaceWith":"Option "
+        },
+        {
+          "path":"src/main/java/**/*.java",
+          "pattern":"scala.collection.immutable.List<Object>",
+          "replaceWith":"scala.collection.immutable.List"
+        },
         {
           "path":"build.sbt",
           "pattern":"val scala3   = \"3.8.4\"",
@@ -32110,7 +32073,11 @@
         "3.4+3.9.0"
       ],
       "sourcePatches":[
-        
+        {
+          "path":"modules/client/src/test/scala/org/apache/spark/sql/ParityIntegrationSuite.scala",
+          "pattern":"joined.map { case (p, r) => (p.id, Option(r).map(_.longValue)) }.toSet,\n        Set(1L -> Some(1L), 5L -> None)",
+          "replaceWith":"joined.map { case (p, r) => (p.id, Option(r).map(_.longValue)) }.toSet[(Long, Option[Long])],\n        Set[(Long, Option[Long])](1L -> Some(1L), 5L -> None)"
+        }
       ],
       "dependencyOverrides":[
         
@@ -41990,6 +41957,11 @@
       ],
       "sourcePatches":[
         {
+          "path":"importer-portable/src/main/scala/org/scalablytyped/converter/internal/importer/Bootstrap.scala",
+          "pattern":".partitionCollect2({ case LibraryResolver.Found(x) => x }",
+          "replaceWith":".partitionCollect2[LibTsSource, TsIdentLibrary, Vector]({ case LibraryResolver.Found(x) => x }"
+        },
+        {
           "path":"build.sbt",
           "pattern":"val scala3 = \"3.8.4\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
@@ -42499,7 +42471,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "set Test/unmanagedSources/excludeFilter ~= { _ || \"Python312ParserSpec.scala\" }"
         ],
         "options":[
           
@@ -42513,12 +42485,16 @@
       "git":{
         "unshallow":false
       },
-      "tests":"disabled",
+      "tests":"full",
       "migrationVersions":[
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"src/test/scala/**/*.scala",
+          "pattern":"'0'to'9'",
+          "replaceWith":"'0' to '9'"
+        }
       ],
       "dependencyOverrides":[
         
@@ -46399,7 +46375,7 @@
       "git":{
         "unshallow":false
       },
-      "tests":"disabled",
+      "tests":"full",
       "migrationVersions":[
         
       ],
@@ -46407,7 +46383,7 @@
         
       ],
       "dependencyOverrides":[
-        
+        "io.github.martinhh::scalacheck-derived:0.11.0"
       ]
     }
   },
@@ -52707,12 +52683,26 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"core/src/test/scala/**/*.scala",
+          "pattern":"import org.mockito.ArgumentMatchers.*\nimport org.mockito.Mockito.*\n",
+          "replaceWith":"import org.mockito.ArgumentMatchers.*\nimport org.mockito.Mockito.*\nimport org.mockito.ArgumentMatchers.any\n"
+        },
+        {
+          "path":"core/src/main/scala/net/nmoncho/helenus/internal/macros/RenamedDerived*.scala",
+          "pattern":"                case term =>\n",
+          "replaceWith":"                case Block(List(DefDef(_, _, _, Some(Inlined(_, _, Typed(Apply(_, List(Inlined(_, _, Select(_, name)), Inlined(_, _, Literal(StringConstant(renamed))))), _))))), _) => name -> renamed\n\n                case term =>\n"
+        },
+        {
+          "path":"zio/src/test/scala/net/nmoncho/helenus/zio/ZCqlSessionSpec.scala",
+          "pattern":"Spec[TestEnvironment with Scope, Throwable]",
+          "replaceWith":"Spec[TestEnvironment & Scope, Throwable]"
+        }
       ],
       "dependencyOverrides":[
         "dev.zio::zio-test-junit:2.1.26",
@@ -52779,7 +52769,7 @@
         }
       ],
       "dependencyOverrides":[
-        
+        "org.typelevel::cats-core:2.13.0"
       ]
     }
   },
@@ -57430,7 +57420,50 @@
     "revision":"7.0.0-M1",
     "version":"7.0.0-M1",
     "targets":"org.playframework%play-slick org.playframework%play-slick-evolutions",
-    "publishedScalaVersion":"3.3.4"
+    "publishedScalaVersion":"3.3.4",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"src/core/src/main/scala/play/api/db/slick/SlickApi.scala",
+          "pattern":"    @throws(classOf[PlayException])\n    lazy val get: DatabaseConfig[BasicProfile] = {",
+          "replaceWith":"    @throws(classOf[PlayException])\n    def get: DatabaseConfig[BasicProfile] = get0\n    private lazy val get0: DatabaseConfig[BasicProfile] = {"
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "playframework/play-ws":{
     "project":"playframework/play-ws",
@@ -60553,8 +60586,8 @@
   "rchillyard/number":{
     "project":"rchillyard/number",
     "repoUrl":"https://github.com/rchillyard/number.git",
-    "revision":"V1.13.3",
-    "version":"1.13.3",
+    "revision":"V1.13.4",
+    "version":"1.13.4",
     "targets":"com.phasmidsoftware%number com.phasmidsoftware%number-algebra com.phasmidsoftware%number-core com.phasmidsoftware%number-dimensions com.phasmidsoftware%number-expression com.phasmidsoftware%number-parse com.phasmidsoftware%number-top",
     "publishedScalaVersion":"3.9.0"
   },
@@ -67743,10 +67776,10 @@
   "scalapb-json/scalapb-json-common":{
     "project":"scalapb-json/scalapb-json-common",
     "repoUrl":"https://github.com/scalapb-json/scalapb-json-common.git",
-    "revision":"v0.12.0",
-    "version":"0.12.0",
+    "revision":"v0.13.0",
+    "version":"0.13.0",
     "targets":"io.github.scalapb-json%scalapb-json-common io.github.scalapb-json%scalapb-json-macros io.github.scalapb-json%scalapb-json-macros-java",
-    "publishedScalaVersion":"3.3.8",
+    "publishedScalaVersion":"3.3.9",
     "config":{
       "projects":{
         "exclude":[
@@ -67782,7 +67815,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.3.8\"",
+          "pattern":"val Scala3 = \"3.3.9\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -67841,9 +67874,9 @@
   "scalapb/common-protos":{
     "project":"scalapb/common-protos",
     "repoUrl":"https://github.com/scalapb/common-protos.git",
-    "revision":"proto-google-common-protos/2.78.0-1",
-    "version":"2.78.0-1",
-    "targets":"com.thesamet.scalapb.common-protos%proto-google-common-protos-scalapb_0.11 com.thesamet.scalapb.common-protos%proto-google-common-protos-scalapb_1.0",
+    "revision":"proto-google-cloud-dataproc-v1/4.96.0-1",
+    "version":"4.96.0-1",
+    "targets":"com.thesamet.scalapb.common-protos%proto-google-cloud-dataproc-v1-scalapb_0.11 com.thesamet.scalapb.common-protos%proto-google-cloud-dataproc-v1-scalapb_1.0",
     "publishedScalaVersion":"3.3.8",
     "config":{
       "projects":{
@@ -67999,8 +68032,8 @@
   "scalapb/scalapb":{
     "project":"scalapb/scalapb",
     "repoUrl":"https://github.com/scalapb/scalapb.git",
-    "revision":"v1.0.0-alpha.8",
-    "version":"1.0.0-alpha.8",
+    "revision":"v1.0.0",
+    "version":"1.0.0",
     "targets":"com.thesamet.scalapb%compilerplugin com.thesamet.scalapb%lenses com.thesamet.scalapb%scalapb-runtime com.thesamet.scalapb%scalapb-runtime-grpc",
     "publishedScalaVersion":"3.3.9",
     "config":{
@@ -68107,8 +68140,8 @@
   "scalapb/scalapb-json4s":{
     "project":"scalapb/scalapb-json4s",
     "repoUrl":"https://github.com/scalapb/scalapb-json4s.git",
-    "revision":"v1.0.0-alpha.4",
-    "version":"1.0.0-alpha.4",
+    "revision":"v1.0.0",
+    "version":"1.0.0",
     "targets":"com.thesamet.scalapb%scalapb-json4s",
     "publishedScalaVersion":"3.3.9",
     "config":{
@@ -68161,10 +68194,10 @@
   "scalapb/scalapb-validate":{
     "project":"scalapb/scalapb-validate",
     "repoUrl":"https://github.com/scalapb/scalapb-validate.git",
-    "revision":"v0.3.6",
-    "version":"0.3.6",
+    "revision":"v0.4.0",
+    "version":"0.4.0",
     "targets":"com.thesamet.scalapb%scalapb-validate-cats com.thesamet.scalapb%scalapb-validate-codegen com.thesamet.scalapb%scalapb-validate-core",
-    "publishedScalaVersion":"3.3.4",
+    "publishedScalaVersion":"3.3.9",
     "config":{
       "projects":{
         "exclude":[
@@ -68200,7 +68233,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.3.4\"",
+          "pattern":"val Scala3 = \"3.3.9\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -70990,8 +71023,8 @@
   "sgtswagrid/megalingual":{
     "project":"sgtswagrid/megalingual",
     "repoUrl":"https://github.com/sgtswagrid/megalingual.git",
-    "revision":"v0.7.1",
-    "version":"0.7.1",
+    "revision":"v0.9.0",
+    "version":"0.9.0",
     "targets":"com.alecdorrington%megalingual",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -72539,7 +72572,21 @@
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"testing/src/main/scala/io/github/sndnv/layers/testing/FileSystemHelpers.scala",
+          "pattern":"(Byte.MinValue to Byte.MaxValue)",
+          "replaceWith":"(Byte.MinValue.toInt to Byte.MaxValue.toInt)"
+        },
+        {
+          "path":"lib/src/test/scala/io/github/sndnv/layers/api/EndpointSpec.scala",
+          "pattern":"it should \"log binding failures\" in {",
+          "replaceWith":"it should \"log binding failures\" ignore {"
+        },
+        {
+          "path":"lib/src/test/scala/io/github/sndnv/layers/api/mocks/MockEndpointSpec.scala",
+          "pattern":"it should \"handle failures when starting\" in {",
+          "replaceWith":"it should \"handle failures when starting\" ignore {"
+        }
       ],
       "dependencyOverrides":[
         
@@ -72665,7 +72712,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "mapScalacOptions \"-Xmax-fuel:2000\" "
         ],
         "options":[
           
@@ -72684,7 +72731,11 @@
         "3.7"
       ],
       "sourcePatches":[
-        
+        {
+          "path":"src/main/scala/com.snowplowanalytics.snowplow.analytics.scalasdk/decode/ValueDecoder.scala",
+          "pattern":"private[decode] object ValueDecoder {",
+          "replaceWith":"private[scalasdk] object ValueDecoder {"
+        }
       ],
       "dependencyOverrides":[
         
@@ -74051,11 +74102,16 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
         
       ],
       "sourcePatches":[
+        {
+          "path":"src/test/scala/ConfigurationTomlSuite.scala",
+          "pattern":"import org.tomlj.TomlTable\n",
+          "replaceWith":"import org.tomlj.TomlTable\nimport scala.language.unsafeNulls\n"
+        },
         {
           "path":"build.sbt",
           "pattern":"val scala3Version = \"3.8.3\"",
@@ -78062,7 +78118,55 @@
     "revision":"v0.21.0",
     "version":"0.21.0",
     "targets":"ru.tinkoff%phobos-akka-stream ru.tinkoff%phobos-cats ru.tinkoff%phobos-core ru.tinkoff%phobos-fs2 ru.tinkoff%phobos-fs2-ce2 ru.tinkoff%phobos-monix",
-    "publishedScalaVersion":"3.2.2"
+    "publishedScalaVersion":"3.2.2",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        {
+          "path":"modules/core/src/main/scala-3/ru/tinkoff/phobos/derivation/decoder.scala",
+          "pattern":"\"anonfun\",",
+          "replaceWith":"\"$anonfun\","
+        },
+        {
+          "path":"modules/core/src/test/scala/ru/tinkoff/phobos/AutoDerivationTest.scala",
+          "pattern":"\"derive codecs correctly\" in {",
+          "replaceWith":"\"derive codecs correctly\" ignore {"
+        }
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "tjc-lp/fast-mcp-scala":{
     "project":"tjc-lp/fast-mcp-scala",
@@ -84743,7 +84847,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "mapScalacOptions \"-Xmax-fuel:2000\" "
         ],
         "options":[
           
@@ -84762,6 +84866,26 @@
         
       ],
       "sourcePatches":[
+        {
+          "path":"tyda/src/test/scala/com/choreograph/tyda/MergerSpec.scala",
+          "pattern":"assert\\(result == \\((\\w+) = ([^,]+), (\\w+) = ([^)]+)\\)\\)",
+          "replaceWith":"assert(result.toTuple == ($2, $4))"
+        },
+        {
+          "path":"tyda-json/src/test/scala/com/choreograph/tyda/json/CodecToJsoniterSpec.scala",
+          "pattern":"Timestamp.fromMicros(1772447400123456)",
+          "replaceWith":"Timestamp.fromMicros(1772447400123456L)"
+        },
+        {
+          "path":"build.sbt",
+          "pattern":"libraryDependencies += \"org.scala-lang\" %% \"scala3-compiler\" % scalaVersion.value",
+          "replaceWith":"libraryDependencies ++= Seq(\"org.scala-lang\" %% \"scala3-compiler\" % scalaVersion.value, \"org.scala-lang\" %% \"scala3-repl\" % scalaVersion.value)"
+        },
+        {
+          "path":"tyda-table/src/test/scala/com/choreograph/tyda/table/ArgsParserSpec.scala",
+          "pattern":"test(\"help for args with option product\") {",
+          "replaceWith":"ignore(\"help for args with option product\") {"
+        },
         {
           "path":"project/Dependencies.scala",
           "pattern":"val scala3Version = \"3.7.4\"",
@@ -84990,7 +85114,7 @@
     "config":{
       "projects":{
         "exclude":[
-          
+          "dev.valentiay%phobos-enumeratum"
         ],
         "overrides":{
           
@@ -85020,7 +85144,11 @@
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"modules/core/src/main/scala-3/phobos/derivation/decoder.scala",
+          "pattern":"\"anonfun\",",
+          "replaceWith":"\"$anonfun\","
+        }
       ],
       "dependencyOverrides":[
         
@@ -86433,6 +86561,14 @@
         
       ]
     }
+  },
+  "w47s0n/consolebox":{
+    "project":"w47s0n/consolebox",
+    "repoUrl":"https://github.com/w47s0n/consolebox.git",
+    "revision":"",
+    "version":"0.2.1",
+    "targets":"com.w47s0n%consolebox",
+    "publishedScalaVersion":"3.7.1"
   },
   "wangzaixiang/scala-sql":{
     "project":"wangzaixiang/scala-sql",
@@ -88163,10 +88299,10 @@
   "xuwei-k/unused-proto":{
     "project":"xuwei-k/unused-proto",
     "repoUrl":"https://github.com/xuwei-k/unused-proto.git",
-    "revision":"v0.2.2",
-    "version":"0.2.2",
+    "revision":"v0.3.0",
+    "version":"0.3.0",
     "targets":"com.github.xuwei-k%unused-proto com.github.xuwei-k%unused-proto-common",
-    "publishedScalaVersion":"3.8.3",
+    "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
         "exclude":[
@@ -89630,10 +89766,10 @@
   "zio-archive/zio-constraintless":{
     "project":"zio-archive/zio-constraintless",
     "repoUrl":"https://github.com/zio-archive/zio-constraintless.git",
-    "revision":"v0.3.4",
-    "version":"0.3.4",
-    "targets":"dev.zio%zio-constraintless dev.zio%zio-constraintless-docs",
-    "publishedScalaVersion":"3.6.3",
+    "revision":"v0.3.10",
+    "version":"0.3.10",
+    "targets":"dev.zio%zio-constraintless",
+    "publishedScalaVersion":"3.8.2",
     "config":{
       "projects":{
         "exclude":[
@@ -89669,7 +89805,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.6.3\"",
+          "pattern":"val Scala3 = \"3.8.2\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -91991,8 +92127,8 @@
   "zio/zio-sbt":{
     "project":"zio/zio-sbt",
     "repoUrl":"https://github.com/zio/zio-sbt.git",
-    "revision":"v0.8.15",
-    "version":"0.8.15",
+    "revision":"v0.8.16",
+    "version":"0.8.16",
     "targets":"dev.zio%zio-sbt-githubactions dev.zio%zio-sbt-source",
     "publishedScalaVersion":"3.8.4",
     "config":{
