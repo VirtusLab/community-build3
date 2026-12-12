@@ -213,6 +213,7 @@ case class ProjectBuildConfig(
     tests: TestingMode = TestingMode.default,
     sourceVersion: Option[String] = None,
     migrationVersions: List[String] = Nil,
+    scalacOptions: List[String] = Nil,
     sourcePatches: List[SourcePatch] = Nil,
     dependencyOverrides: List[DependencyOverride] = Nil
 ) derives ConfigReader

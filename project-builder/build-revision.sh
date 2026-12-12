@@ -176,6 +176,13 @@ function setupScalacOptions(){
   else 
     # Apply extraScalacOptions passed as input only when compiling with target Scala version
     extraScalacOptions="$_extraScalacOptions,$extraScalacOptions"
+    # Project-specific scalacOptions from the build config (e.g. -language:implicitConversions)
+    local projectScalacOptions
+    projectScalacOptions=$(echo "$projectConfig" | jq -r '(.scalacOptions // []) | join(",")')
+    if [[ -n "$projectScalacOptions" ]]; then
+      echo "Using project scalacOptions: $projectScalacOptions"
+      extraScalacOptions="$extraScalacOptions,$projectScalacOptions"
+    fi
     disabledScalacOptions="$disabledScalacOptions"
   fi
 

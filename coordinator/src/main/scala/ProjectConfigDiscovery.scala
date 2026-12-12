@@ -44,6 +44,16 @@ class ProjectConfigDiscovery(
         normalizedVersions.map(_._2).toList.map(normalizedToVersionString(_)).sorted
     .toMap
 
+  /** `require/language/<feature>` lists projects that need `-language:<feature>` with the tested Scala version,
+   *  e.g. `implicitConversions` since Scala 3.11 made using a `given Conversion` without it an error.
+   */
+  lazy val projectLanguageFeatures: Map[Project, List[String]] =
+    loadRequiredProjectsLists(requiredConfigsPath / "language")
+      .groupMap(_._1)(_._2)
+      .view
+      .mapValues(_.distinct.sorted.map(feature => s"-language:$feature").toList)
+      .toMap
+
   lazy val projectTestsConfig: Map[Project, TestingMode] = loadRequiredProjectsLists(requiredConfigsPath / "tests")
     .map {
       case (project, "compile-only") => project -> TestingMode.CompileOnly
@@ -53,7 +63,7 @@ class ProjectConfigDiscovery(
     }.toMap
 
   private lazy val requireFilesByProject: Map[Project, Seq[(String, String)]] =
-    Seq("source-version", "source-migration-rewrite", "tests")
+    Seq("source-version", "source-migration-rewrite", "tests", "language")
       .flatMap: subdir =>
         loadRequiredProjectsLists(requiredConfigsPath / subdir).map:
           case (project, file) => project -> (subdir, file)
@@ -126,6 +136,10 @@ class ProjectConfigDiscovery(
               .map: c =>
                 if c.migrationVersions.nonEmpty then c
                 else c.copy(migrationVersions = projectMigrationVersions.getOrElse(project.p, Nil))
+              .map: c =>
+                c.copy(scalacOptions =
+                  (c.scalacOptions ::: projectLanguageFeatures.getOrElse(project.p, Nil)).distinct
+                )
               .map: c =>
                 if c.tests != TestingMode.default then c
                 else projectTestsConfig.get(project.p).foldLeft(c) { (c, value) =>
