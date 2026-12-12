@@ -32,6 +32,10 @@ Use this skill to turn a failing community-build project into a small Scala comp
    - Keep the compiler trigger, not the library surface area.
    - Inline only the reflection, inline, macro, or type-level sequence that keeps the same compiler path alive.
    - Remove external dependencies last; if a library macro is the trigger, copy only the relevant local expansion logic into self-contained files.
+   - When the failure needs code compiled by a different compiler (binary incompatibility: a published macro calling
+     changed compiler internals), write a `repro.sh <scala-version>` script: package the library part with the good
+     compiler (`scala-cli --power package lib.scala --library -o lib.jar -f -S <good>`), then compile the use site with
+     `--jar lib.jar -S "$1"`; exit non-zero for bad versions (the contract of scala3's bisect script).
    - For inline access regressions, first try reducing to just the access shape: a class with the protected/private member, the inline companion logic that calls it, and one top-level trigger expression.
    - Split macro definitions and use sites across files when Scala 3 staging blocks same-file macro calls.
    - If a scalac option is required, encode it as a scala-cli `//> using options ...` directive so the final compile command stays short.

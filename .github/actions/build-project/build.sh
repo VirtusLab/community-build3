@@ -15,6 +15,7 @@ set -euo pipefail
 #   DISABLED_SCALAC_OPTIONS
 #   EXTRA_LIBRARY_DEPENDENCIES
 #   OPENCB_ROOT (default: /opencb)
+#   BUILD_CONFIG (default: ${OPENCB_ROOT}/.github/workflows/buildConfig.json)
 #   TIMEOUT_SECONDS (default: 7200)
 
 : "${PROJECT_NAME:?Missing required env PROJECT_NAME}"
@@ -30,7 +31,7 @@ OPENCB_ROOT="${OPENCB_ROOT:-/opencb}"
 TIMEOUT_SECONDS="${TIMEOUT_SECONDS:-7200}"
 
 DEFAULT_CONFIG='{}'
-CONFIG_FILE="${OPENCB_ROOT}/.github/workflows/buildConfig.json"
+CONFIG_FILE="${BUILD_CONFIG:-${OPENCB_ROOT}/.github/workflows/buildConfig.json}"
 BUILD_SCRIPT="${OPENCB_ROOT}/project-builder/build-revision.sh"
 
 require_file() {

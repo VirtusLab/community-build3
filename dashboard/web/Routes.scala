@@ -24,7 +24,8 @@ import dashboard.data.{
   ProjectsCache,
   ProjectNote,
   ElasticsearchClient,
-  SqliteRepository
+  SqliteRepository,
+  TriageRepository
 }
 
 /** HTTP routes combining Tapir API endpoints and HTML pages */
@@ -100,6 +101,7 @@ object Routes:
   def all(
       esClient: ElasticsearchClient,
       sqliteRepo: SqliteRepository,
+      triageRepo: TriageRepository,
       comparisonCache: ComparisonCache,
       historyCache: HistoryCache,
       buildsCache: BuildsCache,
@@ -117,6 +119,7 @@ object Routes:
     val historyApi = HistoryApi(esClient)
     val logsApi = LogsApi(esClient)
     val notesApi = NotesApi(sqliteRepo)
+    val triageApi = TriageApi(esClient, comparisonApi, triageRepo)
 
     // API routes from Tapir endpoints (read-only)
     val apiRoutes = createApiRoutes(esClient, sqliteRepo, comparisonApi, historyApi, logsApi, notesApi)
@@ -152,7 +155,11 @@ object Routes:
       case GET -> Root / "health" => Ok("ok")
 
     // Combine all routes with logging (except swagger and health which generate noise)
-    healthRoutes <+> withLogging(apiRoutes <+> authApiRoutes <+> adminRoutes <+> pageRoutes) <+> swaggerRoutes
+    // Triage section: JSON API (public + worker token) and pages
+    val triageRoutes = TriageRoutes.apiRoutes(triageApi) <+> TriageRoutes.pageRoutes(triageApi, esClient, jwtSecret)
+
+    healthRoutes <+> withLogging(apiRoutes <+> authApiRoutes <+> adminRoutes <+> triageRoutes <+> pageRoutes) <+>
+      swaggerRoutes
 
   private def createApiRoutes(
       esClient: ElasticsearchClient,
@@ -249,7 +256,7 @@ object Routes:
 
   private def createSwaggerRoutes: HttpRoutes[IO] =
     val swaggerEndpoints = SwaggerInterpreter()
-      .fromEndpoints[IO](Endpoints.all, "Community Build Dashboard API", "1.0")
+      .fromEndpoints[IO](Endpoints.all ++ TriageEndpoints.all, "Community Build Dashboard API", "1.0")
 
     Http4sServerInterpreter[IO]().toRoutes(swaggerEndpoints)
 
@@ -496,6 +503,7 @@ object Routes:
         val isHtmx = req.headers.get(ci"HX-Request").isDefined
         val hasComparison = request.targetScalaVersion.isDefined || request.targetBuildId.isDefined
         val isLoggedIn = GitHubOAuth.extractUser(jwtSecret, req).isDefined
+        val canTriage = GitHubOAuth.extractUser(jwtSecret, req).exists(_.isAdmin)
 
         // Helper to get the actual buildId from comparison result (from diffs, not request params)
         def getActualBuildId(result: ComparisonResult): Option[String] =
@@ -522,13 +530,13 @@ object Routes:
               // htmx request - return partial only
               resultOpt match
                 case Some(result) =>
-                  Ok(Templates.comparisonResultsPartial(result, compareParams, notesMap, isLoggedIn), `Content-Type`(MediaType.text.html))
+                  Ok(Templates.comparisonResultsPartial(result, compareParams, notesMap, isLoggedIn, canTriage), `Content-Type`(MediaType.text.html))
                     .map(withComparePushUrl(_, compareParams))
                 case None => Ok("No comparison results", `Content-Type`(MediaType.text.html))
             else
               // Full page request
               Ok(
-                Templates.comparePage(versions, baseBuildIds, targetBuildIds, resultOpt, compareParams, notesMap, isLoggedIn),
+                Templates.comparePage(versions, baseBuildIds, targetBuildIds, resultOpt, compareParams, notesMap, isLoggedIn, canTriage),
                 `Content-Type`(MediaType.text.html)
               )
         yield response
@@ -595,6 +603,7 @@ object Routes:
         val compareParams = parseCompareParams(params)
 
         val isLoggedIn = GitHubOAuth.extractUser(jwtSecret, req).isDefined
+        val canTriage = GitHubOAuth.extractUser(jwtSecret, req).exists(_.isAdmin)
 
         // Helper to get the actual buildId from comparison result
         def getActualBuildId(result: ComparisonResult): Option[String] =
@@ -612,7 +621,7 @@ object Routes:
             case None          => IO.pure(Map.empty[String, List[ProjectNote]])
           response <- result match
             case Right(r) =>
-              Ok(Templates.comparisonResultsPartial(r, compareParams, notesMap, isLoggedIn), `Content-Type`(MediaType.text.html))
+              Ok(Templates.comparisonResultsPartial(r, compareParams, notesMap, isLoggedIn, canTriage), `Content-Type`(MediaType.text.html))
                 .map(withComparePushUrl(_, compareParams))
             case Left(err) => BadRequest(err)
         yield response

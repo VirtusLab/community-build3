@@ -52,6 +52,9 @@ trait ElasticsearchClient:
   /** List available build IDs for a scala version */
   def listBuildIds(scalaVersion: Option[String]): IO[List[String]]
 
+  /** Recent build ids with their Scala version, last activity and project count (newest first) */
+  def listBuilds(limit: Int = 500): IO[List[BuildInfo]]
+
 object ElasticsearchClient:
   private val BuildSummariesIndex = "project-build-summary"
   private val MaxResults = 10000
@@ -304,6 +307,30 @@ object ElasticsearchClient:
           .buckets
           .map(_.key)
           .toList
+
+    override def listBuilds(limit: Int): IO[List[BuildInfo]] =
+      val query = search(BuildSummariesIndex)
+        .size(0)
+        .aggs(
+          termsAgg("buildIds", "buildId")
+            .order(TermsOrder("maxTimestamp", asc = false))
+            .subaggs(
+              maxAgg("maxTimestamp", "timestamp"),
+              termsAgg("scalaVersions", "scalaVersion").size(1)
+            )
+            .size(limit)
+        )
+
+      executeRaw(query).map: response =>
+        response.aggs
+          .result[Terms]("buildIds")
+          .buckets
+          .toList
+          .flatMap: bucket =>
+            for
+              scalaVersion <- bucket.result[Terms]("scalaVersions").buckets.headOption.map(_.key)
+              maxTimestamp <- bucket.max("maxTimestamp").value
+            yield BuildInfo(bucket.key, scalaVersion, Instant.ofEpochMilli(maxTimestamp.toLong), bucket.docCount)
 
     private def executeSearch(request: SearchRequest): IO[List[BuildResult]] =
       executeRaw(request).map: response =>

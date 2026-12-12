@@ -6,13 +6,18 @@ set -euo pipefail
 # Usage:
 #   ./scripts/run-in-container.sh <projectName> [scalaVersion]
 #   ./scripts/run-in-container.sh --shell <projectName> [scalaVersion]
+#   ./scripts/run-in-container.sh --build-config <buildConfig.json> <projectName> [scalaVersion]
+#
+# --build-config uses the given build plan (e.g. the one of the commit a CI build ran on)
+# instead of .github/workflows/buildConfig.json; it implies SKIP_BUILD_SETUP=1.
 #
 # Environment:
 #   SKIP_BUILD_SETUP=1          Skip coordinator setup (default: run setup)
 #   EXECUTE_TESTS=false         Compile only (default: true)
 #   JDK_VERSION=                Override JDK from buildConfig (default: project config or 17)
 #   DOCKER_PLATFORM=            Force platform, e.g. linux/amd64 on Apple Silicon
-#   OPENCB_IMAGE=               Override container image
+#   OPENCB_IMAGE=               Override container image (default: native jdk<N>-local image from
+#                               scripts/build-local-images.sh on arm64 hosts if present, else jdk<N>-latest)
 #   OPENCB_CACHE_MOUNTS=0       Disable mounting dependency caches into the container
 #   OPENCB_CACHE_DIR=           Use repo-local cache dir instead of $HOME (avoids root-owned files in ~)
 #   OPENCB_IVY2_CACHE=            Override host ivy2 cache path (default: $HOME/.ivy2)
@@ -24,14 +29,21 @@ set -euo pipefail
 #   EXTRA_LIBRARY_DEPENDENCIES=
 
 usage() {
-  sed -n '4,17p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '4,29p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 shellMode=false
-if [[ "${1:-}" == "--shell" ]]; then
-  shellMode=true
-  shift
-fi
+buildConfigOverride=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --shell) shellMode=true; shift ;;
+    --build-config)
+      [[ -n "${2:-}" && -f "$2" ]] || { echo "ERROR: --build-config requires an existing file" >&2; exit 1; }
+      buildConfigOverride="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+      shift 2 ;;
+    *) break ;;
+  esac
+done
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   usage
@@ -56,6 +68,11 @@ if [[ -z "$scalaVersion" ]]; then
 fi
 
 ConfigFile="$repoRoot/.github/workflows/buildConfig.json"
+if [[ -n "$buildConfigOverride" ]]; then
+  ConfigFile="$buildConfigOverride"
+  SKIP_BUILD_SETUP=1
+  echo "buildConfig: $ConfigFile"
+fi
 DefaultConfig="{}"
 DefaultJdk=17
 
@@ -130,7 +147,8 @@ if [[ "$scalaVersion" =~ ^3\.[0-2]\. ]] && [[ "$jdkVersion" -ge 21 ]]; then
   jdkVersion=17
 fi
 
-image="${OPENCB_IMAGE:-ghcr.io/virtuslab/scala-community-build-project-builder:jdk${jdkVersion}-latest}"
+imageRepo="ghcr.io/virtuslab/scala-community-build-project-builder"
+image="${OPENCB_IMAGE:-$imageRepo:jdk${jdkVersion}-latest}"
 mavenRepoUrl="https://scala3.westeurope.cloudapp.azure.com/maven2/${scalaVersion}/"
 executeTests="${EXECUTE_TESTS:-true}"
 extraScalacOptions="${EXTRA_SCALAC_OPTIONS:-}"
@@ -146,7 +164,15 @@ dockerPlatform=()
 if [[ -n "${DOCKER_PLATFORM:-}" ]]; then
   dockerPlatform=(--platform "$DOCKER_PLATFORM")
 elif [[ "$(uname -m)" == "arm64" || "$(uname -m)" == "aarch64" ]]; then
-  dockerPlatform=(--platform linux/amd64)
+  # Published images are amd64 only: prefer a native image built by scripts/build-local-images.sh
+  localImage="$imageRepo:jdk${jdkVersion}-local"
+  localArch="$(docker image inspect "$localImage" --format '{{.Architecture}}' 2>/dev/null || true)"
+  if [[ -z "${OPENCB_IMAGE:-}" && "$localArch" == "arm64" ]]; then
+    image="$localImage"
+  else
+    dockerPlatform=(--platform linux/amd64)
+    echo "Note: running amd64 image under emulation (slow); build native images with scripts/build-local-images.sh $jdkVersion"
+  fi
 fi
 
 echo "projectName: $projectName"
@@ -175,6 +201,11 @@ fi
 cache_mounts=()
 opencb_docker_cache_mounts
 
+buildConfigMount=()
+if [[ -n "$buildConfigOverride" ]]; then
+  buildConfigMount=(-v "$buildConfigOverride:/opencb-build-config.json:ro")
+fi
+
 dockerEnv=(
   -e "PROJECT_NAME=$projectName"
   -e "SCALA_VERSION=$scalaVersion"
@@ -187,12 +218,16 @@ dockerEnv=(
   -e "OPENCB_ROOT=/opencb"
   -e "TIMEOUT_SECONDS=${TIMEOUT_SECONDS:-7200}"
 )
+if [[ -n "$buildConfigOverride" ]]; then
+  dockerEnv+=(-e "BUILD_CONFIG=/opencb-build-config.json")
+fi
 
 dockerArgs=(
   run --rm
-  "${dockerPlatform[@]}"
+  ${dockerPlatform[@]+"${dockerPlatform[@]}"}
   -v "$repoRoot:/opencb"
   ${cache_mounts[@]+"${cache_mounts[@]}"}
+  ${buildConfigMount[@]+"${buildConfigMount[@]}"}
   "${dockerEnv[@]}"
   "$image"
 )
