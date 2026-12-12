@@ -2321,6 +2321,16 @@
       "sourcePatches":[
         {
           "path":"build.mill",
+          "pattern":"def dataClass     = \"0.3.2-20261209.003232-3\"",
+          "replaceWith":"def dataClass = \"0.3.2\""
+        },
+        {
+          "path":"build.mill",
+          "pattern":"mvn\"io.github.alexarchambault:::data-class-plugin:${Versions.dataClass}\"",
+          "replaceWith":"mvn\"io.github.alexarchambault:data-class-plugin_3.10.1:0.3.2\""
+        },
+        {
+          "path":"build.mill",
           "pattern":"def scala3      = \"3.3.9\"",
           "replaceWith":"def scala3 = \"<SCALA_VERSION>\""
         }
@@ -3552,7 +3562,46 @@
     "revision":"v1.0.0",
     "version":"1.0.0",
     "targets":"com.anjunar%scala-ee-jax-rs com.anjunar%scala-ee-jax-rs-api com.anjunar%scala-ee-jax-rs-cdi com.anjunar%scala-ee-jax-rs-client com.anjunar%scala-ee-jax-rs-client-cdi com.anjunar%scala-ee-jax-rs-common com.anjunar%scala-ee-jax-rs-json com.anjunar%scala-ee-jax-rs-json-mapper com.anjunar%scala-ee-jax-rs-servlet com.anjunar%scala-ee-jax-rs-testkit com.anjunar%scala-ee-jax-rs-validation",
-    "publishedScalaVersion":"3.9.0"
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "anjunar/scala-ee-json-mapper":{
     "project":"anjunar/scala-ee-json-mapper",
@@ -3560,7 +3609,46 @@
     "revision":"v1.0.0",
     "version":"1.0.0",
     "targets":"com.anjunar%scala-ee-json com.anjunar%scala-ee-json-mapper com.anjunar%scala-ee-json-mapper-cdi com.anjunar%scala-ee-json-mapper-policy com.anjunar%scala-ee-json-mapper-time com.anjunar%scala-ee-json-mapper-validation com.anjunar%scala-ee-json-mapper-validation-cdi",
-    "publishedScalaVersion":"3.9.0"
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "anjunar/scala-ee-property":{
     "project":"anjunar/scala-ee-property",
@@ -3662,7 +3750,46 @@
     "revision":"v1.0.0",
     "version":"1.0.0",
     "targets":"com.anjunar%scala-ee-http com.anjunar%scala-ee-servlet com.anjunar%scala-ee-servlet-api com.anjunar%scala-ee-servlet-cdi com.anjunar%scala-ee-servlet-json com.anjunar%scala-ee-servlet-testkit",
-    "publishedScalaVersion":"3.9.0"
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "anjunar/scala-ee-validation":{
     "project":"anjunar/scala-ee-validation",
@@ -18823,8 +18950,8 @@
   "dwolla/async-utils":{
     "project":"dwolla/async-utils",
     "repoUrl":"https://github.com/dwolla/async-utils.git",
-    "revision":"v1.6.0",
-    "version":"1.6.0",
+    "revision":"v1.7.0",
+    "version":"1.7.0",
     "targets":"com.dwolla%async-utils-http4s",
     "publishedScalaVersion":"3.3.9",
     "config":{
@@ -20636,10 +20763,10 @@
   "eikek/emil":{
     "project":"eikek/emil",
     "repoUrl":"https://github.com/eikek/emil.git",
-    "revision":"v0.20.0",
-    "version":"0.20.0",
+    "revision":"v0.21.0",
+    "version":"0.21.0",
     "targets":"com.github.eikek%emil-common com.github.eikek%emil-doobie com.github.eikek%emil-javamail com.github.eikek%emil-jsoup com.github.eikek%emil-markdown com.github.eikek%emil-tnef",
-    "publishedScalaVersion":"3.3.7",
+    "publishedScalaVersion":"3.3.9",
     "config":{
       "projects":{
         "exclude":[
@@ -20650,7 +20777,7 @@
         }
       },
       "java":{
-        "version":"17"
+        
       },
       "sbt":{
         "commands":[
@@ -20675,7 +20802,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val scala3 = \"3.3.7\"",
+          "pattern":"val scala3 = \"3.3.9\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -26773,11 +26900,16 @@
       "git":{
         "unshallow":false
       },
-      "tests":"full",
+      "tests":"compile-only",
       "migrationVersions":[
-        
+        "3.4"
       ],
       "sourcePatches":[
+        {
+          "path":"build.mill",
+          "pattern":"\"-source:future\",",
+          "replaceWith":""
+        },
         {
           "path":"build.mill",
           "pattern":"val scala3             = \"3.3.9\"",
@@ -55818,10 +55950,10 @@
   "philwalk/uni":{
     "project":"philwalk/uni",
     "repoUrl":"https://github.com/philwalk/uni.git",
-    "revision":"v0.26.0",
-    "version":"0.26.0",
+    "revision":"v0.26.1",
+    "version":"0.26.1",
     "targets":"org.vastblue%uni",
-    "publishedScalaVersion":"3.8.4",
+    "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
         "exclude":[
@@ -55857,7 +55989,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val scala3 = \"3.8.4\"",
+          "pattern":"val scala3 = \"3.9.0\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -60421,8 +60553,8 @@
   "rchillyard/number":{
     "project":"rchillyard/number",
     "repoUrl":"https://github.com/rchillyard/number.git",
-    "revision":"V1.13.2",
-    "version":"1.13.2",
+    "revision":"V1.13.3",
+    "version":"1.13.3",
     "targets":"com.phasmidsoftware%number com.phasmidsoftware%number-algebra com.phasmidsoftware%number-core com.phasmidsoftware%number-dimensions com.phasmidsoftware%number-expression com.phasmidsoftware%number-parse com.phasmidsoftware%number-top",
     "publishedScalaVersion":"3.9.0"
   },
@@ -64781,10 +64913,10 @@
   "scala-garden/scala-logging":{
     "project":"scala-garden/scala-logging",
     "repoUrl":"https://github.com/scala-garden/scala-logging.git",
-    "revision":"v4.0.0-RC1",
-    "version":"4.0.0-RC1",
+    "revision":"v4.0.0",
+    "version":"4.0.0",
     "targets":"com.typesafe.scala-logging%scala-logging",
-    "publishedScalaVersion":"3.7.3",
+    "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
         "exclude":[
@@ -64820,7 +64952,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val scala3 = \"3.7.3\"",
+          "pattern":"val scala3 = \"3.9.0\"",
           "replaceWith":"val scala3 = \"<SCALA_VERSION>\""
         }
       ],
@@ -67765,10 +67897,10 @@
   "scalapb/protobuf-scala-runtime":{
     "project":"scalapb/protobuf-scala-runtime",
     "repoUrl":"https://github.com/scalapb/protobuf-scala-runtime.git",
-    "revision":"v0.9.0",
-    "version":"0.9.0",
+    "revision":"v0.9.1",
+    "version":"0.9.1",
     "targets":"com.thesamet.scalapb%protobuf-runtime-scala",
-    "publishedScalaVersion":"3.3.8",
+    "publishedScalaVersion":"3.3.9",
     "config":{
       "projects":{
         "exclude":[
@@ -67804,7 +67936,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.3.8\"",
+          "pattern":"val Scala3 = \"3.3.9\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
       ],
