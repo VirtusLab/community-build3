@@ -103,6 +103,7 @@ jobs:
         - name: "alexarchambault/case-app"
         - name: "alexarchambault/data-class"
         - name: "alexarchambault/mill-native-image"
+        - name: "alexarchambault/plotly-scala"
         - name: "algebrazebra/slick-duckdb"
         - name: "algolia/algoliasearch-client-scala"
         - name: "almond-sh/almond"
@@ -331,7 +332,6 @@ jobs:
         - name: "findify/flink-adt"
         - name: "findify/flink-scala-api"
         - name: "finochiom/s2d"
-        - name: "finos/morphir-jvm"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,6 +358,7 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "finos/morphir-jvm"
         - name: "flink-extended/flink-scala-api"
         - name: "fmonniot/scala3mock"
         - name: "fntz/omhs"
@@ -405,7 +406,6 @@ jobs:
         - name: "grouzen/zio-apache-arrow"
         - name: "grouzen/zio-apache-parquet"
         - name: "guardian/fastly-api-client"
-        - name: "guardian/janus-app"
         - name: "guardian/pan-domain-authentication"
         - name: "guardian/play-brotli-filter"
         - name: "guardian/play-googleauth"
@@ -437,7 +437,6 @@ jobs:
         - name: "http4s/http4s-jdk-http-client"
         - name: "http4s/http4s-netty"
         - name: "http4s/http4s-otel4s-middleware"
-        - name: "http4s/http4s-prometheus-metrics"
         - name: "ichoran/kse3"
         - name: "igor-vovk/connect-rpc-scala"
         - name: "iheartradio/ficus"
@@ -613,6 +612,7 @@ jobs:
         - name: "monix/implicitbox"
         - name: "monix/minitest"
         - name: "monix/monix"
+        - name: "monix/monix-bio"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,7 +639,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "monix/monix-bio"
         - name: "monix/monix-connect"
         - name: "mpollmeier/scala-repl-pp"
         - name: "mrumkovskis/tresql"
@@ -894,6 +893,7 @@ jobs:
         - name: "softwaremill/chimp"
         - name: "softwaremill/diffx"
         - name: "softwaremill/elasticmq"
+        - name: "softwaremill/macwire"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,7 +920,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "softwaremill/macwire"
         - name: "softwaremill/magnolia"
         - name: "softwaremill/odelay"
         - name: "softwaremill/ox"
@@ -973,6 +972,7 @@ jobs:
         - name: "thoughtworksinc/binding.scala"
         - name: "thoughtworksinc/dsl.scala"
         - name: "thoughtworksinc/tryt.scala"
+        - name: "ticofab/scala-jev-sdk"
         - name: "timwspence/cats-stm"
         - name: "tinkoff/phobos"
         - name: "tjc-lp/fast-mcp-scala"
