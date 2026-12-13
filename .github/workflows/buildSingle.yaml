@@ -38,6 +38,10 @@ on:
         type: boolean
         description: "Regenerate the project's build config from coordinator/configs/ of the dispatched branch, like scripts/run.sh. Always done for projects missing from buildConfig.json"
         default: false
+      index-build-id:
+        type: string
+        description: "Index the result in the dashboard under this build id, e.g. scheduled_<nightly-version> to replace the project's result in that build. Empty (default): don't index"
+        default: ""
 jobs:
   setup-build:
     runs-on: ubuntu-22.04
@@ -106,12 +110,12 @@ jobs:
         with:
           project-name: ${{ inputs.project-name }}
           # A regenerated config may differ from the one of an earlier successful build: don't let it skip the build
-          custom-build-id: ${{ inputs.build-name != '' && inputs.build-name || steps.config.outputs.regenerate == 'true' && github.run_id || '' }}
+          custom-build-id: ${{ inputs.index-build-id != '' && inputs.index-build-id || inputs.build-name != '' && inputs.build-name || steps.config.outputs.regenerate == 'true' && github.run_id || '' }}
           extra-scalac-options: ${{ inputs.extra-scalac-options }}
           disabled-scalac-options: ${{ inputs.disabled-scalac-options }}
           execute-tests: ${{ inputs.execute-tests }}
-          # On-demand builds must not pollute the indexed results of the scheduled builds
-          index-results: false
+          # On-demand builds must not pollute the indexed results of the scheduled builds, unless asked to
+          index-results: ${{ inputs.index-build-id != '' }}
           scala-version: ${{ needs.setup-build.outputs.scala-version }}
           maven-repo-url: ${{ needs.setup-build.outputs.maven-repo-url }}
           elastic-user: ${{ secrets.OPENCB_ELASTIC_USER }}
