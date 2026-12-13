@@ -89,16 +89,14 @@ class ProjectConfigDiscovery(
         .mkString("\n")
     s"$block\n$dottedKeys".getBytes(java.nio.charset.StandardCharsets.UTF_8)
 
-  /** Require files that list this project (for cache invalidation).
+  /** Require files that list this project, as `subdir/file` (for cache invalidation).
     *
     * Only membership matters for the project's config: the file name is the setting
     * (source version, migration versions, test mode). Hashing whole files invalidated
     * every project of `source-migration-rewrite/3.4` (~390) when one project was added to it.
     */
-  def requireConfigBytes(project: Project): Seq[(String, Array[Byte])] =
-    requireFilesByProject.getOrElse(project, Nil).sorted.map { case (subdir, file) =>
-      (s"$subdir/$file", Array.emptyByteArray)
-    }
+  def requireConfigLabels(project: Project): Seq[String] =
+    requireFilesByProject.getOrElse(project, Nil).sorted.map((subdir, file) => s"$subdir/$file")
 
   def apply(
       project: ProjectVersion,

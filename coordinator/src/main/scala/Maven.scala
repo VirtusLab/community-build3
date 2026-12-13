@@ -77,14 +77,15 @@ object Maven:
       .orElse(coordsFromSeed(project, module, scalaBinaryVersion, buildConfigSeed).map(Success(_)))
       .getOrElse(lookupGroupId(artifactId).map(_ -> artifactId))
 
+  private def artifactUrl(groupId: String, artifactId: String): String =
+    s"https://repo1.maven.org/maven2/${groupId.replace('.', '/')}/$artifactId"
+
   def pomUrl(groupId: String, artifactId: String, version: String): String =
-    val orgPath = groupId.split('.').mkString("/")
-    s"https://repo1.maven.org/maven2/$orgPath/$artifactId/$version/$artifactId-$version.pom"
+    s"${artifactUrl(groupId, artifactId)}/$version/$artifactId-$version.pom"
 
   /** All versions in `maven-metadata.xml` of an artifact; None when it cannot be read (not on Central, timeout, ...). */
   def publishedVersions(groupId: String, artifactId: String): Option[Set[String]] =
-    val orgPath = groupId.split('.').mkString("/")
-    val url = s"https://repo1.maven.org/maven2/$orgPath/$artifactId/maven-metadata.xml"
+    val url = s"${artifactUrl(groupId, artifactId)}/maven-metadata.xml"
     CoordinatorRuntime.withPermit(CoordinatorRuntime.mavenInfo) {
       Try(Jsoup.connect(url).timeout(SearchTimeoutMs).get).toOption
         .map(_.select("versioning > versions > version").asScala.map(_.text.trim).filter(_.nonEmpty).toSet)

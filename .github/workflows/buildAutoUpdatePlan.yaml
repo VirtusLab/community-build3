@@ -20,13 +20,15 @@ jobs:
     timeout-minutes: 360
     # Other refs only by hand: a trial run that restores the master caches but opens no PR
     # and does not write the shared coursier cache.
-    if: github.repository == 'VirtusLab/community-build3' && (contains(github.ref, 'master') || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'VirtusLab/community-build3' && (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
+    env:
+      IS_MASTER: ${{ github.ref == 'refs/heads/master' }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-scala
         with:
           # Resolves the most dependencies, so this job seeds the shared coursier cache.
-          cache-mode: ${{ github.ref == 'refs/heads/master' && 'write' || 'read' }}
+          cache-mode: ${{ env.IS_MASTER == 'true' && 'write' || 'read' }}
 
       - name: Restore coordinator data
         uses: actions/cache/restore@v4
@@ -87,14 +89,14 @@ jobs:
             .github/workflows/buildWaitlist.txt
 
       - uses: tibdex/github-app-token@v1
-        if: github.ref == 'refs/heads/master'
+        if: env.IS_MASTER == 'true'
         id: generate-token
         with:
           app_id: 303718
           private_key: ${{ secrets.OPENCB_CONFIG_UPDATE_TOKEN }}
 
       - name: Create PR
-        if: github.ref == 'refs/heads/master'
+        if: env.IS_MASTER == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ steps.generate-token.outputs.token }}

@@ -1,4 +1,5 @@
 import scala.concurrent.*
+import scala.math.Ordering.Implicits.*
 import java.nio.file.Files
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit.SECONDS
@@ -174,76 +175,78 @@ private val MaxUncheckedAgeDays = 14
 private def uncheckedAgeLimitDays(project: Project): Int =
   MaxUncheckedAgeDays + Math.floorMod(project.coordinates.hashCode, MaxUncheckedAgeDays)
 
-/** Module whose Maven Central versions stand for the project: the first module of the newest cached release. */
-private def representativeModule(pm: ProjectModules): Option[(String, String)] =
-  pm.mvs
-    .maxByOption(mv => versionSortKey(mv.version))
-    .flatMap(mv => mv.modules.iterator.flatMap(m => mv.groupIds.get(m).map(g => (g, Maven.scalaArtifactId(m, "3")))).nextOption())
+private def newestRelease(pm: ProjectModules): Option[ModuleInVersion] =
+  pm.mvs.maxByOption(mv => versionSortKey(mv.version))
 
-/** Maven Central versions of [[representativeModule]] seen when Scaladex last confirmed the cached entry. */
-private def mavenSnapshotPath(project: Project): java.nio.file.Path =
-  dataPath.resolve("projectMavenVersions").resolve(project.organization + "_" + project.repository + ".txt")
+/** Current Maven Central versions of the project's first module in its newest cached release. */
+private def currentMavenSnapshot(pm: ProjectModules): Option[MavenSnapshot] =
+  newestRelease(pm)
+    .flatMap(mv => mv.modules.iterator.flatMap(m => mv.groupIds.get(m).map(m -> _)).nextOption())
+    .flatMap { (module, groupId) =>
+      val artifactId = Maven.scalaArtifactId(module, "3")
+      Maven.publishedVersions(groupId, artifactId).map(MavenSnapshot(s"$groupId:$artifactId", _))
+    }
 
-private def currentMavenVersions(pm: ProjectModules): Option[(String, String, Set[String])] =
-  representativeModule(pm).flatMap((g, a) => Maven.publishedVersions(g, a).map((g, a, _)))
-
-private def writeMavenSnapshot(pm: ProjectModules): Unit =
-  val path = mavenSnapshotPath(pm.project)
-  val cachedVersions = pm.mvs.map(_.version).toSet
-  val newestCached = pm.mvs.map(mv => versionSortKey(mv.version)).maxOption
-  // A newer release missing from Scaladex is usually indexing lag: keep asking Scaladex until it shows up.
-  def scaladexLags(versions: Set[String]) =
-    versions.exists(v => !cachedVersions(v) && newestCached.forall(n => Ordering[(Int, Int, Int, Int, Int)].gt(versionSortKey(v), n)))
-  currentMavenVersions(pm) match
-    case Some((g, a, versions)) if !scaladexLags(versions) =>
-      Files.createDirectories(path.getParent)
-      Files.writeString(path, (s"$g:$a" +: versions.toSeq.sorted).mkString("\n"))
-    case _ => Files.deleteIfExists(path)
-
-/** True when Maven Central lists the same versions of the representative module as at the last Scaladex check.
+/** True when Maven Central lists the same versions as when Scaladex last confirmed the cached entry
+  * (snapshot in `data/projectMavenVersions`), and none newer than the newest cached one.
   *
   * Scaladex sustains about one call per 1.5s, so asking it about each of ~2k projects costs ~1h even
   * when nothing changed (in the 2026-12-07 run 96% of cached entries were still valid). Maven Central
   * has no such limit. Compared with a snapshot, not with the cached versions: Scaladex misses some
-  * published versions (e.g. shapeless 3.0.4+), those projects would never match.
-  * Any difference, read failure or missing snapshot falls back to the Scaladex check.
+  * published versions (e.g. shapeless 3.0.4+), those projects would never match. A newer Maven release
+  * missing from Scaladex is usually indexing lag, so it keeps the project on the Scaladex path.
   */
-private def unchangedOnMavenCentral(cached: ProjectModules): Boolean =
-  val path = mavenSnapshotPath(cached.project)
-  Files.exists(path) && {
-    val ageDays =
-      java.time.Duration.between(Files.getLastModifiedTime(path).toInstant, java.time.Instant.now()).toDays
-    val header +: snapshot = Files.readString(path).linesIterator.toSeq: @unchecked
-    ageDays < uncheckedAgeLimitDays(cached.project) &&
-    currentMavenVersions(cached).exists((g, a, versions) => s"$g:$a" == header && versions == snapshot.toSet)
+private def unchangedOnMavenCentral(cached: ProjectModules, current: Option[MavenSnapshot])(using
+    driver: CacheDriver[Project, MavenSnapshot]
+): Boolean =
+  val path = driver.dest(cached.project)
+  def ageDays = java.time.Duration.between(Files.getLastModifiedTime(path).toInstant, java.time.Instant.now()).toDays
+  val newestCached = newestRelease(cached).map(mv => versionSortKey(mv.version))
+  Files.exists(path) && ageDays < uncheckedAgeLimitDays(cached.project) && current.exists { snapshot =>
+    snapshot == driver.load(Files.readString(path), cached.project) &&
+    !snapshot.versions.exists(v => newestCached.forall(versionSortKey(v) > _))
   }
 
 /** Cached project modules with a cheap version check (Maven Central, then Scaladex) before skipping the full load. */
 def loadProjectModulesWithVersionCheck(releaseCutOffDate: Option[LocalDate] = None)(
     project: Project
 )(using scaladex: Scaladex, driver: CacheDriver[Project, ProjectModules]): AsyncResponse[ProjectModules] =
-  Future {
-    if releaseCutOffDate.isDefined then None
-    else
-      readCachedProjectModules(project).filter(cached =>
-        cached.mvs.nonEmpty && unchangedOnMavenCentral(cached)
-      )
-  }.flatMap {
-    case Some(cached) =>
-      CoordinatorProgress.scaladexAvoided()
-      Future.successful(cached)
-    case None => loadProjectModulesFromScaladex(releaseCutOffDate)(project)
-  }
+  if releaseCutOffDate.isDefined then
+    Future(readCachedProjectModules(project)).flatMap(loadProjectModulesFromScaladex(releaseCutOffDate, project, _, None))
+  else
+    Future {
+      val cached = readCachedProjectModules(project)
+      (cached, cached.filter(_.mvs.nonEmpty).flatMap(currentMavenSnapshot))
+    }.flatMap {
+      case (Some(cached), current) if unchangedOnMavenCentral(cached, current) =>
+        CoordinatorProgress.scaladexAvoided()
+        Future.successful(cached)
+      case (cached, current) => loadProjectModulesFromScaladex(releaseCutOffDate, project, cached, current)
+    }
 
-private def loadProjectModulesFromScaladex(releaseCutOffDate: Option[LocalDate])(
-    project: Project
+private def writeMavenSnapshot(project: Project, snapshot: Option[MavenSnapshot])(using
+    driver: CacheDriver[Project, MavenSnapshot]
+): Unit =
+  val path = driver.dest(project)
+  snapshot match
+    case Some(snapshot) =>
+      Files.createDirectories(path.getParent)
+      Files.writeString(path, driver.write(snapshot))
+    case None => Files.deleteIfExists(path)
+
+/** @param fetched Maven snapshot of `cached`, reused for the new snapshot when the checked artifact did not change */
+private def loadProjectModulesFromScaladex(
+    releaseCutOffDate: Option[LocalDate],
+    project: Project,
+    cached: Option[ProjectModules],
+    fetched: Option[MavenSnapshot]
 )(using scaladex: Scaladex, driver: CacheDriver[Project, ProjectModules]): AsyncResponse[ProjectModules] =
   CoordinatorProgress.scaladexChecked()
   scaladex
     .artifacts(project)
     .flatMap { artifacts =>
       val freshVersions = testableArtifactVersions(artifacts)
-      readCachedProjectModules(project) match
+      cached match
         case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions && hasGroupIds(cached) =>
           Future.successful(cached)
         case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions =>
@@ -262,7 +265,9 @@ private def loadProjectModulesFromScaladex(releaseCutOffDate: Option[LocalDate])
           refreshProjectModules(releaseCutOffDate, project, artifacts, "no cache")
     }
     .map { pm =>
-      if releaseCutOffDate.isEmpty then writeMavenSnapshot(pm)
+      if releaseCutOffDate.isEmpty then
+        val sameArtifact = cached.flatMap(newestRelease) == newestRelease(pm)
+        writeMavenSnapshot(project, fetched.filter(_ => sameArtifact).orElse(currentMavenSnapshot(pm)))
       pm
     }
     .recover { case err: Scaladex.GaveUp =>
