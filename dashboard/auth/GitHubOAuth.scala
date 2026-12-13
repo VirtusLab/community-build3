@@ -255,44 +255,41 @@ object GitHubOAuth:
       isAdmin = contentJson.hcursor.downField("is_admin").as[Boolean].getOrElse(false)
     )
 
-  /** Middleware to require authentication - only applies to routes that match */
-  def authRequired(jwtSecret: String)(mkRoutes: User => HttpRoutes[IO]): HttpRoutes[IO] =
+  /** Routes that need the authenticated user. A partial function (rather than `HttpRoutes`) lets the middleware check
+    * whether a request matches without running the handler, so unauthorized requests never trigger side effects.
+    */
+  type UserRoutes = User => PartialFunction[Request[IO], IO[Response[IO]]]
+
+  // Used only to check whether a request matches a route; handlers are never run with it
+  private val probeUser = User("", None, "", true)
+
+  private def guarded(
+      jwtSecret: String,
+      mkRoutes: UserRoutes
+  )(authorize: Option[User] => Either[IO[Response[IO]], User]): HttpRoutes[IO] =
     cats.data.Kleisli { (request: Request[IO]) =>
-      extractUser(jwtSecret, request) match
-        case Some(user) =>
-          // User authenticated - run the routes
-          mkRoutes(user).run(request)
-        case None =>
-          // Not authenticated - check if route would match with a dummy user
-          val dummyUser = User("", None, "", false)
-          mkRoutes(dummyUser).run(request).semiflatMap { _ =>
-            // Route matched but user not authenticated
-            Unauthorized(`WWW-Authenticate`(Challenge("Bearer", "dashboard")))
-          }
+      if !mkRoutes(probeUser).isDefinedAt(request) then cats.data.OptionT.none[IO, Response[IO]]
+      else
+        authorize(extractUser(jwtSecret, request)) match
+          case Right(user)   => cats.data.OptionT.liftF(mkRoutes(user)(request))
+          case Left(refusal) => cats.data.OptionT.liftF(refusal)
     }
 
+  private def unauthorized: IO[Response[IO]] =
+    Unauthorized(`WWW-Authenticate`(Challenge("Bearer", "dashboard")))
+
+  /** Middleware to require authentication - only applies to routes that match */
+  def authRequired(jwtSecret: String)(mkRoutes: UserRoutes): HttpRoutes[IO] =
+    guarded(jwtSecret, mkRoutes):
+      case Some(user) => Right(user)
+      case None       => Left(unauthorized)
+
   /** Middleware to require admin access - only applies to routes that match */
-  def adminRequired(jwtSecret: String)(mkRoutes: User => HttpRoutes[IO]): HttpRoutes[IO] =
-    cats.data.Kleisli { (request: Request[IO]) =>
-      extractUser(jwtSecret, request) match
-        case Some(user) if user.isAdmin =>
-          // Admin user - run the routes
-          mkRoutes(user).run(request)
-        case Some(_) =>
-          // Authenticated but not admin - check if route matches
-          val dummyUser = User("", None, "", true)
-          mkRoutes(dummyUser).run(request).semiflatMap { _ =>
-            // Route matched but user not admin
-            Forbidden("Admin access required")
-          }
-        case None =>
-          // Not authenticated - check if route would match
-          val dummyUser = User("", None, "", true)
-          mkRoutes(dummyUser).run(request).semiflatMap { _ =>
-            // Route matched but user not authenticated
-            Unauthorized(`WWW-Authenticate`(Challenge("Bearer", "dashboard")))
-          }
-    }
+  def adminRequired(jwtSecret: String)(mkRoutes: UserRoutes): HttpRoutes[IO] =
+    guarded(jwtSecret, mkRoutes):
+      case Some(user) if user.isAdmin => Right(user)
+      case Some(_)                    => Left(Forbidden("Admin access required"))
+      case None                       => Left(unauthorized)
 
   private given userEncoder: io.circe.Encoder[User] = io.circe.Encoder.instance: u =>
     io.circe.Json.obj(
