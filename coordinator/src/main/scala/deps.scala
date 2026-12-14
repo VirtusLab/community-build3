@@ -11,9 +11,13 @@ import Scaladex.ProjectArtifact
 def loadProjects(scalaBinaryVersion: String)(using scaladex: Scaladex): Seq[StarredProject] =
   scaladex.starredProjects(scalaBinaryVersion)
 
-/** Scaladex projects in [[candidateOrdering]]. Sorted again after the cache read: older caches were not. */
+/** Scaladex projects in [[candidateOrdering]], each listed once. Sorted and deduplicated again after the
+  * cache read: older caches were not. A project listed twice takes two slots of `maxProjectsCount`.
+  */
 def rankedScaladexProjects(scalaBinaryVersion: String)(using Scaladex): Seq[StarredProject] =
-  cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion)).sorted(using candidateOrdering)
+  cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
+    .distinctBy(_.coordinates)
+    .sorted(using candidateOrdering)
 
 case class ModuleInVersion(version: String, modules: Seq[String], groupIds: Map[String, String] = Map.empty)
 enum CandidateProject:
