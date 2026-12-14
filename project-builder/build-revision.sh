@@ -350,7 +350,21 @@ function buildForScalaVersion(){
   trap 'opencb_mark_build_failure' ERR
 
   buildDir="$repoDir"
-  buildLayout=$(discover_build_layout "$repoDir" || true)
+  configuredBuildDir=$(echo "$projectConfig" | jq -r '.buildDir // ""')
+  if [[ -n "$configuredBuildDir" ]]; then
+    dir="$repoDir/${configuredBuildDir%/}"
+    if is_sbt_build_dir "$dir"; then
+      buildLayout="sbt|$dir"
+    elif is_mill_build_dir "$dir"; then
+      buildLayout="mill|$dir"
+    else
+      echo "Configured build-dir '$configuredBuildDir' contains no sbt or mill build"
+      exit 1
+    fi
+    echo "Using configured build-dir: $configuredBuildDir"
+  else
+    buildLayout=$(discover_build_layout "$repoDir" || true)
+  fi
   if [[ -n "$buildLayout" ]]; then
     buildTool=$(echo "$buildLayout" | cut -d'|' -f1)
     buildDir=$(echo "$buildLayout" | cut -d'|' -f2)

@@ -212,6 +212,8 @@ case class ProjectBuildConfig(
     git: GitConfig = GitConfig(),
     tests: TestingMode = TestingMode.default,
     sourceVersion: Option[String] = None,
+    /** Repo-relative directory of the build to use, overriding build-tool discovery (e.g. "sdks/scala"). */
+    buildDir: Option[String] = None,
     migrationVersions: List[String] = Nil,
     scalacOptions: List[String] = Nil,
     sourcePatches: List[SourcePatch] = Nil,
