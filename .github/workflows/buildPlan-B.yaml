@@ -1,5 +1,5 @@
 
-# projects total:     1000
+# projects total:     991
 # min stars count:    -1
 # max projects count: 1000
 
@@ -125,7 +125,6 @@ jobs:
         - name: "anjunar/scala-ee-validation"
         - name: "anjunar/scala-reflect"
         - name: "antognini/type-safe-equality"
-        - name: "anymindgroup/zio-gcp"
         - name: "anymindgroup/zio-pubsub"
         - name: "aoiroaoino/nanolens"
         - name: "aparo/zio-json-extra"
@@ -190,7 +189,6 @@ jobs:
         - name: "cloud-apim/seclang-engine"
         - name: "clulab/fatdynet"
         - name: "codacy/codacy-plugins-api"
-        - name: "codacy/scalaj-http"
         - name: "codedx/mapk"
         - name: "cognitedata/cognite-sdk-scala"
         - name: "colofabrix/declinio"
@@ -291,7 +289,6 @@ jobs:
         - name: "edadma/emoji"
         - name: "edadma/highlighter"
         - name: "edadma/hocon"
-        - name: "edadma/importer"
         - name: "edadma/indentation"
         - name: "edadma/juicer"
         - name: "edadma/logger"
@@ -332,6 +329,9 @@ jobs:
         - name: "fgrutsch/emergence"
         - name: "fgrutsch/pekko-persistence-mapdb"
         - name: "fiatjaf/scoin"
+        - name: "finochiom/s2d_cli"
+        - name: "firstbirdtech/backbone"
+        - name: "flextradeukltd/jfixture-scala"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,9 +358,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "finochiom/s2d_cli"
-        - name: "firstbirdtech/backbone"
-        - name: "flextradeukltd/jfixture-scala"
         - name: "flxj/platdb"
         - name: "fommil/jzon"
         - name: "fommil/shapely"
@@ -411,6 +408,7 @@ jobs:
         - name: "guardian/identity-test-users"
         - name: "guardian/mobile-apps-api-models"
         - name: "guardian/pa-football-client"
+        - name: "guardian/pan-domain-authentication"
         - name: "guardian/redirect-resolver"
         - name: "guidoschmidt17/zio-pgcopy"
         - name: "guizmaii-opensource/zio-aes"
@@ -457,7 +455,6 @@ jobs:
         - name: "http4s/http4s-fs2-data"
         - name: "http4s/http4s-jetty"
         - name: "http4s/http4s-play-json"
-        - name: "http4s/http4s-prometheus-metrics"
         - name: "http4s/http4s-scala-xml"
         - name: "http4s/http4s-scalatags"
         - name: "http4s/http4s-servlet"
@@ -552,14 +549,12 @@ jobs:
         - name: "julianpeeters/dc10-cats-effect"
         - name: "julianpeeters/dc10-scala"
         - name: "julianpeeters/dc10-scalaq"
-        - name: "julianpeeters/dc10-scalaq-twelf"
         - name: "julianpeeters/destructured"
         - name: "julianpeeters/dynamical"
         - name: "julianpeeters/polynomial"
         - name: "julianpeeters/schemabuilder4cats"
         - name: "jwbargsten/fsrs4s"
         - name: "jwbargsten/valacc"
-        - name: "jwojnowski/fs2-aes"
         - name: "jwojnowski/googlecloud4s"
         - name: "jwojnowski/humanoid"
         - name: "jwojnowski/scuid"
@@ -613,6 +608,11 @@ jobs:
         - name: "laserdisc-io/slack4s"
         - name: "laserdisc-io/zio-oci-objectstorage"
         - name: "lbialy/filter-native-image-metadata"
+        - name: "lbialy/jig"
+        - name: "lbialy/qdrant4s"
+        - name: "lefou/mill-osgi"
+        - name: "lego-eden/bearlyb"
+        - name: "leoprover/ciao"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,11 +639,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "lbialy/jig"
-        - name: "lbialy/qdrant4s"
-        - name: "lefou/mill-osgi"
-        - name: "lego-eden/bearlyb"
-        - name: "leoprover/ciao"
         - name: "leoprover/scala-tptp-parser"
         - name: "leoprover/tptp-utils"
         - name: "leviysoft/scala-kotlin-compat"
@@ -734,7 +729,6 @@ jobs:
         - name: "nafg/jewish-date"
         - name: "nafg/mergify-yaml"
         - name: "nafg/scala-phonenumber"
-        - name: "nafg/simple-router"
         - name: "nafg/simpleivr"
         - name: "naoh87/lettucef"
         - name: "narma/tranzactio"
@@ -894,6 +888,12 @@ jobs:
         - name: "scala-cli/scala-cli-signing"
         - name: "scala-js/scala-js-js-envs"
         - name: "scala-js/scala-js-logging"
+        - name: "scala-js/scala-js-stubs"
+        - name: "scala-tessella/dcel"
+        - name: "scala-tessella/ring-seq"
+        - name: "scala-tessella/tessella"
+        - name: "scala/scala-publish"
+        - name: "scalabin-no/http4s-directives"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,13 +920,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "scala-js/scala-js-stubs"
-        - name: "scala-tessella/dcel"
-        - name: "scala-tessella/ring-seq"
-        - name: "scala-tessella/tessella"
-        - name: "scala-wasm/scala-js-env-wasmtime"
-        - name: "scala/scala-publish"
-        - name: "scalabin-no/http4s-directives"
         - name: "scalacenter/bloop-config"
         - name: "scalacenter/simple-rockets-compiler"
         - name: "scalalandio/chimney-macro-commons"
@@ -1016,9 +1009,7 @@ jobs:
         - name: "swaldman/failable"
         - name: "swaldman/feedletter"
         - name: "swaldman/logadapter-scala"
-        - name: "swaldman/mailutil"
         - name: "swaldman/mill-daemon"
-        - name: "swaldman/mlog-scala"
         - name: "swaldman/texttable"
         - name: "swaldman/unify-rss"
         - name: "swaldman/unstatic"
