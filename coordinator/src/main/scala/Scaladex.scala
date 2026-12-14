@@ -39,6 +39,28 @@ object Scaladex:
   private case class SearchPagination(current: Int, pageCount: Int, totalSize: Long) derives Reader
   private case class SearchPage(pagination: SearchPagination, items: Seq[SearchHit]) derives Reader
 
+  /** Listings fetched before giving up on a complete one. */
+  private val MaxListingPasses = 4
+
+  /** Fetches the project listing until it holds as many distinct projects as Scaladex reports.
+    * Scaladex sorts by stars only and reorders ties between page requests, so one listing can repeat
+    * some projects and skip as many others: one from 2026-12-14 had 2740 hits but 2677 distinct projects.
+    * Later listings win on stars and dependents.
+    */
+  def completeListing(fetchListing: () => (Long, Seq[StarredProject])): Seq[StarredProject] =
+    @scala.annotation.tailrec
+    def loop(pass: Int, seen: Map[String, StarredProject]): Seq[StarredProject] =
+      val (totalSize, hits) = fetchListing()
+      val merged = seen ++ hits.map(p => p.coordinates -> p)
+      if merged.size >= totalSize then merged.values.toSeq
+      else
+        val detail =
+          s"pass $pass/$MaxListingPasses listed ${hits.size} hits, ${merged.size} distinct projects so far, Scaladex reports $totalSize"
+        if pass >= MaxListingPasses then throw Unavailable(s"Incomplete Scaladex project listing: $detail")
+        Console.err.println(s"[scaladex] Inconsistent project listing ($detail), fetching it again")
+        loop(pass + 1, merged)
+    loop(1, Map.empty)
+
 class Scaladex:
   import Scaladex.*
 
@@ -151,27 +173,27 @@ class Scaladex:
   private inline def get[T: Reader](uri: Uri): AsyncResponse[T] =
     Future(getSync[T](uri))
 
-  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), in [[candidateOrdering]]. */
+  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), each listed once, in [[candidateOrdering]]. */
   def starredProjects(scalaBinaryVersion: String): Seq[StarredProject] =
     def page(pageNumber: Int): SearchPage =
       getSync[SearchPage](
         uri"$ScaladexUrl/api/v1/search?q=*&language=$scalaBinaryVersion&platform=jvm&sort=stars&page=$pageNumber&size=$SearchPageSize"
       )
 
-    val first = page(1)
-    val rest =
-      if first.pagination.pageCount <= 1 then Seq.empty
-      else
-        (2 to first.pagination.pageCount).map { pageNumber =>
-          MILLISECONDS.sleep(SearchPageDelayMs)
-          page(pageNumber)
-        }
-    (first +: rest)
-      .flatMap(_.items)
-      .map(hit =>
-        StarredProject(hit.organization, hit.repository)(hit.stars.getOrElse(-1), hit.dependents.getOrElse(0))
-      )
-      .sorted(using candidateOrdering)
+    def listing(): (Long, Seq[StarredProject]) =
+      val first = page(1)
+      val rest = (2 to first.pagination.pageCount).map { pageNumber =>
+        MILLISECONDS.sleep(SearchPageDelayMs)
+        page(pageNumber)
+      }
+      val hits = (first +: rest)
+        .flatMap(_.items)
+        .map(hit =>
+          StarredProject(hit.organization, hit.repository)(hit.stars.getOrElse(-1), hit.dependents.getOrElse(0))
+        )
+      (first.pagination.totalSize, hits)
+
+    completeListing(listing).sorted(using candidateOrdering)
 
   def projects: AsyncResponse[Seq[Project]] = {
     case class ProjectEntry(organization: String, repository: String) derives Reader
