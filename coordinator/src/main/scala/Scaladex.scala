@@ -39,18 +39,15 @@ object Scaladex:
   private case class SearchPagination(current: Int, pageCount: Int, totalSize: Long) derives Reader
   private case class SearchPage(pagination: SearchPagination, items: Seq[SearchHit]) derives Reader
 
+  /** Listings fetched before giving up on a complete one. */
+  private val MaxListingPasses = 4
+
   /** Fetches the project listing until it holds as many distinct projects as Scaladex reports.
-    *
-    * Scaladex orders the search by stars only, and the order of ties can change between two page
-    * requests. A listing then repeats some projects and skips as many others. On 2026-12-14 that
-    * dropped 7 tested projects from the build config and left 9 of its 2000 slots to duplicates
-    * (#722); a listing fetched later that day had 2740 hits but 2677 distinct projects.
-    * Listings are merged by coordinates, the newest stars and dependents win.
-    *
-    * @param fetchListing
-    *   one full listing: the total Scaladex reports and the hits of all pages
+    * Scaladex sorts by stars only and reorders ties between page requests, so one listing can repeat
+    * some projects and skip as many others: one from 2026-12-14 had 2740 hits but 2677 distinct projects.
+    * Later listings win on stars and dependents.
     */
-  def completeListing(maxPasses: Int)(fetchListing: () => (Long, Seq[StarredProject])): Seq[StarredProject] =
+  def completeListing(fetchListing: () => (Long, Seq[StarredProject])): Seq[StarredProject] =
     @scala.annotation.tailrec
     def loop(pass: Int, seen: Map[String, StarredProject]): Seq[StarredProject] =
       val (totalSize, hits) = fetchListing()
@@ -58,8 +55,8 @@ object Scaladex:
       if merged.size >= totalSize then merged.values.toSeq
       else
         val detail =
-          s"pass $pass/$maxPasses listed ${hits.size} hits, ${merged.size} distinct projects so far, Scaladex reports $totalSize"
-        if pass >= maxPasses then throw Unavailable(s"Incomplete Scaladex project listing: $detail")
+          s"pass $pass/$MaxListingPasses listed ${hits.size} hits, ${merged.size} distinct projects so far, Scaladex reports $totalSize"
+        if pass >= MaxListingPasses then throw Unavailable(s"Incomplete Scaladex project listing: $detail")
         Console.err.println(s"[scaladex] Inconsistent project listing ($detail), fetching it again")
         loop(pass + 1, merged)
     loop(1, Map.empty)
@@ -77,9 +74,6 @@ class Scaladex:
     * larger pages; this gap keeps that burst from starting.
     */
   private val SearchPageDelayMs = 500
-
-  /** Listings fetched before giving up on a complete one, see [[Scaladex.completeListing]]. */
-  private val MaxListingPasses = 4
 
   /** Floor between successful calls. Cloudflare sustains about one call per 1.5s: at a lower gap the
     * 2026-12-07 plan run got a 429 every ~60 calls, and starting at 350ms tripped six 429s in a row.
@@ -179,9 +173,7 @@ class Scaladex:
   private inline def get[T: Reader](uri: Uri): AsyncResponse[T] =
     Future(getSync[T](uri))
 
-  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), in [[candidateOrdering]], each listed once.
-    * See [[Scaladex.completeListing]].
-    */
+  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), each listed once, in [[candidateOrdering]]. */
   def starredProjects(scalaBinaryVersion: String): Seq[StarredProject] =
     def page(pageNumber: Int): SearchPage =
       getSync[SearchPage](
@@ -190,13 +182,10 @@ class Scaladex:
 
     def listing(): (Long, Seq[StarredProject]) =
       val first = page(1)
-      val rest =
-        if first.pagination.pageCount <= 1 then Seq.empty
-        else
-          (2 to first.pagination.pageCount).map { pageNumber =>
-            MILLISECONDS.sleep(SearchPageDelayMs)
-            page(pageNumber)
-          }
+      val rest = (2 to first.pagination.pageCount).map { pageNumber =>
+        MILLISECONDS.sleep(SearchPageDelayMs)
+        page(pageNumber)
+      }
       val hits = (first +: rest)
         .flatMap(_.items)
         .map(hit =>
@@ -204,7 +193,7 @@ class Scaladex:
         )
       (first.pagination.totalSize, hits)
 
-    completeListing(MaxListingPasses)(listing).sorted(using candidateOrdering)
+    completeListing(listing).sorted(using candidateOrdering)
 
   def projects: AsyncResponse[Seq[Project]] = {
     case class ProjectEntry(organization: String, repository: String) derives Reader

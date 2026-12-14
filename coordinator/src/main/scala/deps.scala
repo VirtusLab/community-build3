@@ -12,7 +12,7 @@ def loadProjects(scalaBinaryVersion: String)(using scaladex: Scaladex): Seq[Star
   scaladex.starredProjects(scalaBinaryVersion)
 
 /** Scaladex projects in [[candidateOrdering]], each listed once. Sorted and deduplicated again after the
-  * cache read: older caches were not. A project listed twice takes two slots of `maxProjectsCount`.
+  * cache read: older caches were not.
   */
 def rankedScaladexProjects(scalaBinaryVersion: String)(using Scaladex): Seq[StarredProject] =
   cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
