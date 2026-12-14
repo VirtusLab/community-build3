@@ -4007,7 +4007,57 @@
     "revision":"v1.1.0",
     "version":"1.1.0",
     "targets":"com.anjunar%scala-ee-ui-cdi com.anjunar%scala-ee-ui-core com.anjunar%scala-ee-ui-forms com.anjunar%scala-ee-ui-javafx com.anjunar%scala-ee-ui-javafx-controls com.anjunar%scala-ee-ui-javafx-richtext com.anjunar%scala-ee-ui-javafx-terminal com.anjunar%scala-ee-ui-rest com.anjunar%scala-ee-ui-testkit",
-    "publishedScalaVersion":"3.9.0"
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          "scala-ee-ui-javafx":{
+            "tests":"compile-only"
+          },
+          "scala-ee-ui-javafx-controls":{
+            "tests":"compile-only"
+          },
+          "scala-ee-ui-javafx-terminal":{
+            "tests":"compile-only"
+          }
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "scalacOptions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "anjunar/scala-ee-validation":{
     "project":"anjunar/scala-ee-validation",
@@ -12888,8 +12938,8 @@
   "constructive-programming/eo":{
     "project":"constructive-programming/eo",
     "repoUrl":"https://github.com/constructive-programming/eo.git",
-    "revision":"v2.0.0",
-    "version":"2.0.0",
+    "revision":"v2.0.1",
+    "version":"2.0.1",
     "targets":"dev.constructive%eo dev.constructive%eo-avro dev.constructive%eo-chimney dev.constructive%eo-circe dev.constructive%eo-generics dev.constructive%eo-iron dev.constructive%eo-jsoniter dev.constructive%eo-kyo dev.constructive%eo-laws dev.constructive%eo-schemes dev.constructive%eo-schemes-laws dev.constructive%eo-spark dev.constructive%eo-zio",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -39254,8 +39304,8 @@
   "jetbrains/sbt-structure":{
     "project":"jetbrains/sbt-structure",
     "repoUrl":"https://github.com/jetbrains/sbt-structure.git",
-    "revision":"v2026.3.1",
-    "version":"2026.3.1",
+    "revision":"v2026.3.2-RC1",
+    "version":"2026.3.2-RC1",
     "targets":"org.jetbrains.scala%sbt-structure-core",
     "publishedScalaVersion":"3.7.4",
     "config":{
@@ -53627,10 +53677,10 @@
   "mrdimosthenis/scala-synapses":{
     "project":"mrdimosthenis/scala-synapses",
     "repoUrl":"https://github.com/mrdimosthenis/scala-synapses.git",
-    "revision":"v8.0.0",
-    "version":"8.0.0",
+    "revision":"v8.1.0",
+    "version":"8.1.0",
     "targets":"com.github.mrdimosthenis%synapses",
-    "publishedScalaVersion":"3.0.1",
+    "publishedScalaVersion":"3.3.9",
     "config":{
       "projects":{
         "exclude":[
@@ -53641,7 +53691,7 @@
         }
       },
       "java":{
-        "version":"17"
+        "version":"21"
       },
       "sbt":{
         "commands":[
@@ -53669,7 +53719,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val scala3Version = \"3.0.1\"",
+          "pattern":"val scala3Version = \"3.3.9\"",
           "replaceWith":"val scala3Version = \"<SCALA_VERSION>\""
         }
       ],
@@ -59358,8 +59408,8 @@
   "philwalk/uni":{
     "project":"philwalk/uni",
     "repoUrl":"https://github.com/philwalk/uni.git",
-    "revision":"v0.26.1",
-    "version":"0.26.1",
+    "revision":"v0.26.2",
+    "version":"0.26.2",
     "targets":"org.vastblue%uni",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -66478,8 +66528,8 @@
   "sageserpent-open/kineticmerge":{
     "project":"sageserpent-open/kineticmerge",
     "repoUrl":"https://github.com/sageserpent-open/kineticmerge.git",
-    "revision":"v1.26.1",
-    "version":"1.26.1",
+    "revision":"v1.26.2",
+    "version":"1.26.2",
     "targets":"com.sageserpent%kinetic-merge com.sageserpent%kinetic-merge-core com.sageserpent%kinetic-merge-tool",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -74778,8 +74828,8 @@
   "sendline-now/mongo4s":{
     "project":"sendline-now/mongo4s",
     "repoUrl":"https://github.com/sendline-now/mongo4s.git",
-    "revision":"v7.0.0",
-    "version":"7.0.0",
+    "revision":"v7.1.0",
+    "version":"7.1.0",
     "targets":"now.sendline%mongo4s-bson-calypso now.sendline%mongo4s-bson-cats-data now.sendline%mongo4s-bson-core now.sendline%mongo4s-bson-direct now.sendline%mongo4s-bson-medeia now.sendline%mongo4s-bson-zio now.sendline%mongo4s-cats now.sendline%mongo4s-core now.sendline%mongo4s-kyo now.sendline%mongo4s-rapid now.sendline%mongo4s-repositories now.sendline%mongo4s-testkit now.sendline%mongo4s-zio",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -76856,8 +76906,8 @@
   "sndnv/layers":{
     "project":"sndnv/layers",
     "repoUrl":"https://github.com/sndnv/layers.git",
-    "revision":"v1.7.1",
-    "version":"1.7.1",
+    "revision":"v1.7.2",
+    "version":"1.7.2",
     "targets":"io.github.sndnv%layers io.github.sndnv%layers-testing",
     "publishedScalaVersion":"3.3.9",
     "config":{
@@ -89324,8 +89374,8 @@
   "typelevel/vulcan":{
     "project":"typelevel/vulcan",
     "repoUrl":"https://github.com/typelevel/vulcan.git",
-    "revision":"v2.0.0-RC2",
-    "version":"2.0.0-RC2",
+    "revision":"v2.0.0-RC3",
+    "version":"2.0.0-RC3",
     "targets":"org.typelevel%vulcan org.typelevel%vulcan-docs org.typelevel%vulcan-enumeratum org.typelevel%vulcan-generic org.typelevel%vulcan-refined",
     "publishedScalaVersion":"3.3.9",
     "config":{
