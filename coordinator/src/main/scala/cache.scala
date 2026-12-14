@@ -70,6 +70,19 @@ given CacheDriver[String, Seq[StarredProject]] with
 
   def dest(v: String): Path = dataPath.resolve(v)
 
+/** Maven Central versions of one artifact (`groupId:artifactId`) of a project. */
+case class MavenSnapshot(artifact: String, versions: Set[String])
+
+given CacheDriver[Project, MavenSnapshot] with
+  def write(v: MavenSnapshot): String = (v.artifact +: v.versions.toSeq.sorted).mkString("\n")
+
+  def load(data: String, key: Project): MavenSnapshot =
+    val artifact +: versions = data.linesIterator.toSeq: @unchecked
+    MavenSnapshot(artifact, versions.toSet)
+
+  def dest(v: Project): Path =
+    dataPath.resolve("projectMavenVersions").resolve(v.organization + "_" + v.repository + ".txt")
+
 object DepOps:
   def write(d: Dep) = Seq(d.id.org, d.id.name, d.version).mkString("%")
   def load(l: String): Dep =

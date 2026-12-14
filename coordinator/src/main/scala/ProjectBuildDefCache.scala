@@ -137,9 +137,7 @@ object ProjectBuildDefCache:
       digest.update(0.toByte)
 
     update("project-config", discovery.projectConfigFingerprintBytes(project.show))
-    discovery.requireConfigBytes(project).foreach { case (label, bytes) =>
-      update(label, bytes)
-    }
+    discovery.requireConfigLabels(project).foreach(update(_, Array.emptyByteArray))
     update(
       "zio-discovery",
       ZioDependencyOverrideDiscovery.DiscoveryRulesVersion
