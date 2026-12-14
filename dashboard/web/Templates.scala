@@ -3,7 +3,7 @@ package dashboard.web
 import scalatags.Text.all.*
 import scalatags.Text.tags2.{title as titleTag, nav, section}
 import dashboard.core.*
-import dashboard.data.ProjectNote
+import dashboard.data.{CacheEntryInfo, ProjectNote}
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -567,7 +567,8 @@ object Templates:
       result: Option[ComparisonResult],
       params: CompareParams = CompareParams(None, None, None, None),
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
-      isLoggedIn: Boolean = false
+      isLoggedIn: Boolean = false,
+      cacheInfo: Option[CacheEntryInfo] = None
   ): String =
     val filteredVersions = filterCompareScalaVersions(scalaVersions, params)
 
@@ -586,7 +587,7 @@ object Templates:
         div(
           id := "comparison-results",
           result
-            .map(r => comparisonResultsContent(r, params, notesMap, isLoggedIn))
+            .map(r => comparisonResultsContent(r, params, notesMap, isLoggedIn, cacheInfo))
             .getOrElse(
               div(
                 cls := "text-center py-12 text-gray-500",
@@ -882,22 +883,89 @@ object Templates:
       span("Copy link")
     )
 
+  private val cacheTimeFormat =
+    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(java.time.ZoneOffset.UTC)
+
+  /** Human-readable duration, rounded to minutes: "<1 min", "12 min", "1 h 5 min" */
+  def formatCacheDuration(d: scala.concurrent.duration.FiniteDuration): String =
+    val minutes = d.toMinutes
+    if minutes < 1 then "<1 min"
+    else if minutes < 60 then s"$minutes min"
+    else
+      val rest = minutes % 60
+      if rest == 0 then s"${minutes / 60} h" else s"${minutes / 60} h $rest min"
+
+  /** Cache status line, e.g. "Computed 2026-12-13 14:02 UTC · 12 min ago · refreshes in 18 min" */
+  def cacheStatusText(info: CacheEntryInfo, now: java.time.Instant): String =
+    val computed = s"Computed ${cacheTimeFormat.format(info.createdAt)} · ${formatCacheDuration(info.age(now))} ago"
+    if info.isExpired(now) then s"$computed · expired"
+    else s"$computed · refreshes in ${formatCacheDuration(info.remaining(now))}"
+
+  /** Cache status and Refresh button for comparison results */
+  private def compareCacheStatus(
+      info: CacheEntryInfo,
+      params: CompareParams,
+      now: java.time.Instant
+  ): Frag =
+    val refreshVals = io.circe.Json
+      .obj(
+        List(
+          params.baseScalaVersion.map("baseScalaVersion" -> _),
+          params.baseBuildId.map("baseBuildId" -> _),
+          params.targetScalaVersion.map("targetScalaVersion" -> _),
+          params.targetBuildId.map("targetBuildId" -> _),
+          Some("filter" -> params.filter),
+          params.reason.map("reason" -> _),
+          Option.when(params.series != ScalaSeries.All)("series" -> params.series.toString),
+          Some("showSnapshots" -> params.showSnapshots.toString),
+          Some("showNightlies" -> params.showNightlies.toString)
+        ).flatten.map((k, v) => k -> io.circe.Json.fromString(v))*
+      )
+      .noSpaces
+    div(
+      id := "compare-cache-status",
+      cls := "flex items-center gap-2 text-xs text-gray-500",
+      span(
+        title := s"Results are cached in memory for ${formatCacheDuration(info.ttl)}. Refresh recomputes them from Elasticsearch.",
+        cacheStatusText(info, now)
+      ),
+      button(
+        tpe := "button",
+        cls := "flex items-center gap-1 px-2 py-1 text-xs text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors",
+        attr("hx-post") := path("/compare/refresh"),
+        attr("hx-vals") := refreshVals,
+        attr("hx-target") := "#comparison-results",
+        attr("hx-swap") := "innerHTML",
+        title := "Drop the cached comparison and recompute it",
+        raw(
+          """<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>"""
+        ),
+        span("Refresh")
+      )
+    )
+
   /** Comparison results content (without outer container) */
   def comparisonResultsContent(
       result: ComparisonResult,
       params: CompareParams,
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
-      isLoggedIn: Boolean = false
+      isLoggedIn: Boolean = false,
+      cacheInfo: Option[CacheEntryInfo] = None,
+      now: java.time.Instant = java.time.Instant.now()
   ): Frag =
     frag(
       // Hidden inputs to store comparison parameters for htmx requests
       comparisonParamsHidden(params),
 
-      // Header with Copy link button
+      // Header with cache status, Refresh and Copy link buttons
       div(
-        cls := "flex justify-between items-center mb-4",
+        cls := "flex flex-wrap justify-between items-center gap-2 mb-4",
         h3(cls := "text-lg font-semibold text-gray-700", "Comparison Results"),
-        shareCompareButton(params)
+        div(
+          cls := "flex flex-wrap items-center gap-3",
+          cacheInfo.map(compareCacheStatus(_, params, now)),
+          shareCompareButton(params)
+        )
       ),
 
       // Summary
@@ -947,11 +1015,12 @@ object Templates:
       result: ComparisonResult,
       params: CompareParams,
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
-      isLoggedIn: Boolean = false
+      isLoggedIn: Boolean = false,
+      cacheInfo: Option[CacheEntryInfo] = None
   ): Frag =
     div(
       id := "comparison-results",
-      comparisonResultsContent(result, params, notesMap, isLoggedIn)
+      comparisonResultsContent(result, params, notesMap, isLoggedIn, cacheInfo)
     )
 
   /** Comparison results table with pre-fetched notes (avoids N+1 HTTP requests) */
@@ -1464,9 +1533,11 @@ object Templates:
       result: ComparisonResult,
       params: CompareParams,
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
-      isLoggedIn: Boolean = false
+      isLoggedIn: Boolean = false,
+      cacheInfo: Option[CacheEntryInfo] = None,
+      now: java.time.Instant = java.time.Instant.now()
   ): String =
-    comparisonResultsContent(result, params, notesMap, isLoggedIn).render
+    comparisonResultsContent(result, params, notesMap, isLoggedIn, cacheInfo, now).render
 
   /** Stat card component */
   private def statCard(label: String, value: String, valueColor: String): Frag =
