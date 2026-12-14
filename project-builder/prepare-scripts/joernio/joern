@@ -162,6 +162,7 @@ val templateIdSuffix = templateScalaVersion.replaceAll("[^A-Za-z0-9]", "")
 
 val buildFile = repositoryDir / "build.sbt"
 var build = os.read(buildFile)
+build = build.replace("scalaVersion := scalaVersions.min", "scalaVersion := scalaLTSVersion") // string min picks 3.10.x over 3.3.x
 
 // Retarget only the template Scala version slot (quoted literals + project ids).
 build = build.replace(s""""$templateScalaVersion"""", s""""$scalaVersion"""")

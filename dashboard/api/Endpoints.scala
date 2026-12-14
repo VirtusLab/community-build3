@@ -188,7 +188,16 @@ object Endpoints:
       .in("cache" / "clear")
       .out(jsonBody[ClearAllResult])
       .errorOut(stringBody)
-      .description("Clear all caches (requires authentication)")
+      .description("Clear all caches (requires admin authentication)")
+
+  val clearSingleCache: PublicEndpoint[String, String, String, Any] =
+    adminEndpoint.post
+      .in("cache" / "clear" / path[String]("cacheName"))
+      .out(stringBody)
+      .errorOut(stringBody)
+      .description(
+        "Clear a single cache: comparisons, history, builds, logs, projects or failureStreaks (requires admin authentication)"
+      )
 
   // All endpoints for documentation
   val all: List[AnyEndpoint] = List(
@@ -206,7 +215,8 @@ object Endpoints:
     latestBuilds,
     listProjects,
     cacheStats,
-    clearCache
+    clearCache,
+    clearSingleCache
   )
 
 /** Request to compare two builds */

@@ -1,4 +1,5 @@
 import scala.concurrent.*
+import scala.math.Ordering.Implicits.*
 import java.nio.file.Files
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit.SECONDS
@@ -9,6 +10,14 @@ import Scaladex.ProjectArtifact
 
 def loadProjects(scalaBinaryVersion: String)(using scaladex: Scaladex): Seq[StarredProject] =
   scaladex.starredProjects(scalaBinaryVersion)
+
+/** Scaladex projects in [[candidateOrdering]], each listed once. Sorted and deduplicated again after the
+  * cache read: older caches were not.
+  */
+def rankedScaladexProjects(scalaBinaryVersion: String)(using Scaladex): Seq[StarredProject] =
+  cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
+    .distinctBy(_.coordinates)
+    .sorted(using candidateOrdering)
 
 case class ModuleInVersion(version: String, modules: Seq[String], groupIds: Map[String, String] = Map.empty)
 enum CandidateProject:
@@ -161,15 +170,87 @@ private def modulesAfterScaladexGaveUp(project: Project, err: Scaladex.GaveUp)(u
 private def hasGroupIds(pm: ProjectModules): Boolean =
   pm.mvs.forall(mv => mv.modules.forall(mv.groupIds.contains))
 
-/** Cached project modules with a cheap Scaladex version check before skipping the full load. */
+/** A cached entry is trusted without asking Scaladex for at most this long (spread per project, so entries
+  * written by one run do not all expire in the same later run). Catches what the Maven check cannot see:
+  * modules added to an already cached version, releases that skip the checked module.
+  */
+private val MaxUncheckedAgeDays = 14
+
+private def uncheckedAgeLimitDays(project: Project): Int =
+  MaxUncheckedAgeDays + Math.floorMod(project.coordinates.hashCode, MaxUncheckedAgeDays)
+
+private def newestRelease(pm: ProjectModules): Option[ModuleInVersion] =
+  pm.mvs.maxByOption(mv => versionSortKey(mv.version))
+
+/** Current Maven Central versions of the project's first module in its newest cached release. */
+private def currentMavenSnapshot(pm: ProjectModules): Option[MavenSnapshot] =
+  newestRelease(pm)
+    .flatMap(mv => mv.modules.iterator.flatMap(m => mv.groupIds.get(m).map(m -> _)).nextOption())
+    .flatMap { (module, groupId) =>
+      val artifactId = Maven.scalaArtifactId(module, "3")
+      Maven.publishedVersions(groupId, artifactId).map(MavenSnapshot(s"$groupId:$artifactId", _))
+    }
+
+/** True when Maven Central lists the same versions as when Scaladex last confirmed the cached entry
+  * (snapshot in `data/projectMavenVersions`), and none newer than the newest cached one.
+  *
+  * Scaladex sustains about one call per 1.5s, so asking it about each of ~2k projects costs ~1h even
+  * when nothing changed (in the 2026-12-07 run 96% of cached entries were still valid). Maven Central
+  * has no such limit. Compared with a snapshot, not with the cached versions: Scaladex misses some
+  * published versions (e.g. shapeless 3.0.4+), those projects would never match. A newer Maven release
+  * missing from Scaladex is usually indexing lag, so it keeps the project on the Scaladex path.
+  */
+private def unchangedOnMavenCentral(cached: ProjectModules, current: Option[MavenSnapshot])(using
+    driver: CacheDriver[Project, MavenSnapshot]
+): Boolean =
+  val path = driver.dest(cached.project)
+  def ageDays = java.time.Duration.between(Files.getLastModifiedTime(path).toInstant, java.time.Instant.now()).toDays
+  val newestCached = newestRelease(cached).map(mv => versionSortKey(mv.version))
+  Files.exists(path) && ageDays < uncheckedAgeLimitDays(cached.project) && current.exists { snapshot =>
+    snapshot == driver.load(Files.readString(path), cached.project) &&
+    !snapshot.versions.exists(v => newestCached.forall(versionSortKey(v) > _))
+  }
+
+/** Cached project modules with a cheap version check (Maven Central, then Scaladex) before skipping the full load. */
 def loadProjectModulesWithVersionCheck(releaseCutOffDate: Option[LocalDate] = None)(
     project: Project
 )(using scaladex: Scaladex, driver: CacheDriver[Project, ProjectModules]): AsyncResponse[ProjectModules] =
+  if releaseCutOffDate.isDefined then
+    Future(readCachedProjectModules(project)).flatMap(loadProjectModulesFromScaladex(releaseCutOffDate, project, _, None))
+  else
+    Future {
+      val cached = readCachedProjectModules(project)
+      (cached, cached.filter(_.mvs.nonEmpty).flatMap(currentMavenSnapshot))
+    }.flatMap {
+      case (Some(cached), current) if unchangedOnMavenCentral(cached, current) =>
+        CoordinatorProgress.scaladexAvoided()
+        Future.successful(cached)
+      case (cached, current) => loadProjectModulesFromScaladex(releaseCutOffDate, project, cached, current)
+    }
+
+private def writeMavenSnapshot(project: Project, snapshot: Option[MavenSnapshot])(using
+    driver: CacheDriver[Project, MavenSnapshot]
+): Unit =
+  val path = driver.dest(project)
+  snapshot match
+    case Some(snapshot) =>
+      Files.createDirectories(path.getParent)
+      Files.writeString(path, driver.write(snapshot))
+    case None => Files.deleteIfExists(path)
+
+/** @param fetched Maven snapshot of `cached`, reused for the new snapshot when the checked artifact did not change */
+private def loadProjectModulesFromScaladex(
+    releaseCutOffDate: Option[LocalDate],
+    project: Project,
+    cached: Option[ProjectModules],
+    fetched: Option[MavenSnapshot]
+)(using scaladex: Scaladex, driver: CacheDriver[Project, ProjectModules]): AsyncResponse[ProjectModules] =
+  CoordinatorProgress.scaladexChecked()
   scaladex
     .artifacts(project)
     .flatMap { artifacts =>
       val freshVersions = testableArtifactVersions(artifacts)
-      readCachedProjectModules(project) match
+      cached match
         case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions && hasGroupIds(cached) =>
           Future.successful(cached)
         case Some(cached) if cached.mvs.map(_.version).toSet == freshVersions =>
@@ -186,6 +267,12 @@ def loadProjectModulesWithVersionCheck(releaseCutOffDate: Option[LocalDate] = No
           )
         case None =>
           refreshProjectModules(releaseCutOffDate, project, artifacts, "no cache")
+    }
+    .map { pm =>
+      if releaseCutOffDate.isEmpty then
+        val sameArtifact = cached.flatMap(newestRelease) == newestRelease(pm)
+        writeMavenSnapshot(project, fetched.filter(_ => sameArtifact).orElse(currentMavenSnapshot(pm)))
+      pm
     }
     .recover { case err: Scaladex.GaveUp =>
       modulesAfterScaladexGaveUp(project, err)
@@ -348,31 +435,18 @@ def loadDepenenecyGraph(
           CandidateProject.BuildSelected(filtered.project, filtered.mvs)
         }
 
-  val required = LazyList
-    .from(requiredProjects)
-    .map(loadProject)
-
-  val customProjectsStream = customProjects.to(LazyList).map(loadProject)
-
   // Projects that would take a slot of `maxProjectsCount` and then not be in the build plan:
   // already loaded as required or custom projects, or the compiler itself.
   val notFromScaladex =
     (requiredProjects ++ customProjects :+ DottyProject).map(_.coordinates).toSet
-  val optionalStream =
-    customProjectsStream #:::
-      cachedSingle("projects.csv")(loadProjects(scalaBinaryVersion))
-        .takeWhile(_.stars >= minStarsCount)
-        .filterNot(p => notFromScaladex(p.coordinates))
-        .to(LazyList)
-        .map(loadProject)
-  def optional(from: Int, limit: Option[Int]) =
-    limit.foldLeft(optionalStream.drop(from))(_.take(_))
+  val candidates = rankedScaladexProjects(scalaBinaryVersion)
+    .takeWhile(_.stars >= minStarsCount)
+    .filterNot(p => notFromScaladex(p.coordinates))
+    .toIndexedSeq
 
   val projectLoadParallelism = 8
-  def load(
-      candidates: LazyList[() => AsyncResponse[CandidateProject]]
-  ): Future[Seq[Option[LoadedProject]]] =
-    traverseBounded(candidates.iterator, projectLoadParallelism) { (start, projectIndex) =>
+  def load(projects: Seq[Project]): Future[Seq[Option[LoadedProject]]] =
+    traverseBounded(projects.iterator.map(loadProject), projectLoadParallelism) { (start, projectIndex) =>
       start().flatMap { project =>
         val name = s"${project.project.organization}/${project.project.repository}"
         project match
@@ -396,32 +470,12 @@ def loadDepenenecyGraph(
       }
     }
 
-  load(
-    required #::: optional(
-      from = 0,
-      limit = maxProjectsCount
-        .map(_ - requiredProjects.length - customProjects.length)
-        .map(_ max 0)
-    )
-  ).flatMap { loaded =>
-    val available = loaded.flatten
-    def skip = Future.successful(available)
-    maxProjectsCount.fold(skip) { limit =>
-      val remainingSlots = limit - available.size
-      if remainingSlots <= 0 then skip
-      else {
-        val continueFrom = loaded.size - required.size
-        // Load '10 < 1/2n < 50' more projects then number of remaining slots to filter out possibly empty entries
-        val toLoad =
-          remainingSlots + (remainingSlots * 0.5).toInt.max(10).min(50)
-        println(
-          s"Filling remaining ${remainingSlots} slots, trying to load $toLoad next projects"
-        )
-        load(optional(from = continueFrom, limit = Some(toLoad)))
-          .map(available ++ _.flatten.take(remainingSlots))
-      }
-    }
-  }.map(DependencyGraph(scalaBinaryVersion, _))
+  for
+    fixed <- load(requiredProjects ++ customProjects).map(_.flatten)
+    selected <- maxProjectsCount match
+      case None        => load(candidates).map(_.flatten)
+      case Some(limit) => selectCandidates(candidates, limit - fixed.size, load)
+  yield DependencyGraph(scalaBinaryVersion, fixed ++ selected)
 
 def projectModulesFilter(
     filterPatterns: Seq[util.matching.Regex]

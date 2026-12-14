@@ -33,10 +33,33 @@ object Scaladex:
   private case class SearchHit(
       organization: String,
       repository: String,
-      stars: Option[Int] = None
+      stars: Option[Int] = None,
+      dependents: Option[Int] = None
   ) derives Reader
   private case class SearchPagination(current: Int, pageCount: Int, totalSize: Long) derives Reader
   private case class SearchPage(pagination: SearchPagination, items: Seq[SearchHit]) derives Reader
+
+  /** Listings fetched before giving up on a complete one. */
+  private val MaxListingPasses = 4
+
+  /** Fetches the project listing until it holds as many distinct projects as Scaladex reports.
+    * Scaladex sorts by stars only and reorders ties between page requests, so one listing can repeat
+    * some projects and skip as many others: one from 2026-12-14 had 2740 hits but 2677 distinct projects.
+    * Later listings win on stars and dependents.
+    */
+  def completeListing(fetchListing: () => (Long, Seq[StarredProject])): Seq[StarredProject] =
+    @scala.annotation.tailrec
+    def loop(pass: Int, seen: Map[String, StarredProject]): Seq[StarredProject] =
+      val (totalSize, hits) = fetchListing()
+      val merged = seen ++ hits.map(p => p.coordinates -> p)
+      if merged.size >= totalSize then merged.values.toSeq
+      else
+        val detail =
+          s"pass $pass/$MaxListingPasses listed ${hits.size} hits, ${merged.size} distinct projects so far, Scaladex reports $totalSize"
+        if pass >= MaxListingPasses then throw Unavailable(s"Incomplete Scaladex project listing: $detail")
+        Console.err.println(s"[scaladex] Inconsistent project listing ($detail), fetching it again")
+        loop(pass + 1, merged)
+    loop(1, Map.empty)
 
 class Scaladex:
   import Scaladex.*
@@ -52,8 +75,10 @@ class Scaladex:
     */
   private val SearchPageDelayMs = 500
 
-  /** Floor between successful calls. A cold run lists ~2k projects; faster than this trips Cloudflare 429s. */
-  private val MinGapMs = 350
+  /** Floor between successful calls. Cloudflare sustains about one call per 1.5s: at a lower gap the
+    * 2026-12-07 plan run got a 429 every ~60 calls, and starting at 350ms tripped six 429s in a row.
+    */
+  private val MinGapMs = 1500
   private val MaxGapMs = 15_000
   private val MaxAttempts = 4
   private val CircuitAfter = 8
@@ -96,9 +121,12 @@ class Scaladex:
           Fetch.Transport(err)
     }
 
+  /** Geometric decay: ~20 calls from the 15s ceiling back to the floor. The old linear 25ms per call
+    * needed ~590 calls, which kept the gap above 3s for the first 76 minutes of the plan run.
+    */
   private def recordSuccess(): Unit =
     consecutiveFailures.set(0)
-    val decayed = math.max(MinGapMs, gapMs.get() - 25)
+    val decayed = math.max(MinGapMs, gapMs.get() * 7 / 8)
     gapMs.set(decayed)
     nextRequestAtMs.set(System.currentTimeMillis() + decayed)
 
@@ -145,25 +173,27 @@ class Scaladex:
   private inline def get[T: Reader](uri: Uri): AsyncResponse[T] =
     Future(getSync[T](uri))
 
-  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), most-starred first. */
+  /** JVM projects for a Scaladex language filter (`3`, `2.13`, …), each listed once, in [[candidateOrdering]]. */
   def starredProjects(scalaBinaryVersion: String): Seq[StarredProject] =
     def page(pageNumber: Int): SearchPage =
       getSync[SearchPage](
         uri"$ScaladexUrl/api/v1/search?q=*&language=$scalaBinaryVersion&platform=jvm&sort=stars&page=$pageNumber&size=$SearchPageSize"
       )
 
-    val first = page(1)
-    val rest =
-      if first.pagination.pageCount <= 1 then Seq.empty
-      else
-        (2 to first.pagination.pageCount).map { pageNumber =>
-          MILLISECONDS.sleep(SearchPageDelayMs)
-          page(pageNumber)
-        }
-    (first +: rest)
-      .flatMap(_.items)
-      .map(hit => StarredProject(hit.organization, hit.repository)(hit.stars.getOrElse(-1)))
-      .sortBy(-_.stars)
+    def listing(): (Long, Seq[StarredProject]) =
+      val first = page(1)
+      val rest = (2 to first.pagination.pageCount).map { pageNumber =>
+        MILLISECONDS.sleep(SearchPageDelayMs)
+        page(pageNumber)
+      }
+      val hits = (first +: rest)
+        .flatMap(_.items)
+        .map(hit =>
+          StarredProject(hit.organization, hit.repository)(hit.stars.getOrElse(-1), hit.dependents.getOrElse(0))
+        )
+      (first.pagination.totalSize, hits)
+
+    completeListing(listing).sorted(using candidateOrdering)
 
   def projects: AsyncResponse[Seq[Project]] = {
     case class ProjectEntry(organization: String, repository: String) derives Reader

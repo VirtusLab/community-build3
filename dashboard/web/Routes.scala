@@ -16,6 +16,7 @@ import dashboard.auth.GitHubOAuth
 import dashboard.core.*
 import dashboard.data.{
   BuildsCache,
+  CacheEntryInfo,
   CacheManager,
   ComparisonCache,
   FailureStreaksCache,
@@ -84,6 +85,15 @@ object Routes:
       series = parseSeries(params.get("series").getOrElse("")),
       showSnapshots = showSnapshots,
       showNightlies = showNightlies
+    )
+
+  /** The actual target buildId of a comparison (from the diffs when the request only named a Scala version) */
+  private def actualTargetBuildId(result: ComparisonResult): Option[String] =
+    result.targetBuildId.orElse(
+      result.newFailures.headOption
+        .map(_.buildId)
+        .orElse(result.newFixes.headOption.map(_.buildId))
+        .orElse(result.stillFailing.headOption.map(_.buildId))
     )
 
   private def withComparePushUrl(response: Response[IO], params: Templates.CompareParams): Response[IO] =
@@ -223,7 +233,7 @@ object Routes:
     import org.http4s.circe.CirceEntityDecoder.*
 
     GitHubOAuth.authRequired(jwtSecret) { user =>
-      HttpRoutes.of[IO] {
+      {
         // Add note - requires authentication
         case req @ POST -> Root / "api" / "v1" / "projects" / name / "notes" =>
           for
@@ -265,7 +275,7 @@ object Routes:
     import io.circe.generic.auto.*
 
     GitHubOAuth.adminRequired(jwtSecret) { user =>
-      HttpRoutes.of[IO] {
+      {
         // Clear all caches - requires admin authentication
         case POST -> Root / "admin" / "cache" / "clear" =>
           for
@@ -276,6 +286,20 @@ object Routes:
             )
             response <- Ok(result.asJson.noSpaces, `Content-Type`(MediaType.application.json))
           yield response
+
+        // Clear a single cache by name - requires admin authentication
+        case POST -> Root / "admin" / "cache" / "clear" / cacheName =>
+          cacheManager
+            .clear(cacheName)
+            .flatMap:
+              case Some(cleared) =>
+                log.info(s"Admin ${user.login}: Cleared $cleared entries from cache '$cacheName'") *>
+                  Ok(
+                    io.circe.Json.obj("cache" -> cacheName.asJson, "cleared" -> cleared.asJson).noSpaces,
+                    `Content-Type`(MediaType.application.json)
+                  )
+              case None =>
+                NotFound(s"Unknown cache '$cacheName', expected one of: ${CacheManager.Names.mkString(", ")}")
 
         // Get cache statistics - requires admin authentication
         case GET -> Root / "admin" / "cache" / "stats" =>
@@ -302,25 +326,38 @@ object Routes:
       jwtSecret: String
   ): HttpRoutes[IO] =
 
-    def getCachedComparison(request: CompareRequest): IO[Either[String, ComparisonResult]] =
-      val cacheKey = ComparisonCache.Key.fromParams(
+    def comparisonCacheKey(request: CompareRequest): ComparisonCache.Key =
+      ComparisonCache.Key.fromParams(
         request.baseScalaVersion,
         request.baseBuildId,
         request.targetScalaVersion,
         request.targetBuildId
       )
+
+    def computeComparison(request: CompareRequest): IO[ComparisonResult] =
+      comparisonApi.compare(request).flatMap {
+        case Right(result) => IO.pure(result)
+        case Left(err)     => IO.raiseError(RuntimeException(err))
+      }
+
+    /** Comparison result with cache metadata (None when the request is not cacheable) */
+    def getCachedComparisonWithMeta(
+        request: CompareRequest,
+        refresh: Boolean = false
+    ): IO[Either[String, (ComparisonResult, Option[CacheEntryInfo])]] =
+      val cacheKey = comparisonCacheKey(request)
       if cacheKey.isValid then
-        comparisonCache
-          .getOrCompute(
-            cacheKey,
-            comparisonApi.compare(request).flatMap {
-              case Right(result) => IO.pure(result)
-              case Left(err)     => IO.raiseError(RuntimeException(err))
-            }
-          )
-          .map(Right(_))
+        val compute = computeComparison(request)
+        val cached =
+          if refresh then comparisonCache.refresh(cacheKey, compute)
+          else comparisonCache.getOrComputeWithMeta(cacheKey, compute)
+        cached
+          .map(c => Right((c.value, Some(c.info))))
           .handleError(e => Left(e.getMessage))
-      else comparisonApi.compare(request)
+      else comparisonApi.compare(request).map(_.map(r => (r, None)))
+
+    def getCachedComparison(request: CompareRequest): IO[Either[String, ComparisonResult]] =
+      getCachedComparisonWithMeta(request).map(_.map(_._1))
 
     def getCachedHistory(projectName: String): IO[Either[String, ProjectHistory]] =
       ProjectName(projectName) match
@@ -389,6 +426,36 @@ object Routes:
                   case None       => None
             .map(_.flatten.toMap)
         )
+
+    def compareResultsResponse(
+        req: Request[IO],
+        refresh: Boolean,
+        params: Map[String, String] = Map.empty
+    ): IO[Response[IO]] =
+      val allParams = if params.isEmpty then req.params else params
+      val request = CompareRequest(
+        baseScalaVersion = allParams.get("baseScalaVersion").filter(_.nonEmpty),
+        baseBuildId = allParams.get("baseBuildId").filter(_.nonEmpty),
+        targetScalaVersion = allParams.get("targetScalaVersion").filter(_.nonEmpty),
+        targetBuildId = allParams.get("targetBuildId").filter(_.nonEmpty)
+      )
+      val compareParams = parseCompareParams(allParams)
+      val isLoggedIn = GitHubOAuth.extractUser(jwtSecret, req).isDefined
+      val canTriage = GitHubOAuth.extractUser(jwtSecret, req).exists(_.isAdmin)
+      for
+        result <- getCachedComparisonWithMeta(request, refresh)
+        // Batch fetch notes for the target buildId
+        notesMap <- result.toOption.flatMap((r, _) => actualTargetBuildId(r)) match
+          case Some(buildId) => notesApi.getAllNotesByBuildId(buildId)
+          case None          => IO.pure(Map.empty[String, List[ProjectNote]])
+        response <- result match
+          case Right((r, cacheInfo)) =>
+            Ok(
+              Templates.comparisonResultsPartial(r, compareParams, notesMap, isLoggedIn, canTriage, cacheInfo),
+              `Content-Type`(MediaType.text.html)
+            ).map(withComparePushUrl(_, compareParams))
+          case Left(err) => BadRequest(err)
+      yield response
 
     HttpRoutes.of[IO] {
       // Home page - build results with version selector
@@ -505,24 +572,19 @@ object Routes:
         val isLoggedIn = GitHubOAuth.extractUser(jwtSecret, req).isDefined
         val canTriage = GitHubOAuth.extractUser(jwtSecret, req).exists(_.isAdmin)
 
-        // Helper to get the actual buildId from comparison result (from diffs, not request params)
-        def getActualBuildId(result: ComparisonResult): Option[String] =
-          result.targetBuildId.orElse(
-            result.newFailures.headOption.map(_.buildId)
-              .orElse(result.newFixes.headOption.map(_.buildId))
-              .orElse(result.stillFailing.headOption.map(_.buildId))
-          )
 
         for
           versions <- esClient.listScalaVersions()
           baseBuildIds <- esClient.listBuildIds(request.baseScalaVersion)
           targetBuildIds <- esClient.listBuildIds(request.targetScalaVersion)
-          resultOpt <-
+          cachedOpt <-
             if hasComparison
-            then getCachedComparison(request).map(_.toOption)
+            then getCachedComparisonWithMeta(request).map(_.toOption)
             else IO.pure(None)
+          resultOpt = cachedOpt.map(_._1)
+          cacheInfo = cachedOpt.flatMap(_._2)
           // Batch fetch notes for the target buildId (avoids N+1 requests)
-          notesMap <- resultOpt.flatMap(getActualBuildId) match
+          notesMap <- resultOpt.flatMap(actualTargetBuildId) match
             case Some(buildId) => notesApi.getAllNotesByBuildId(buildId)
             case None          => IO.pure(Map.empty[String, List[ProjectNote]])
           response <-
@@ -530,13 +592,25 @@ object Routes:
               // htmx request - return partial only
               resultOpt match
                 case Some(result) =>
-                  Ok(Templates.comparisonResultsPartial(result, compareParams, notesMap, isLoggedIn, canTriage), `Content-Type`(MediaType.text.html))
-                    .map(withComparePushUrl(_, compareParams))
+                  Ok(
+                    Templates.comparisonResultsPartial(result, compareParams, notesMap, isLoggedIn, canTriage, cacheInfo),
+                    `Content-Type`(MediaType.text.html)
+                  ).map(withComparePushUrl(_, compareParams))
                 case None => Ok("No comparison results", `Content-Type`(MediaType.text.html))
             else
               // Full page request
               Ok(
-                Templates.comparePage(versions, baseBuildIds, targetBuildIds, resultOpt, compareParams, notesMap, isLoggedIn, canTriage),
+                Templates.comparePage(
+                  versions,
+                  baseBuildIds,
+                  targetBuildIds,
+                  resultOpt,
+                  compareParams,
+                  notesMap,
+                  isLoggedIn,
+                  canTriage,
+                  cacheInfo
+                ),
                 `Content-Type`(MediaType.text.html)
               )
         yield response
@@ -567,18 +641,11 @@ object Routes:
         val compareParams = parseCompareParams(params)
         val isLoggedIn = GitHubOAuth.extractUser(jwtSecret, req).isDefined
 
-        // Helper to get the actual buildId from comparison result
-        def getActualBuildId(result: ComparisonResult): Option[String] =
-          result.targetBuildId.orElse(
-            result.newFailures.headOption.map(_.buildId)
-              .orElse(result.newFixes.headOption.map(_.buildId))
-              .orElse(result.stillFailing.headOption.map(_.buildId))
-          )
 
         for
           result <- getCachedComparison(request)
           // Batch fetch notes for the target buildId
-          notesMap <- result.toOption.flatMap(getActualBuildId) match
+          notesMap <- result.toOption.flatMap(actualTargetBuildId) match
             case Some(buildId) => notesApi.getAllNotesByBuildId(buildId)
             case None          => IO.pure(Map.empty[String, List[ProjectNote]])
           response <- result match
@@ -592,39 +659,15 @@ object Routes:
 
       // Compare results partial (for htmx - full results including filters)
       case req @ GET -> Root / "compare" / "results" =>
-        val params = req.params
-        val request = CompareRequest(
-          baseScalaVersion = params.get("baseScalaVersion").filter(_.nonEmpty),
-          baseBuildId = params.get("baseBuildId").filter(_.nonEmpty),
-          targetScalaVersion = params.get("targetScalaVersion").filter(_.nonEmpty),
-          targetBuildId = params.get("targetBuildId").filter(_.nonEmpty)
-        )
+        compareResultsResponse(req, refresh = false)
 
-        val compareParams = parseCompareParams(params)
-
-        val isLoggedIn = GitHubOAuth.extractUser(jwtSecret, req).isDefined
-        val canTriage = GitHubOAuth.extractUser(jwtSecret, req).exists(_.isAdmin)
-
-        // Helper to get the actual buildId from comparison result
-        def getActualBuildId(result: ComparisonResult): Option[String] =
-          result.targetBuildId.orElse(
-            result.newFailures.headOption.map(_.buildId)
-              .orElse(result.newFixes.headOption.map(_.buildId))
-              .orElse(result.stillFailing.headOption.map(_.buildId))
-          )
-
-        for
-          result <- getCachedComparison(request)
-          // Batch fetch notes for the target buildId
-          notesMap <- result.toOption.flatMap(getActualBuildId) match
-            case Some(buildId) => notesApi.getAllNotesByBuildId(buildId)
-            case None          => IO.pure(Map.empty[String, List[ProjectNote]])
-          response <- result match
-            case Right(r) =>
-              Ok(Templates.comparisonResultsPartial(r, compareParams, notesMap, isLoggedIn, canTriage), `Content-Type`(MediaType.text.html))
-                .map(withComparePushUrl(_, compareParams))
-            case Left(err) => BadRequest(err)
-        yield response
+      // Recompute the comparison for these parameters, replacing its cache entry, and return the results partial.
+      // Deliberately unauthenticated: it only recomputes a single key (anyone can already force a computation by
+      // requesting a new key), and entries younger than ComparisonCache.RefreshMinAge are served as they are.
+      case req @ POST -> Root / "compare" / "refresh" =>
+        req.as[UrlForm].flatMap: form =>
+          val params = form.values.view.mapValues(_.headOption.getOrElse("")).toMap ++ req.params
+          compareResultsResponse(req, refresh = true, params)
 
       // Projects list page - loads all projects at once
       case GET -> Root / "projects" =>

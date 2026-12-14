@@ -17,44 +17,83 @@ import dashboard.core.{
   ProjectsList
 }
 
+/** Metadata of a cached entry: when it was computed and how long it stays valid */
+final case class CacheEntryInfo(
+    createdAt: Instant,
+    ttl: FiniteDuration
+):
+  def expiresAt: Instant = createdAt.plusMillis(ttl.toMillis)
+  def isExpired(now: Instant): Boolean = now.isAfter(expiresAt)
+  def age(now: Instant): FiniteDuration =
+    math.max(0L, now.toEpochMilli - createdAt.toEpochMilli).millis
+  def remaining(now: Instant): FiniteDuration =
+    math.max(0L, expiresAt.toEpochMilli - now.toEpochMilli).millis
+
+/** A value together with its cache metadata */
+final case class Cached[V](value: V, info: CacheEntryInfo)
+
 /** Generic in-memory cache with TTL */
 class InMemoryCache[K, V](
     defaultTtl: FiniteDuration,
-    maxSize: Int
+    maxSize: Int,
+    now: () => Instant = () => Instant.now()
 ):
-  private case class CacheEntry(
-      result: V,
-      createdAt: Instant,
-      ttl: FiniteDuration
-  ):
-    def isExpired(now: Instant): Boolean =
-      now.isAfter(createdAt.plusMillis(ttl.toMillis))
+  private case class CacheEntry(result: V, info: CacheEntryInfo):
+    def isExpired(at: Instant): Boolean = info.isExpired(at)
 
   private val cache = new ConcurrentHashMap[K, CacheEntry]()
 
   def getOrCompute(key: K, compute: IO[V]): IO[V] =
-    get(key).flatMap:
-      case Some(result) => IO.pure(result)
-      case None         =>
-        compute.flatTap(result => put(key, result))
+    getOrComputeWithMeta(key, compute).map(_.value)
 
-  def get(key: K): IO[Option[V]] =
+  /** Like [[getOrCompute]], but also returns when the value was computed and when it expires */
+  def getOrComputeWithMeta(key: K, compute: IO[V]): IO[Cached[V]] =
+    getWithMeta(key).flatMap:
+      case Some(cached) => IO.pure(cached)
+      case None         => compute.flatMap(result => putWithMeta(key, result))
+
+  def get(key: K): IO[Option[V]] = getWithMeta(key).map(_.map(_.value))
+
+  def getWithMeta(key: K): IO[Option[Cached[V]]] =
     IO.delay:
-      val now = Instant.now()
+      val at = now()
       Option(cache.get(key)).flatMap: entry =>
-        if entry.isExpired(now) then
-          cache.remove(key)
+        if entry.isExpired(at) then
+          cache.remove(key, entry)
           None
-        else Some(entry.result)
+        else Some(Cached(entry.result, entry.info))
 
-  def put(key: K, result: V): IO[Unit] =
+  def put(key: K, result: V): IO[Unit] = putWithMeta(key, result).void
+
+  private def putWithMeta(key: K, result: V): IO[Cached[V]] =
     IO.delay:
       // Evict old entries if cache is too large
       if cache.size() >= maxSize then evictOldest()
 
-      val entry = CacheEntry(result, Instant.now(), defaultTtl)
+      val entry = CacheEntry(result, CacheEntryInfo(now(), defaultTtl))
       cache.put(key, entry)
-      ()
+      Cached(entry.result, entry.info)
+
+  /** Drop a single entry. Returns true if an entry was present. */
+  def invalidate(key: K): IO[Boolean] =
+    IO.delay(cache.remove(key) != null)
+
+  /** Drop all entries whose key matches the predicate. Returns the number of removed entries. */
+  def invalidateWhere(p: K => Boolean): IO[Int] =
+    IO.delay:
+      val keys = cache.keySet().asScala.filter(p).toList
+      keys.count(k => cache.remove(k) != null)
+
+  /** Recompute the value for a key and replace the cached entry.
+    *
+    * The old entry stays in place until the new value is computed, so a failing computation keeps serving the previous
+    * result. If the current entry is younger than `minAge` it is returned as is, to avoid repeated recomputation of
+    * the same key.
+    */
+  def refresh(key: K, compute: IO[V], minAge: FiniteDuration = Duration.Zero): IO[Cached[V]] =
+    getWithMeta(key).flatMap:
+      case Some(cached) if cached.info.age(now()) < minAge => IO.pure(cached)
+      case _                                                => compute.flatMap(result => putWithMeta(key, result))
 
   /** Clear all entries from the cache */
   def clear(): IO[Int] =
@@ -66,9 +105,9 @@ class InMemoryCache[K, V](
   /** Get current cache statistics */
   def stats: IO[CacheStats] =
     IO.delay:
-      val now = Instant.now()
+      val at = now()
       val entries = cache.entrySet().asScala.toList
-      val expired = entries.count(_.getValue.isExpired(now))
+      val expired = entries.count(_.getValue.isExpired(at))
       CacheStats(
         size = entries.size,
         expiredCount = expired,
@@ -76,9 +115,9 @@ class InMemoryCache[K, V](
       )
 
   private def evictOldest(): Unit =
-    val now = Instant.now()
+    val at = now()
     // First, remove expired entries
-    cache.entrySet().removeIf(e => e.getValue.isExpired(now))
+    cache.entrySet().removeIf(e => e.getValue.isExpired(at))
 
     // If still too large, remove oldest entries
     if cache.size() >= maxSize then
@@ -86,7 +125,7 @@ class InMemoryCache[K, V](
         .entrySet()
         .asScala
         .toList
-        .sortBy(_.getValue.createdAt)
+        .sortBy(_.getValue.info.createdAt)
         .take(maxSize / 4)
       toRemove.foreach(e => cache.remove(e.getKey))
 
@@ -102,6 +141,22 @@ trait ComparisonCache:
   /** Get cached result or compute it */
   def getOrCompute(key: ComparisonCache.Key, compute: IO[ComparisonResult]): IO[ComparisonResult]
 
+  /** Get cached result or compute it, together with the cache entry metadata */
+  def getOrComputeWithMeta(
+      key: ComparisonCache.Key,
+      compute: IO[ComparisonResult]
+  ): IO[Cached[ComparisonResult]]
+
+  /** Recompute the result for a key and replace the cached entry (see [[InMemoryCache.refresh]]) */
+  def refresh(
+      key: ComparisonCache.Key,
+      compute: IO[ComparisonResult],
+      minAge: FiniteDuration = ComparisonCache.RefreshMinAge
+  ): IO[Cached[ComparisonResult]]
+
+  /** Drop a single cached entry */
+  def invalidate(key: ComparisonCache.Key): IO[Boolean]
+
   /** Get cached result if available */
   def get(key: ComparisonCache.Key): IO[Option[ComparisonResult]]
 
@@ -115,6 +170,9 @@ trait ComparisonCache:
   def stats: IO[CacheStats]
 
 object ComparisonCache:
+  /** Entries younger than this are not recomputed on refresh (protects Elasticsearch from refresh spam) */
+  val RefreshMinAge: FiniteDuration = 30.seconds
+
   /** Cache key based on comparison parameters */
   final case class Key(
       baseScalaVersion: Option[String],
@@ -135,12 +193,25 @@ object ComparisonCache:
     ): Key = Key(baseScalaVersion, baseBuildId, targetScalaVersion, targetBuildId)
 
   /** Create an in-memory cache with TTL */
-  def inMemory(ttl: FiniteDuration = 30.minutes, maxSize: Int = 100): IO[ComparisonCache] =
+  def inMemory(
+      ttl: FiniteDuration = 30.minutes,
+      maxSize: Int = 100,
+      now: () => Instant = () => Instant.now()
+  ): IO[ComparisonCache] =
     IO.delay:
-      val underlying = new InMemoryCache[Key, ComparisonResult](ttl, maxSize)
+      val underlying = new InMemoryCache[Key, ComparisonResult](ttl, maxSize, now)
       new ComparisonCache:
         override def getOrCompute(key: Key, compute: IO[ComparisonResult]): IO[ComparisonResult] =
           underlying.getOrCompute(key, compute)
+        override def getOrComputeWithMeta(key: Key, compute: IO[ComparisonResult]): IO[Cached[ComparisonResult]] =
+          underlying.getOrComputeWithMeta(key, compute)
+        override def refresh(
+            key: Key,
+            compute: IO[ComparisonResult],
+            minAge: FiniteDuration
+        ): IO[Cached[ComparisonResult]] =
+          underlying.refresh(key, compute, minAge)
+        override def invalidate(key: Key): IO[Boolean] = underlying.invalidate(key)
         override def get(key: Key): IO[Option[ComparisonResult]] =
           underlying.get(key)
         override def put(key: Key, result: ComparisonResult): IO[Unit] =
@@ -282,6 +353,9 @@ trait CacheManager:
   /** Clear all caches and return total cleared entries */
   def clearAll(): IO[ClearAllResult]
 
+  /** Clear a single cache by name (see [[CacheManager.Names]]). Returns None for an unknown name. */
+  def clear(name: String): IO[Option[Int]]
+
   /** Get statistics for all caches */
   def allStats: IO[AllCacheStats]
 
@@ -305,6 +379,9 @@ final case class AllCacheStats(
 )
 
 object CacheManager:
+  /** Names accepted by [[CacheManager.clear]], matching the fields of [[ClearAllResult]] */
+  val Names: List[String] = List("comparisons", "history", "builds", "logs", "projects", "failureStreaks")
+
   def apply(
       comparisonCache: ComparisonCache,
       historyCache: HistoryCache,
@@ -322,6 +399,16 @@ object CacheManager:
         p <- projectsCache.clear()
         f <- failureStreaksCache.clear()
       yield ClearAllResult(c, h, b, l, p, f)
+
+    override def clear(name: String): IO[Option[Int]] =
+      name match
+        case "comparisons"    => comparisonCache.clear().map(Some(_))
+        case "history"        => historyCache.clear().map(Some(_))
+        case "builds"         => buildsCache.clear().map(Some(_))
+        case "logs"           => logsCache.clear().map(Some(_))
+        case "projects"       => projectsCache.clear().map(Some(_))
+        case "failureStreaks" => failureStreaksCache.clear().map(Some(_))
+        case _                => IO.pure(None)
 
     override def allStats: IO[AllCacheStats] =
       for

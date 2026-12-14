@@ -1,4 +1,4 @@
-import com.typesafe.config.{Config, ConfigFactory, ConfigValueType}
+import com.typesafe.config.{Config, ConfigFactory, ConfigRenderOptions, ConfigValueType}
 import pureconfig._
 import pureconfig.error.*
 import java.io.FileNotFoundException
@@ -44,6 +44,16 @@ class ProjectConfigDiscovery(
         normalizedVersions.map(_._2).toList.map(normalizedToVersionString(_)).sorted
     .toMap
 
+  /** `require/language/<feature>` lists projects that need `-language:<feature>` with the tested Scala version,
+   *  e.g. `implicitConversions` since Scala 3.11 made using a `given Conversion` without it an error.
+   */
+  lazy val projectLanguageFeatures: Map[Project, List[String]] =
+    loadRequiredProjectsLists(requiredConfigsPath / "language")
+      .groupMap(_._1)(_._2)
+      .view
+      .mapValues(_.distinct.sorted.map(feature => s"-language:$feature").toList)
+      .toMap
+
   lazy val projectTestsConfig: Map[Project, TestingMode] = loadRequiredProjectsLists(requiredConfigsPath / "tests")
     .map {
       case (project, "compile-only") => project -> TestingMode.CompileOnly
@@ -53,7 +63,7 @@ class ProjectConfigDiscovery(
     }.toMap
 
   private lazy val requireFilesByProject: Map[Project, Seq[(String, String)]] =
-    Seq("source-version", "source-migration-rewrite", "tests")
+    Seq("source-version", "source-migration-rewrite", "tests", "language")
       .flatMap: subdir =>
         loadRequiredProjectsLists(requiredConfigsPath / subdir).map:
           case (project, file) => project -> (subdir, file)
@@ -67,7 +77,11 @@ class ProjectConfigDiscovery(
   private lazy val referenceConfigRoot: Config =
     ConfigFactory.parseResources(getClass.getClassLoader, "buildPlan.reference.conf")
 
-  /** Effective coordinator config for one project (file block + reference fallback + dotted keys). */
+  /** Effective coordinator config for one project (file block + reference fallback + dotted keys).
+    *
+    * Rendered without origin comments: those carry line numbers of projects-config.conf and the
+    * absolute path of the reference config, so adding a block invalidated every project below it.
+    */
   def projectConfigFingerprintBytes(projectName: String): Array[Byte] =
     val key = projectName.toLowerCase
     val fallback =
@@ -75,22 +89,24 @@ class ProjectConfigDiscovery(
     val merged = parsedProjectsConfig.withFallback(fallback)
     val block =
       if merged.hasPath(key) && merged.getValue(key).valueType() == ConfigValueType.OBJECT then
-        merged.getConfig(key).root().render()
+        merged.getConfig(key).root().render(ConfigRenderOptions.concise())
       else ""
     val dottedKeys =
       parsedProjectsConfig.entrySet().asScala.toSeq
         .filter(e => e.getKey.startsWith(s"$key."))
         .sortBy(_.getKey)
-        .map(e => s"${e.getKey}=${e.getValue.render()}")
+        .map(e => s"${e.getKey}=${e.getValue.render(ConfigRenderOptions.concise())}")
         .mkString("\n")
     s"$block\n$dottedKeys".getBytes(java.nio.charset.StandardCharsets.UTF_8)
 
-  /** Require-file contents that list this project (for cache invalidation). */
-  def requireConfigBytes(project: Project): Seq[(String, Array[Byte])] =
-    requireFilesByProject.getOrElse(project, Nil).map { case (subdir, file) =>
-      val path = requiredConfigsPath / subdir / file
-      (s"$subdir/$file", os.read.bytes(path))
-    }
+  /** Require files that list this project, as `subdir/file` (for cache invalidation).
+    *
+    * Only membership matters for the project's config: the file name is the setting
+    * (source version, migration versions, test mode). Hashing whole files invalidated
+    * every project of `source-migration-rewrite/3.4` (~390) when one project was added to it.
+    */
+  def requireConfigLabels(project: Project): Seq[String] =
+    requireFilesByProject.getOrElse(project, Nil).sorted.map((subdir, file) => s"$subdir/$file")
 
   def apply(
       project: ProjectVersion,
@@ -126,6 +142,10 @@ class ProjectConfigDiscovery(
               .map: c =>
                 if c.migrationVersions.nonEmpty then c
                 else c.copy(migrationVersions = projectMigrationVersions.getOrElse(project.p, Nil))
+              .map: c =>
+                c.copy(scalacOptions =
+                  (c.scalacOptions ::: projectLanguageFeatures.getOrElse(project.p, Nil)).distinct
+                )
               .map: c =>
                 if c.tests != TestingMode.default then c
                 else projectTestsConfig.get(project.p).foldLeft(c) { (c, value) =>

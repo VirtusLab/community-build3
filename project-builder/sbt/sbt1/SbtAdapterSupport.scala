@@ -13,4 +13,11 @@ object SbtAdapterSupport {
       module: ModuleID,
       structure: sbt.internal.BuildStructure
   ): Option[String] = None
+
+  // Task defined for the key in the scope (with delegation), as used by the task engine
+  def taskDefinition[T](
+      structure: sbt.internal.BuildStructure,
+      scope: Scope,
+      key: sbt.internal.util.AttributeKey[Task[T]]
+  ): Option[Task[T]] = structure.data.get(scope, key)
 }
