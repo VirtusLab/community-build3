@@ -20,7 +20,8 @@ import dashboard.data.{
   LogsCache,
   ProjectsCache,
   ElasticsearchClient,
-  SqliteRepository
+  SqliteRepository,
+  TriageRepository
 }
 import dashboard.auth.GitHubOAuth
 
@@ -31,6 +32,7 @@ object Main extends IOApp.Simple:
   override def run: IO[Unit] =
     configureLogging() *>
       log.info("Starting Community Build Dashboard...") *>
+      enableLocalAdmin *>
       serverResource
         .use: _ =>
           log.info(s"Server started at http://${config.host}:${config.port}") *>
@@ -48,6 +50,8 @@ object Main extends IOApp.Simple:
       _ <- Resource.eval(validateInfrastructure(esClient))
       sqliteRepo <- SqliteRepository.resource(config.sqlite)
       _ <- Resource.eval(sqliteRepo.validateConnection())
+      triageRepo <- TriageRepository.resource(config.sqlite)
+      _ <- artifactRetention(triageRepo).background
       comparisonCache <- Resource.eval(ComparisonCache.inMemory())
       historyCache <- Resource.eval(HistoryCache.inMemory())
       buildsCache <- Resource.eval(BuildsCache.inMemory())
@@ -67,6 +71,7 @@ object Main extends IOApp.Simple:
         httpClient,
         esClient,
         sqliteRepo,
+        triageRepo,
         comparisonCache,
         historyCache,
         buildsCache,
@@ -83,6 +88,28 @@ object Main extends IOApp.Simple:
         .withHttpApp(routes.orNotFound)
         .build
     yield server
+
+  /** `DASHBOARD_UNSAFE_LOCAL_ADMIN=<login>` (set by `start.sh --unsafe-local-admin`): every visitor acts as an admin
+    * without GitHub OAuth - local development only
+    */
+  private def enableLocalAdmin: IO[Unit] =
+    Env.opt[String]("DASHBOARD_UNSAFE_LOCAL_ADMIN").filter(_.nonEmpty) match
+      case None        => IO.unit
+      case Some(login) =>
+        GitHubOAuth.enableLocalAdmin(login, config.github) match
+          case Right(user) => log.warn(s"UNSAFE LOCAL ADMIN MODE: every request acts as admin '${user.login}' - never use this in production")
+          case Left(err)   => log.error(s"DASHBOARD_UNSAFE_LOCAL_ADMIN ignored, $err")
+
+  /** Hourly purge of expired triage artifacts - by then results are published as issues / gists */
+  private def artifactRetention(triageRepo: TriageRepository): IO[Unit] =
+    import scala.concurrent.duration.*
+    val purge = IO.realTimeInstant.flatMap: now =>
+      triageRepo
+        .purgeExpired(now.minus(java.time.Duration.ofDays(config.triageArtifactRetentionDays.toLong)))
+        .flatMap: (artifacts, drafts) =>
+          log.info(s"Triage retention: purged $artifacts artifacts, stripped files of $drafts drafts").whenA(artifacts + drafts > 0)
+        .handleErrorWith(err => log.warn(s"Triage retention failed: ${err.getMessage}"))
+    (purge *> IO.sleep(1.hour)).foreverM
 
   private def createHttpClient(tlsInsecure: Boolean): Resource[IO, Client[IO]] =
     if tlsInsecure then
@@ -119,6 +146,7 @@ object Main extends IOApp.Simple:
       httpClient: Client[IO],
       esClient: ElasticsearchClient,
       sqliteRepo: SqliteRepository,
+      triageRepo: TriageRepository,
       comparisonCache: ComparisonCache,
       historyCache: HistoryCache,
       buildsCache: BuildsCache,
@@ -132,6 +160,7 @@ object Main extends IOApp.Simple:
     val mainRoutes = Routes.all(
       esClient,
       sqliteRepo,
+      triageRepo,
       comparisonCache,
       historyCache,
       buildsCache,
@@ -159,7 +188,8 @@ final case class AppConfig(
     basePath: String, // URL path prefix (e.g., "/dashboard" when behind ingress)
     elasticsearch: ElasticsearchConfig,
     sqlite: SqliteConfig,
-    github: GitHubOAuth.Config
+    github: GitHubOAuth.Config,
+    triageArtifactRetentionDays: Int
 )
 
 final case class ElasticsearchConfig(
@@ -181,7 +211,7 @@ object AppConfig:
     scribe.info("Loading configuration from environment...")
     AppConfig(
       host = host"0.0.0.0",
-      port = port"8080",
+      port = Port.fromInt(Env("PORT", 8080)).getOrElse(port"8080"),
       basePath = Env("BASE_PATH", "").stripSuffix("/"), // Remove trailing slash for consistency
       elasticsearch = ElasticsearchConfig(
         host = Env("ES_HOST", "community-build-es-http"),
@@ -199,7 +229,8 @@ object AppConfig:
         clientSecret = Env("GITHUB_CLIENT_SECRET", "", secret = true),
         callbackUrl = Env("GITHUB_CALLBACK_URL", "http://localhost:8080/auth/callback"),
         jwtSecret = Env("JWT_SECRET", "change-me-in-production", secret = true)
-      )
+      ),
+      triageArtifactRetentionDays = Env("TRIAGE_ARTIFACT_RETENTION_DAYS", 7)
     )
 
 object Env:

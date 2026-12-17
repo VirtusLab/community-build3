@@ -51,6 +51,12 @@ object Templates:
       ),
       body(
         cls := "bg-gray-50 min-h-screen",
+        if dashboard.auth.GitHubOAuth.localAdminMode then
+          div(
+            cls := "bg-red-600 text-white text-xs text-center py-1",
+            "UNSAFE local admin mode - every visitor acts as an admin (started with --unsafe-local-admin, local development only)"
+          )
+        else frag(),
         // Navigation
         navBar,
         // Main content
@@ -81,6 +87,7 @@ object Templates:
               navLink("/", "Build Results"),
               navLink("/projects", "Projects"),
               navLink("/compare", "Compare"),
+              navLink("/triage", "Triage"),
               navLink("/docs", "API Docs")
             )
           ),
@@ -568,6 +575,7 @@ object Templates:
       params: CompareParams = CompareParams(None, None, None, None),
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
       isLoggedIn: Boolean = false,
+      canTriage: Boolean = false,
       cacheInfo: Option[CacheEntryInfo] = None
   ): String =
     val filteredVersions = filterCompareScalaVersions(scalaVersions, params)
@@ -587,7 +595,7 @@ object Templates:
         div(
           id := "comparison-results",
           result
-            .map(r => comparisonResultsContent(r, params, notesMap, isLoggedIn, cacheInfo))
+            .map(r => comparisonResultsContent(r, params, notesMap, isLoggedIn, canTriage, cacheInfo))
             .getOrElse(
               div(
                 cls := "text-center py-12 text-gray-500",
@@ -950,6 +958,7 @@ object Templates:
       params: CompareParams,
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
       isLoggedIn: Boolean = false,
+      canTriage: Boolean = false,
       cacheInfo: Option[CacheEntryInfo] = None,
       now: java.time.Instant = java.time.Instant.now()
   ): Frag =
@@ -964,6 +973,13 @@ object Templates:
         div(
           cls := "flex flex-wrap items-center gap-3",
           cacheInfo.map(compareCacheStatus(_, params, now)),
+          TriagePages.triageCompareButton(
+            params.baseBuildId,
+            params.baseScalaVersion,
+            params.targetBuildId,
+            params.targetScalaVersion,
+            enabled = canTriage
+          ),
           shareCompareButton(params)
         )
       ),
@@ -1020,7 +1036,7 @@ object Templates:
   ): Frag =
     div(
       id := "comparison-results",
-      comparisonResultsContent(result, params, notesMap, isLoggedIn, cacheInfo)
+      comparisonResultsContent(result, params, notesMap, isLoggedIn, cacheInfo = cacheInfo)
     )
 
   /** Comparison results table with pre-fetched notes (avoids N+1 HTTP requests) */
@@ -1534,10 +1550,11 @@ object Templates:
       params: CompareParams,
       notesMap: Map[String, List[ProjectNote]] = Map.empty,
       isLoggedIn: Boolean = false,
+      canTriage: Boolean = false,
       cacheInfo: Option[CacheEntryInfo] = None,
       now: java.time.Instant = java.time.Instant.now()
   ): String =
-    comparisonResultsContent(result, params, notesMap, isLoggedIn, cacheInfo, now).render
+    comparisonResultsContent(result, params, notesMap, isLoggedIn, canTriage, cacheInfo, now).render
 
   /** Stat card component */
   private def statCard(label: String, value: String, valueColor: String): Frag =
