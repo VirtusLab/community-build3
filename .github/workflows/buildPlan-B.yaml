@@ -88,7 +88,6 @@ jobs:
         - name: "adrielc/zio-pdf"
         - name: "afsalthaj/constraintless"
         - name: "agourlay/json-2-csv"
-        - name: "ahjohannessen/unum"
         - name: "aiyanbo/scala-i18n"
         - name: "akka/akka-diagnostics"
         - name: "alejandrohdezma/sbt-dependencies"
@@ -122,6 +121,7 @@ jobs:
         - name: "anjunar/scala-ee-reflection"
         - name: "anjunar/scala-ee-servlet"
         - name: "anjunar/scala-ee-ui"
+        - name: "anjunar/scala-ee-ui-ember"
         - name: "anjunar/scala-ee-validation"
         - name: "anjunar/scala-reflect"
         - name: "antognini/type-safe-equality"
@@ -172,6 +172,7 @@ jobs:
         - name: "bitlap/zio-pekko"
         - name: "bitmarck-service/base32check-scala"
         - name: "bpholt/java-time-literals"
+        - name: "brbrown25/testcontainers-scala-kafka-utils"
         - name: "broij/zarrow"
         - name: "business4s/chatops4s"
         - name: "carlos-verdes/zio-arangodb"
@@ -184,7 +185,6 @@ jobs:
         - name: "cheleb/zio-pravega"
         - name: "chrisokasaki/hwtest"
         - name: "circe/circe-refined"
-        - name: "clevercloud/testcontainers-scala-warp10"
         - name: "clevercloud/warp10-scala-client"
         - name: "cloud-apim/seclang-engine"
         - name: "clulab/fatdynet"
@@ -285,7 +285,6 @@ jobs:
         - name: "edadma/char_reader"
         - name: "edadma/cross_platform"
         - name: "edadma/csv"
-        - name: "edadma/dal"
         - name: "edadma/dllist"
         - name: "edadma/emoji"
         - name: "edadma/highlighter"
@@ -308,7 +307,6 @@ jobs:
         - name: "edadma/tabula"
         - name: "edadma/toml"
         - name: "edadma/wasm"
-        - name: "edadma/yaml"
         - name: "eikek/binny"
         - name: "eikek/htmx4s"
         - name: "eikek/soidc"
@@ -332,6 +330,8 @@ jobs:
         - name: "fgrutsch/pekko-persistence-mapdb"
         - name: "fiatjaf/scoin"
         - name: "finochiom/s2d_cli"
+        - name: "firstbirdtech/backbone"
+        - name: "flextradeukltd/jfixture-scala"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,8 +358,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "firstbirdtech/backbone"
-        - name: "flextradeukltd/jfixture-scala"
         - name: "flxj/platdb"
         - name: "fommil/jzon"
         - name: "fommil/shapely"
@@ -509,6 +507,7 @@ jobs:
         - name: "j5ik2o/pekko-persistence-effector"
         - name: "jacum/pekko-sensors"
         - name: "jam01/sjsonnet"
+        - name: "jamesward/kyo-gpui"
         - name: "jamesward/zio-acp"
         - name: "jamesward/zio-bedrock-converse"
         - name: "jamesward/zio-decisions"
@@ -613,6 +612,7 @@ jobs:
         - name: "laserdisc-io/zio-oci-objectstorage"
         - name: "lbialy/filter-native-image-metadata"
         - name: "lbialy/jig"
+        - name: "lbialy/qdrant4s"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,7 +639,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "lbialy/qdrant4s"
         - name: "lefou/mill-osgi"
         - name: "lego-eden/bearlyb"
         - name: "leoprover/ciao"
@@ -746,6 +745,7 @@ jobs:
         - name: "nebula-contrib/nebula4scala"
         - name: "nebula-contrib/testcontainers-nebula"
         - name: "netherite-systems/kyo-cats-interop"
+        - name: "netherite-systems/scala-pkl"
         - name: "nicolasfara/ecscala"
         - name: "nikolaiser/biser"
         - name: "nivox/cats-effect-treesync"
@@ -850,7 +850,6 @@ jobs:
         - name: "rchillyard/xmldoc"
         - name: "reactivemongo/reactivemongo-bson"
         - name: "reactivemongo/reactivemongo-play-json"
-        - name: "risquanter/hdr-rng"
         - name: "risquanter/vql-engine"
         - name: "rolang/gar-handler"
         - name: "rolang/google-rest-api-codegen"
@@ -894,6 +893,7 @@ jobs:
         - name: "scala-js/scala-js-js-envs"
         - name: "scala-js/scala-js-logging"
         - name: "scala-js/scala-js-stubs"
+        - name: "scala-tessella/dcel"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,7 +920,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "scala-tessella/dcel"
         - name: "scala-tessella/ring-seq"
         - name: "scala-tessella/tessella"
         - name: "scala/scala-publish"
@@ -960,8 +959,10 @@ jobs:
         - name: "scorexfoundation/scorex-util"
         - name: "scullxbones/pekko-persistence-mongo"
         - name: "scytrowski/mat"
+        - name: "se7enxweb/exponentialcms-client-scala"
         - name: "sendline-now/metrics4s"
         - name: "sendline-now/mongo4s"
+        - name: "sendline-now/oauth4s"
         - name: "senia-psm/zio-test-akka-http"
         - name: "serhiip/constellations"
         - name: "sfali/grpc-rest-gateway"
@@ -996,7 +997,6 @@ jobs:
         - name: "softinio/verdict4s"
         - name: "softwaremill/sttp-shared"
         - name: "spaceteams/scala-json-logging"
-        - name: "spice-labs-inc/cilantro"
         - name: "spice-labs-inc/goatrodeo"
         - name: "srapisarda/stypes"
         - name: "ssanj/delight"
@@ -1111,7 +1111,6 @@ jobs:
         - name: "vlmiroshnikov/aero3"
         - name: "vlmiroshnikov/authz"
         - name: "vlovgr/jots"
-        - name: "w47s0n/consolebox"
         - name: "wangzaixiang/wjson"
         - name: "weisgnosis/weisgnosis-agents"
         - name: "windymelt/inertia-scala"
@@ -1144,6 +1143,7 @@ jobs:
         - name: "y-yu/slick-bulk-insert"
         - name: "yacineall/json-schema-inferrer"
         - name: "yannmoisan/graphite4s"
+        - name: "yoohaemin/decval"
         - name: "ysthakur/sline"
         - name: "yuri4n/tui4s"
         - name: "yurique/embedded-files-macro"
