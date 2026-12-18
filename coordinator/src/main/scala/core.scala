@@ -122,6 +122,8 @@ case class ProjectsConfig(
 // Describes a simple textual replecement performed on path (relative Unix-style path to the file
 case class SourcePatch(path: String, pattern: String, replaceWith: String, selectVersion: Option[ScalaVersionRange] = None) derives ConfigReader
 case class ScalaVersionRange(min: Option[String] = None, max: Option[String] = None) derives ConfigReader
+/** Checks out `revision` (tag, branch or commit) instead of the planned one when the tested Scala version is in `selectVersion`. */
+case class RevisionOverride(revision: String, selectVersion: ScalaVersionRange) derives ConfigReader
 
 /** scala-cli / Mill style coordinate, e.g. `dev.zio::zio:2.1.26`, `dev.zio:zio-test_2.13:2.1.26`.
   *
@@ -217,6 +219,7 @@ case class ProjectBuildConfig(
     migrationVersions: List[String] = Nil,
     scalacOptions: List[String] = Nil,
     sourcePatches: List[SourcePatch] = Nil,
+    revisionOverrides: List[RevisionOverride] = Nil,
     dependencyOverrides: List[DependencyOverride] = Nil
 ) derives ConfigReader
 
