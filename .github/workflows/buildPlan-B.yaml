@@ -85,7 +85,6 @@ jobs:
         - name: "acsgh/scala-common"
         - name: "active-group/scalajasper"
         - name: "adrielc/graviton"
-        - name: "adrielc/zio-pdf"
         - name: "afsalthaj/constraintless"
         - name: "agourlay/json-2-csv"
         - name: "aiyanbo/scala-i18n"
@@ -332,6 +331,7 @@ jobs:
         - name: "fommil/jzon"
         - name: "fommil/shapely"
         - name: "fortemate/dicechess-engine"
+        - name: "foundweekends/knockoff"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,7 +358,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "foundweekends/knockoff"
         - name: "frawa/inline-files"
         - name: "frawa/typed-json"
         - name: "frikit/twirl-spec"
@@ -375,7 +374,6 @@ jobs:
         - name: "gemini-hlsw/lucuma-catalog"
         - name: "gemini-hlsw/lucuma-core"
         - name: "gemini-hlsw/lucuma-graphql-routes"
-        - name: "gemini-hlsw/lucuma-jts"
         - name: "gemini-hlsw/lucuma-odb"
         - name: "gemini-hlsw/lucuma-refined"
         - name: "gemini-hlsw/lucuma-sso"
@@ -613,6 +611,8 @@ jobs:
         - name: "lefou/mill-osgi"
         - name: "lego-eden/bearlyb"
         - name: "leoprover/ciao"
+        - name: "leoprover/scala-tptp-parser"
+        - name: "leoprover/tptp-utils"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,8 +639,6 @@ jobs:
     strategy:
       matrix:
         include:
-        - name: "leoprover/scala-tptp-parser"
-        - name: "leoprover/tptp-utils"
         - name: "leviysoft/scala-kotlin-compat"
         - name: "lewisjkl/header"
         - name: "lhns/doobie-flyway"
@@ -678,6 +676,9 @@ jobs:
         - name: "lunatech-labs/lunatech-play-googleopenconnect"
         - name: "lvitaly/avro4s-kafka-schema-registry"
         - name: "lycogrypho/leonardo"
+        - name: "magaransoft/non-empty"
+        - name: "magaransoft/svalidator"
+        - name: "magaransoft/typed-map"
         - name: "makiftutuncu/as"
         - name: "makiftutuncu/effect"
         - name: "malliina/appbundler"
@@ -866,7 +867,6 @@ jobs:
         - name: "rustedbones/pekko-http-avro"
         - name: "rustedbones/pekko-http-metrics"
         - name: "rustedbones/scout"
-        - name: "sake92/ekser"
         - name: "sake92/mill-openapi4s"
         - name: "sake92/sbt-build-extract"
         - name: "salesforce/kineticpulse"
@@ -969,7 +969,6 @@ jobs:
         - name: "sfxcode/pebble-scala"
         - name: "sfxcode/sapphire-data"
         - name: "sgtswagrid/asset-loader"
-        - name: "sgtswagrid/cadmus"
         - name: "sgtswagrid/megalingual"
         - name: "sgtswagrid/page-loader"
         - name: "sgtswagrid/scala-library-template"
@@ -1110,6 +1109,7 @@ jobs:
         - name: "virtuslab/scala-js-cli"
         - name: "vlmiroshnikov/aero3"
         - name: "vlmiroshnikov/authz"
+        - name: "vlovgr/http4s-aws"
         - name: "vlovgr/jots"
         - name: "wangzaixiang/wjson"
         - name: "weisgnosis/weisgnosis-agents"
