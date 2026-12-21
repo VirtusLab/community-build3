@@ -31,7 +31,7 @@ import os.CommandResult
 
   config.sourcePatches.foreach { case SourcePatch(path, pattern, replaceWith, _) =>
     // TODO: version select unsupported
-    searchAndReplace((repositoryDir / path).toNIO, pattern, replaceWith)
+    searchAndReplace((repositoryDir / os.RelPath(path)).toNIO, pattern, replaceWith)
   }
 
   val evaluator = CliTaskEvaluator(
