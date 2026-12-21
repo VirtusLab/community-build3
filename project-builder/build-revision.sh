@@ -39,6 +39,19 @@ trap 'opencb_finalize_build_status' EXIT
 # Propagate CI env variable to build tools, ensure consistent behavior in local and CI builds
 export CI=true
 
+# Use a different revision for selected Scala versions, e.g. an older release that still compiles with them.
+# Config: revision-overrides = [{ revision = "...", select-version = { min = "...", max = "..." } }]
+for elem in $(echo "${projectConfig}" | jq -r '.revisionOverrides // [] | .[] | @base64'); do
+  overrideRev=$(echo "${elem}" | base64 --decode | jq -r '.revision')
+  overrideMin=$(echo "${elem}" | base64 --decode | jq -r '.selectVersion.min // "3.0.0"')
+  overrideMax=$(echo "${elem}" | base64 --decode | jq -r '.selectVersion.max // "3.99.99"')
+  if isVersionInRange "$scalaVersion" "$overrideMin" "$overrideMax"; then
+    echo "Scala $scalaVersion matches version range <$overrideMin, $overrideMax>, would use revision $overrideRev instead of '$rev'"
+    rev="$overrideRev"
+    break
+  fi
+done
+
 repoDir=$PWD/repo/$project
 mkdir -p $repoDir
 $scriptDir/checkout.sh "$repoUrl" "$rev" $repoDir

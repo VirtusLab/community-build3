@@ -25,21 +25,7 @@ if [ -n "$OPENCB_GIT_DEPTH" ]; then
   depth="--depth=$OPENCB_GIT_DEPTH"
 fi
 
-if ! git clone --quiet --recurse-submodules "$repo" "$repoDir" $branch $depth; then
-  echo "Initial clone with submodules failed, retrying with fallbacks..."
-
-  # Clean up any partial clone from the failed attempt
-  rm -rf "$repoDir" || true
-
-  git clone --quiet "$repo" "$repoDir" $branch
-  cd $repoDir
-  git fetch --shallow-since=2021-05-13 || true
-  git fetch --tags || true
-  
-  if [ -n "$rev" ]; then 
-    git checkout "$rev"
-  fi
-  
+function updateSubmodules() {
   if ! git submodule update --init --recursive; then
     echo "Submodule update via SSH failed, retrying with HTTPS remap..." >&2
 
@@ -58,4 +44,32 @@ if ! git clone --quiet --recurse-submodules "$repo" "$repoDir" $branch $depth; t
       echo "Warning: failed to initialize some of the git submodules, continuing without them" >&2
     fi
   fi
+}
+
+# `git clone -b` accepts only branches and tags, commit SHAs need to be fetched explicitly
+if [[ "$rev" =~ ^[0-9a-fA-F]{40}$ ]]; then
+  git clone --quiet --no-checkout "$repo" "$repoDir" $depth
+  cd "$repoDir"
+  if ! git fetch --quiet $depth origin "$rev"; then
+    # Some servers refuse fetching unadvertised commits, fall back to a fuller history
+    git fetch --quiet --shallow-since=2021-05-13 origin || git fetch --quiet --unshallow origin || true
+  fi
+  git checkout --quiet "$rev"
+  updateSubmodules
+elif ! git clone --quiet --recurse-submodules "$repo" "$repoDir" $branch $depth; then
+  echo "Initial clone with submodules failed, retrying with fallbacks..."
+
+  # Clean up any partial clone from the failed attempt
+  rm -rf "$repoDir" || true
+
+  git clone --quiet "$repo" "$repoDir" $branch
+  cd $repoDir
+  git fetch --shallow-since=2021-05-13 || true
+  git fetch --tags || true
+  
+  if [ -n "$rev" ]; then 
+    git checkout "$rev"
+  fi
+  
+  updateSubmodules
 fi
