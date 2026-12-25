@@ -6,6 +6,11 @@ permissions:
 
 on:
   workflow_dispatch:
+    inputs:
+      commit-to-branch:
+        type: boolean
+        description: "Commit the regenerated config to the dispatched branch, e.g. to apply coordinator changes made in a PR. Ignored on master, which always opens a PR"
+        default: false
   schedule:
     # Every friday at 4 PM
     - cron: "0 16 * * 5"
@@ -18,11 +23,12 @@ jobs:
     # Stay under the hosted-runner ceiling so a slow plan fails the step instead of cancelling the job.
     # Cancellation skips every later step, including cache save, so the next week starts cold.
     timeout-minutes: 360
-    # Other refs only by hand: a trial run that restores the master caches but opens no PR
-    # and does not write the shared coursier cache.
+    # Other refs only by hand: a run that restores the master caches but opens no PR and does not write
+    # the shared coursier cache. The config is only uploaded, unless asked to commit it to the branch.
     if: github.repository == 'VirtusLab/community-build3' && (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
     env:
       IS_MASTER: ${{ github.ref == 'refs/heads/master' }}
+      COMMIT_TO_BRANCH: ${{ github.ref_type == 'branch' && github.ref != 'refs/heads/master' && inputs.commit-to-branch == true }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-scala
@@ -56,7 +62,8 @@ jobs:
         run: scala-cli run coordinator/ -- 3 -1 2000 1000 "" coordinator/configs
 
       - name: Summarize config changes
-        # Compares the regenerated config with the committed one (HEAD).
+        # Compares the regenerated config with the committed one (HEAD), or with master when updating a PR:
+        # its description should cover all of its changes.
         # Tested plans are those run by scheduled workflows.
         continue-on-error: true
         run: |
@@ -64,7 +71,12 @@ jobs:
           echo "Summary generation failed, see the [workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." > "$body"
           base="$RUNNER_TEMP/config-base"
           mkdir -p "$base"
-          git archive HEAD .github/workflows | tar -x -C "$base" --strip-components=2
+          baseRef=HEAD
+          if [[ "$COMMIT_TO_BRANCH" == "true" ]]; then
+            git fetch --depth=1 origin master
+            baseRef=FETCH_HEAD
+          fi
+          git archive "$baseRef" .github/workflows | tar -x -C "$base" --strip-components=2
           scala-cli run scripts/summarize-config-update.scala -- \
             --base="$base" --head=.github/workflows \
             --out="$body" --full-out="$GITHUB_STEP_SUMMARY"
@@ -89,7 +101,7 @@ jobs:
             .github/workflows/buildWaitlist.txt
 
       - uses: tibdex/github-app-token@v1
-        if: env.IS_MASTER == 'true'
+        if: env.IS_MASTER == 'true' || env.COMMIT_TO_BRANCH == 'true'
         id: generate-token
         with:
           app_id: 303718
@@ -112,3 +124,32 @@ jobs:
             .github/workflows/buildPlan*.yaml
             .github/workflows/buildConfig.json
             .github/workflows/buildWaitlist.txt
+
+      - name: Commit to branch
+        if: env.COMMIT_TO_BRANCH == 'true'
+        env:
+          # GITHUB_TOKEN is not allowed to push changes of workflow files (buildPlan-*.yaml)
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: |
+          git config user.name "update-community-build-plan[bot]"
+          git config user.email "127529092+update-community-build-plan[bot]@users.noreply.github.com"
+          git add .github/workflows/buildPlan*.yaml .github/workflows/buildConfig.json .github/workflows/buildWaitlist.txt
+          if git diff --cached --quiet; then
+            echo "::notice::Build config is already up to date"
+          else
+            git commit -m "Update build config"
+            # The empty value drops the GITHUB_TOKEN header configured by actions/checkout.
+            # The push is rejected if the branch has moved since the checkout: its config could be outdated, run again.
+            auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            echo "::add-mask::$auth"
+            git -c "http.https://github.com/.extraheader=" \
+              -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+              push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          fi
+          # Only the description of the bot's own PRs is generated
+          if [[ "$GITHUB_REF_NAME" == build/scheduled-update-* ]]; then
+            pr="$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty')"
+            if [[ -n "$pr" ]]; then
+              gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr-body.md"
+            fi
+          fi
