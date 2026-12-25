@@ -114,14 +114,18 @@ jobs:
         - name: "andyglow/typesafe-config-scala"
         - name: "anjunar/hibernate-ddl-manager"
         - name: "anjunar/scala-ee-cdi"
+        - name: "anjunar/scala-ee-docs"
         - name: "anjunar/scala-ee-jax-rs"
         - name: "anjunar/scala-ee-json-mapper"
+        - name: "anjunar/scala-ee-mail"
+        - name: "anjunar/scala-ee-orm"
         - name: "anjunar/scala-ee-property"
         - name: "anjunar/scala-ee-reflection"
         - name: "anjunar/scala-ee-servlet"
         - name: "anjunar/scala-ee-ui"
         - name: "anjunar/scala-ee-ui-ember"
         - name: "anjunar/scala-ee-validation"
+        - name: "anjunar/scala-ee-websocket"
         - name: "anjunar/scala-reflect"
         - name: "antognini/type-safe-equality"
         - name: "anymindgroup/zio-pubsub"
@@ -328,10 +332,6 @@ jobs:
         - name: "firstbirdtech/backbone"
         - name: "flextradeukltd/jfixture-scala"
         - name: "flxj/platdb"
-        - name: "fommil/jzon"
-        - name: "fommil/shapely"
-        - name: "fortemate/dicechess-engine"
-        - name: "foundweekends/knockoff"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,6 +358,10 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "fommil/jzon"
+        - name: "fommil/shapely"
+        - name: "fortemate/dicechess-engine"
+        - name: "foundweekends/knockoff"
         - name: "frawa/inline-files"
         - name: "frawa/typed-json"
         - name: "frikit/twirl-spec"
@@ -449,6 +453,7 @@ jobs:
         - name: "http4s/http4s-fs2-data"
         - name: "http4s/http4s-jetty"
         - name: "http4s/http4s-play-json"
+        - name: "http4s/http4s-prometheus-metrics"
         - name: "http4s/http4s-scala-xml"
         - name: "http4s/http4s-scalatags"
         - name: "http4s/http4s-servlet"
@@ -501,10 +506,8 @@ jobs:
         - name: "j5ik2o/pekko-persistence-effector"
         - name: "jacum/pekko-sensors"
         - name: "jam01/sjsonnet"
-        - name: "jamesward/kyo-gpui"
         - name: "jamesward/zio-acp"
         - name: "jamesward/zio-bedrock-converse"
-        - name: "jamesward/zio-decisions"
         - name: "jamesward/zio-evals"
         - name: "jamesward/zio-typesafe-ai"
         - name: "jandom-devel/scalafix"
@@ -610,9 +613,6 @@ jobs:
         - name: "lbialy/qdrant4s"
         - name: "lefou/mill-osgi"
         - name: "lego-eden/bearlyb"
-        - name: "leoprover/ciao"
-        - name: "leoprover/scala-tptp-parser"
-        - name: "leoprover/tptp-utils"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,6 +639,9 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "leoprover/ciao"
+        - name: "leoprover/scala-tptp-parser"
+        - name: "leoprover/tptp-utils"
         - name: "leviysoft/scala-kotlin-compat"
         - name: "lewisjkl/header"
         - name: "lhns/doobie-flyway"
@@ -676,8 +679,6 @@ jobs:
         - name: "lunatech-labs/lunatech-play-googleopenconnect"
         - name: "lvitaly/avro4s-kafka-schema-registry"
         - name: "lycogrypho/leonardo"
-        - name: "magaransoft/non-empty"
-        - name: "magaransoft/svalidator"
         - name: "magaransoft/typed-map"
         - name: "makiftutuncu/as"
         - name: "makiftutuncu/effect"
@@ -694,7 +695,6 @@ jobs:
         - name: "mateuszkubuszok/explain-given"
         - name: "mateuszkubuszok/renamer"
         - name: "mattwilkinsphoto/figaro"
-        - name: "max-peroch/serial4s"
         - name: "maxtrezzi/jev4s"
         - name: "mbannour/mongoscala3codec"
         - name: "mbryzek/lib-util"
