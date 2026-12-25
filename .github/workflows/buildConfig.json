@@ -3853,7 +3853,7 @@
         }
       },
       "java":{
-        
+        "version":"25"
       },
       "sbt":{
         "commands":[
@@ -3879,6 +3879,11 @@
         
       ],
       "sourcePatches":[
+        {
+          "path":"build.sbt",
+          "pattern":"sharedSources, withoutBrowser, islandPrograms",
+          "replaceWith":"sharedSources, withoutBrowser"
+        },
         {
           "path":"build.sbt",
           "pattern":"val scala3  = \"3.9.0\"",
@@ -4005,7 +4010,52 @@
     "revision":"v1.1.0",
     "version":"1.1.0",
     "targets":"com.anjunar%scala-ee-mail com.anjunar%scala-ee-mail-smtp com.anjunar%scala-ee-mail-testkit",
-    "publishedScalaVersion":"3.9.0"
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "scalacOptions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "revisionOverrides":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "anjunar/scala-ee-orm":{
     "project":"anjunar/scala-ee-orm",
@@ -4302,7 +4352,52 @@
     "revision":"v1.1.0",
     "version":"1.1.0",
     "targets":"com.anjunar%scala-ee-websocket com.anjunar%scala-ee-websocket-api",
-    "publishedScalaVersion":"3.9.0"
+    "publishedScalaVersion":"3.9.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"25"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "scalacOptions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "revisionOverrides":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
   },
   "anjunar/scala-reflect":{
     "project":"anjunar/scala-reflect",
