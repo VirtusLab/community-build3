@@ -28440,8 +28440,8 @@
   "gemini-hlsw/lucuma-core":{
     "project":"gemini-hlsw/lucuma-core",
     "repoUrl":"https://github.com/gemini-hlsw/lucuma-core.git",
-    "revision":"v0.311.0",
-    "version":"0.311.0",
+    "revision":"v0.312.0",
+    "version":"0.312.0",
     "targets":"edu.gemini%lucuma-ags edu.gemini%lucuma-catalog edu.gemini%lucuma-catalog-testkit edu.gemini%lucuma-core edu.gemini%lucuma-core-testkit edu.gemini%lucuma-horizons edu.gemini%lucuma-itac",
     "publishedScalaVersion":"3.10.1",
     "config":{
@@ -32871,8 +32871,8 @@
   "halotukozak-com/made":{
     "project":"halotukozak-com/made",
     "repoUrl":"https://github.com/halotukozak-com/made.git",
-    "revision":"v0.8.1",
-    "version":"0.8.1",
+    "revision":"v0.9.0",
+    "version":"0.9.0",
     "targets":"com.halotukozak%made",
     "publishedScalaVersion":"3.9.0"
   },
@@ -38153,7 +38153,12 @@
           
         ],
         "overrides":{
-          
+          "iw-support-autocomplete":{
+            "tests":"compile-only"
+          },
+          "iw-support-forms":{
+            "tests":"compile-only"
+          }
         }
       },
       "java":{
@@ -38187,6 +38192,34 @@
           "path":"build.mill",
           "pattern":"override def scalaVersion = scala3LTSVersion",
           "replaceWith":"override def scalaVersion = \"<SCALA_VERSION>\""
+        },
+        {
+          "path":"build.mill",
+          "pattern":"IWMillDeps\\.zio\\b",
+          "replaceWith":"mvn\"dev.zio::zio::2.1.26\""
+        },
+        {
+          "path":"build.mill",
+          "pattern":"IWMillDeps\\.zioTest\\b",
+          "replaceWith":"mvn\"dev.zio::zio-test::2.1.26\""
+        },
+        {
+          "path":"build.mill",
+          "pattern":"IWMillDeps\\.zioTestSbt\\b",
+          "replaceWith":"mvn\"dev.zio::zio-test-sbt::2.1.26\""
+        },
+        {
+          "path":"build.mill",
+          "pattern":"scalaJSVersion = \"1.20.2\"",
+          "replaceWith":"scalaJSVersion = \"1.23.0\""
+        },
+        {
+          "path":"forms/jvm/src/main/scala/works/iterative/forms/service/impl/mariadb/MariaDBFormPersistenceService.scala",
+          "pattern":"\\.onConflictUpdate\\([^)]*\\)",
+          "replaceWith":"",
+          "selectVersion":{
+            "min":"3.10"
+          }
         }
       ],
       "revisionOverrides":[
@@ -64935,8 +64968,8 @@
   "pme123/orchescala":{
     "project":"pme123/orchescala",
     "repoUrl":"https://github.com/pme123/orchescala.git",
-    "revision":"v0.15.5",
-    "version":"0.15.5",
+    "revision":"v0.15.6",
+    "version":"0.15.6",
     "targets":"io.github.pme123%orchescala-api io.github.pme123%orchescala-dmn io.github.pme123%orchescala-dmntester io.github.pme123%orchescala-dmntester-server io.github.pme123%orchescala-domain io.github.pme123%orchescala-engine io.github.pme123%orchescala-engine-c7 io.github.pme123%orchescala-engine-c8 io.github.pme123%orchescala-engine-gateway io.github.pme123%orchescala-engine-op io.github.pme123%orchescala-gateway io.github.pme123%orchescala-helper io.github.pme123%orchescala-orch-doc io.github.pme123%orchescala-persistence-postgres io.github.pme123%orchescala-simulation io.github.pme123%orchescala-worker io.github.pme123%orchescala-worker-c7 io.github.pme123%orchescala-worker-c8 io.github.pme123%orchescala-worker-op",
     "publishedScalaVersion":"3.10.1",
     "config":{
@@ -99856,10 +99889,10 @@
   "yisraelu/smithy4s-zio":{
     "project":"yisraelu/smithy4s-zio",
     "repoUrl":"https://github.com/yisraelu/smithy4s-zio.git",
-    "revision":"v0.0.13",
-    "version":"0.0.13",
-    "targets":"io.github.yisraelu%smithy4s-zio-http io.github.yisraelu%smithy4s-zio-prelude io.github.yisraelu%smithy4s-zio-schema",
-    "publishedScalaVersion":"3.10.1",
+    "revision":"v0.0.14",
+    "version":"0.0.14",
+    "targets":"io.github.yisraelu%root io.github.yisraelu%smithy4s-zio-http io.github.yisraelu%smithy4s-zio-http-swagger io.github.yisraelu%smithy4s-zio-prelude io.github.yisraelu%smithy4s-zio-schema",
+    "publishedScalaVersion":"3.9.0",
     "config":{
       "projects":{
         "exclude":[
@@ -99898,7 +99931,7 @@
       "sourcePatches":[
         {
           "path":"build.sbt",
-          "pattern":"val Scala3 = \"3.10.1\"",
+          "pattern":"val Scala3 = \"3.9.0\"",
           "replaceWith":"val Scala3 = \"<SCALA_VERSION>\""
         }
       ],

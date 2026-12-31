@@ -373,6 +373,7 @@ jobs:
         - name: "gekomad/scala-regex-collection"
         - name: "gemini-hlsw/lucuma-apps"
         - name: "gemini-hlsw/lucuma-catalog"
+        - name: "gemini-hlsw/lucuma-core"
         - name: "gemini-hlsw/lucuma-graphql-routes"
         - name: "gemini-hlsw/lucuma-odb"
         - name: "gemini-hlsw/lucuma-refined"
@@ -612,7 +613,6 @@ jobs:
         - name: "lewisjkl/header"
         - name: "lhns/doobie-flyway"
         - name: "lhns/fs2-functork"
-        - name: "lhns/http4s-errors"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,6 +639,7 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "lhns/http4s-errors"
         - name: "lhns/http4s-spa"
         - name: "lhns/jwt-s"
         - name: "lhns/munit-tagless-final"
@@ -893,7 +894,6 @@ jobs:
         - name: "scalabin-no/http4s-directives"
         - name: "scalacenter/bloop-config"
         - name: "scalacenter/simple-rockets-compiler"
-        - name: "scalalandio/chimney-macro-commons"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,6 +920,7 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "scalalandio/chimney-macro-commons"
         - name: "scalalandio/mdc4s"
         - name: "scalameta/munit-scalacheck"
         - name: "scalapb-json/protoc-lint"
@@ -1066,7 +1067,6 @@ jobs:
         - name: "tototoshi/play-reverse-router-extension"
         - name: "touk/influxdb-reporter"
         - name: "tpunder/fm-common"
-        - name: "tpunder/fm-flatfile"
         - name: "tpunder/fm-lazyseq"
         - name: "tpunder/fm-xml"
         - name: "tpunder/scala-optparse"
