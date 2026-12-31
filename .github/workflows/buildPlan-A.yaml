@@ -238,6 +238,7 @@ jobs:
         - name: "dacr/jassh"
         - name: "dacr/sotohp"
         - name: "dacr/zio-lmdb"
+        - name: "dacr/zwords"
         - name: "danslapman/morphling"
         - name: "dapperware/zio-slack"
         - name: "darrenjw/scala-glm"
@@ -331,7 +332,6 @@ jobs:
         - name: "findify/flink-adt"
         - name: "findify/flink-scala-api"
         - name: "finochiom/s2d"
-        - name: "finos/morphir-jvm"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -358,6 +358,7 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "finos/morphir-jvm"
         - name: "flink-extended/flink-scala-api"
         - name: "fmonniot/scala3mock"
         - name: "fntz/omhs"
@@ -472,7 +473,6 @@ jobs:
         - name: "japgolly/webapp-util"
         - name: "jatcwang/difflicious"
         - name: "jbwheatley/pact4s"
-        - name: "jbwheatley/sbt-codeshovel"
         - name: "jchapuis/fs2-kafka-mock"
         - name: "jchapuis/leases4s"
         - name: "jcouyang/dhall-generic"
