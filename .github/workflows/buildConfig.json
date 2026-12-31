@@ -3954,8 +3954,8 @@
   "anjunar/scala-ee-orm":{
     "project":"anjunar/scala-ee-orm",
     "repoUrl":"https://github.com/anjunar/scala-ee-orm.git",
-    "revision":"v2.0.0",
-    "version":"2.0.0",
+    "revision":"v2.1.0",
+    "version":"2.1.0",
     "targets":"com.anjunar%scala-ee-orm-api com.anjunar%scala-ee-orm-cdi com.anjunar%scala-ee-orm-core com.anjunar%scala-ee-orm-ddl com.anjunar%scala-ee-orm-jdbc com.anjunar%scala-ee-orm-json-mapper com.anjunar%scala-ee-orm-policy com.anjunar%scala-ee-orm-rs com.anjunar%scala-ee-orm-rs-json com.anjunar%scala-ee-orm-schema com.anjunar%scala-ee-orm-servlet com.anjunar%scala-ee-orm-sqlite com.anjunar%scala-ee-orm-sqlite-jdbc com.anjunar%scala-ee-orm-validation com.anjunar%scala-ee-orm-validator",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -10436,59 +10436,6 @@
           "pattern":"-XX:+CMSClassUnloadingEnabled",
           "replaceWith":""
         }
-      ],
-      "revisionOverrides":[
-        
-      ],
-      "dependencyOverrides":[
-        
-      ]
-    }
-  },
-  "cenkcorapci/aster":{
-    "project":"cenkcorapci/aster",
-    "repoUrl":"https://github.com/cenkcorapci/aster.git",
-    "revision":"v1.10.2",
-    "version":"1.10.2",
-    "targets":"dev.asterdb%aster-client-cats dev.asterdb%aster-client-scala dev.asterdb%aster-client-zio",
-    "publishedScalaVersion":"3.3.6",
-    "config":{
-      "projects":{
-        "exclude":[
-          
-        ],
-        "overrides":{
-          
-        }
-      },
-      "java":{
-        "version":"17"
-      },
-      "sbt":{
-        "commands":[
-          
-        ],
-        "options":[
-          
-        ]
-      },
-      "mill":{
-        "options":[
-          
-        ]
-      },
-      "git":{
-        "unshallow":false
-      },
-      "tests":"full",
-      "migrationVersions":[
-        
-      ],
-      "scalacOptions":[
-        
-      ],
-      "sourcePatches":[
-        
       ],
       "revisionOverrides":[
         
@@ -20052,8 +19999,8 @@
   "donderom/llm4s":{
     "project":"donderom/llm4s",
     "repoUrl":"https://github.com/donderom/llm4s.git",
-    "revision":"v1.0.0",
-    "version":"1.0.0",
+    "revision":"v1.2.0",
+    "version":"1.2.0",
     "targets":"com.donderom%llm4s",
     "publishedScalaVersion":"3.3.0",
     "config":{
@@ -20822,7 +20769,11 @@
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"build.sc",
+          "pattern":"mvn\"dev.zio::zio-test:2.1.20\"",
+          "replaceWith":"mvn\"dev.zio::zio-test:2.1.20\", mvn\"dev.zio::zio-test-sbt:2.1.20\""
+        }
       ],
       "revisionOverrides":[
         
@@ -28489,8 +28440,8 @@
   "gemini-hlsw/lucuma-core":{
     "project":"gemini-hlsw/lucuma-core",
     "repoUrl":"https://github.com/gemini-hlsw/lucuma-core.git",
-    "revision":"v0.309.0",
-    "version":"0.309.0",
+    "revision":"v0.311.0",
+    "version":"0.311.0",
     "targets":"edu.gemini%lucuma-ags edu.gemini%lucuma-catalog edu.gemini%lucuma-catalog-testkit edu.gemini%lucuma-core edu.gemini%lucuma-core-testkit edu.gemini%lucuma-horizons edu.gemini%lucuma-itac",
     "publishedScalaVersion":"3.10.1",
     "config":{
@@ -32858,8 +32809,8 @@
   "halotukozak-com/commons":{
     "project":"halotukozak-com/commons",
     "repoUrl":"https://github.com/halotukozak-com/commons.git",
-    "revision":"v0.8.0",
-    "version":"0.8.0",
+    "revision":"v0.8.1",
+    "version":"0.8.1",
     "targets":"com.halotukozak%commons",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -38232,13 +38183,30 @@
         
       ],
       "sourcePatches":[
-        
+        {
+          "path":"build.mill",
+          "pattern":"override def scalaVersion = scala3LTSVersion",
+          "replaceWith":"override def scalaVersion = \"<SCALA_VERSION>\""
+        }
       ],
       "revisionOverrides":[
         
       ],
       "dependencyOverrides":[
-        
+        "dev.zio::zio-test-junit:2.1.26",
+        "dev.zio::zio:2.1.26",
+        "dev.zio::zio-test-magnolia:2.1.26",
+        "dev.zio::zio-streams:2.1.26",
+        "dev.zio::zio-test-junit-engine:2.1.26",
+        "dev.zio::zio-managed:2.1.26",
+        "dev.zio::zio-internal-macros:2.1.26",
+        "dev.zio::zio-test-sbt:2.1.26",
+        "dev.zio::zio-stacktracer:2.1.26",
+        "dev.zio::zio-test-scalacheck:2.1.26",
+        "dev.zio::zio-test:2.1.26",
+        "dev.zio::zio-macros:2.1.26",
+        "dev.zio::zio-concurrent:2.1.26",
+        "dev.zio::zio-test-refined:2.1.26"
       ]
     }
   },
@@ -54089,7 +54057,15 @@
           
         ],
         "overrides":{
-          
+          "kometa-server":{
+            "tests":"compile-only"
+          },
+          "kometa-tasty":{
+            "tests":"compile-only"
+          },
+          "kometa-core":{
+            "tests":"compile-only"
+          }
         }
       },
       "java":{
@@ -56012,7 +55988,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "set LocalProject(\"mongocamp-server\") / Test / testOptions += Tests.Exclude(Seq(\"dev.mongocamp.server.tests.ConnectionSettingSuite\", \"dev.mongocamp.server.tests.JobClusterSuite\", \"dev.mongocamp.server.service.PluginDownloadServiceSuite\"))"
         ],
         "options":[
           
@@ -60018,8 +59994,8 @@
   "oluies/prima":{
     "project":"oluies/prima",
     "repoUrl":"https://github.com/oluies/prima.git",
-    "revision":"v0.6.2",
-    "version":"0.6.2",
+    "revision":"v0.7.0",
+    "version":"0.7.0",
     "targets":"io.github.oluies%prima-core io.github.oluies%prima-model io.github.oluies%prima-mps io.github.oluies%prima-ojalgo io.github.oluies%prima-zio",
     "publishedScalaVersion":"3.10.1",
     "config":{
@@ -67959,8 +67935,8 @@
   "rchillyard/number":{
     "project":"rchillyard/number",
     "repoUrl":"https://github.com/rchillyard/number.git",
-    "revision":"V1.16.0",
-    "version":"1.16.0",
+    "revision":"V1.16.1",
+    "version":"1.16.1",
     "targets":"com.phasmidsoftware%number com.phasmidsoftware%number-algebra com.phasmidsoftware%number-core com.phasmidsoftware%number-dimensions com.phasmidsoftware%number-expression com.phasmidsoftware%number-parse com.phasmidsoftware%number-top",
     "publishedScalaVersion":"3.9.0"
   },
@@ -77803,8 +77779,8 @@
   "scalus3/scalus":{
     "project":"scalus3/scalus",
     "repoUrl":"https://github.com/scalus3/scalus.git",
-    "revision":"v1.5.0",
-    "version":"1.5.0",
+    "revision":"v1.6.0",
+    "version":"1.6.0",
     "targets":"org.scalus%scalus org.scalus%scalus-bloxbean-cardano-client-lib org.scalus%scalus-cardano-ledger org.scalus%scalus-design-patterns org.scalus%scalus-ethereum-kzg-ceremony org.scalus%scalus-streaming-fs2 org.scalus%scalus-testkit org.scalus%scalus-uplc-jit-compiler org.scalus%scalus-verification org.scalus%scalus-verification-scalatest",
     "publishedScalaVersion":"3.9.0",
     "config":{
@@ -77916,6 +77892,59 @@
     "revision":"v1.0.6",
     "version":"1.0.6",
     "targets":"me.scf37%config3",
+    "publishedScalaVersion":"3.0.0",
+    "config":{
+      "projects":{
+        "exclude":[
+          
+        ],
+        "overrides":{
+          
+        }
+      },
+      "java":{
+        "version":"17"
+      },
+      "sbt":{
+        "commands":[
+          
+        ],
+        "options":[
+          
+        ]
+      },
+      "mill":{
+        "options":[
+          
+        ]
+      },
+      "git":{
+        "unshallow":false
+      },
+      "tests":"full",
+      "migrationVersions":[
+        
+      ],
+      "scalacOptions":[
+        
+      ],
+      "sourcePatches":[
+        
+      ],
+      "revisionOverrides":[
+        
+      ],
+      "dependencyOverrides":[
+        
+      ]
+    }
+  },
+  "scf37/filewatch":{
+    "project":"scf37/filewatch",
+    "repoUrl":"https://github.com/scf37/filewatch.git",
+    "revision":"v1.0.0",
+    "version":"1.0.0",
+    "targets":"me.scf37%filewatch",
     "publishedScalaVersion":"3.0.0",
     "config":{
       "projects":{
@@ -96943,7 +96972,7 @@
       },
       "sbt":{
         "commands":[
-          
+          "set LocalProject(\"coreJVM\") / Test / testOptions += Tests.Exclude(Seq(\"com.magine.http4s.karapace.ContainerSchemaRegistryClientSuite\"))"
         ],
         "options":[
           

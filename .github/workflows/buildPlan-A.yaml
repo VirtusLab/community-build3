@@ -385,6 +385,7 @@ jobs:
         - name: "geirolz/toolkit"
         - name: "gemini-hlsw/clue"
         - name: "gemini-hlsw/crystal"
+        - name: "gemini-hlsw/lucuma-core"
         - name: "getkyo/kyo"
         - name: "getshaka-org/native-converter"
         - name: "ghostdogpr/caliban"
@@ -612,7 +613,6 @@ jobs:
         - name: "monix/implicitbox"
         - name: "monix/minitest"
         - name: "monix/monix"
-        - name: "monix/monix-bio"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -639,6 +639,7 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "monix/monix-bio"
         - name: "monix/monix-connect"
         - name: "mpollmeier/scala-repl-pp"
         - name: "mrumkovskis/tresql"
@@ -893,7 +894,6 @@ jobs:
         - name: "softwaremill/chimp"
         - name: "softwaremill/diffx"
         - name: "softwaremill/elasticmq"
-        - name: "softwaremill/macwire"
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v6
@@ -920,6 +920,7 @@ jobs:
     strategy:
       matrix:
         include:
+        - name: "softwaremill/macwire"
         - name: "softwaremill/magnolia"
         - name: "softwaremill/odelay"
         - name: "softwaremill/ox"
@@ -987,7 +988,6 @@ jobs:
         - name: "tpolecat/atto"
         - name: "tpolecat/pool-party"
         - name: "tpolecat/typename"
-        - name: "tpunder/fm-flatfile"
         - name: "tpunder/fm-serializer"
         - name: "trace4cats/trace4cats"
         - name: "travisbrown/dhallj"
