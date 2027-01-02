@@ -47,6 +47,16 @@ jobs:
       custom-build-id: "scheduled_${{ needs.detect-version.outputs.last-nightly-version }}"
     secrets: inherit
 
+  # Starts automatic triage once all parts of the scheduled build are done
+  request-triage:
+    needs: [detect-version, execute-build-plan]
+    if: always() && needs.detect-version.result == 'success'
+    uses: ./.github/workflows/requestTriage.yaml
+    with:
+      build-id: "scheduled_${{ needs.detect-version.outputs.last-nightly-version }}"
+      sibling-workflows: "buildExecuteScheduledWeekly-B.yaml"
+    secrets: inherit
+
   emit-dashboard-links:
     needs: [execute-build-plan]
     runs-on: ubuntu-22.04

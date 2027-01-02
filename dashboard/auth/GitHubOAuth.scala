@@ -44,6 +44,22 @@ object GitHubOAuth:
       isAdmin: Boolean = false
   )
 
+  /** UNSAFE, local development only: every request acts as this admin (`./dashboard/start.sh --unsafe-local-admin`).
+    * Set once at startup by `Main`, which refuses it when GitHub OAuth is configured.
+    */
+  @volatile private var localAdmin: Option[User] = None
+
+  def enableLocalAdmin(login: String, config: Config): Either[String, User] =
+    if config.clientId.nonEmpty then Left("refusing local admin mode: GitHub OAuth is configured (GITHUB_CLIENT_ID)")
+    else
+      val user = User(login, Some(s"$login (unsafe local admin)"), "https://avatars.githubusercontent.com/u/57059?s=64&v=4", isAdmin = true)
+      localAdmin = Some(user)
+      Right(user)
+
+  def localAdminMode: Boolean = localAdmin.isDefined
+
+  private[dashboard] def disableLocalAdmin(): Unit = localAdmin = None
+
   /** Create auth routes */
   def routes(config: Config, httpClient: Client[IO], basePath: String = ""): HttpRoutes[IO] =
     // Helper to prefix paths with basePath
@@ -123,7 +139,9 @@ object GitHubOAuth:
         extractUser(config.jwtSecret, req) match
           case Some(user) =>
             val adminBadge =
-              if user.isAdmin then
+              if localAdminMode then
+                """<span class="ml-2 px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded">unsafe local admin</span>"""
+              else if user.isAdmin then
                 """<span class="ml-2 px-2 py-0.5 text-xs bg-purple-100 text-purple-700 rounded">admin</span>"""
               else ""
             Ok(
@@ -241,8 +259,11 @@ object GitHubOAuth:
 
     JwtCirce.encode(claim, secret, JwtAlgorithm.HS256)
 
-  /** Extract user from request cookies */
+  /** Extract user from request cookies (or the local admin in local admin mode) */
   def extractUser(jwtSecret: String, request: Request[IO]): Option[User] =
+    localAdmin.orElse(extractCookieUser(jwtSecret, request))
+
+  private def extractCookieUser(jwtSecret: String, request: Request[IO]): Option[User] =
     for
       cookie <- request.cookies.find(_.name == "auth_token")
       claim <- JwtCirce.decode(cookie.content, jwtSecret, Seq(JwtAlgorithm.HS256)).toOption

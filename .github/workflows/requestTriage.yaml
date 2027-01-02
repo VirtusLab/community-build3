@@ -1,0 +1,95 @@
+name: "Open CB: request triage"
+
+# Called at the end of each scheduled build. The run that completes last (A or B) asks the dashboard to create the
+# triage session for the shared build id; the local triage worker then processes its cases.
+# Session creation is idempotent, so both runs requesting it at the same time is harmless.
+on:
+  workflow_call:
+    inputs:
+      build-id:
+        type: string
+        description: "Build id shared by the scheduled builds, e.g. scheduled_<nightly>"
+        required: true
+      sibling-workflows:
+        type: string
+        description: "Space separated workflow files of the other parts of the same scheduled build"
+        required: true
+      dashboard-url:
+        type: string
+        default: "https://scala3.westeurope.cloudapp.azure.com/dashboard"
+
+jobs:
+  request-triage:
+    runs-on: ubuntu-22.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Wait for the other scheduled builds
+        id: siblings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          created="$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .created_at)"
+          createdEpoch="$(date -d "$created" +%s)"
+          ready=true
+          for workflow in ${{ inputs.sibling-workflows }}; do
+            # The sibling run started by the same schedule (within 6 hours of this one)
+            sibling="$(gh api "repos/$REPO/actions/workflows/$workflow/runs?per_page=10" \
+              --jq ".workflow_runs[] | select(((.created_at | fromdateiso8601) - $createdEpoch) | fabs < 21600) | .id" | head -1)"
+            if [[ -z "$sibling" ]]; then
+              echo "$workflow: no run in the same window, not waiting for it"
+              continue
+            fi
+            # Job list of the sibling, retried: a partial listing must never look "ready"
+            jobs="$(mktemp)"
+            fetched=false
+            for attempt in 1 2 3; do
+              if gh api --paginate "repos/$REPO/actions/runs/$sibling/jobs?per_page=100" \
+                   --jq '.jobs[] | [.name, .status] | @tsv' > "$jobs"; then
+                fetched=true; break
+              fi
+              sleep $((attempt * 20))
+            done
+            if [[ "$fetched" != true ]]; then
+              echo "::warning::Cannot list jobs of $workflow run $sibling - not requesting triage from this run"
+              ready=false; continue
+            fi
+            # Build plan jobs only; this job and the reporting jobs are ignored to avoid waiting on each other
+            planJobs="$(awk -F '\t' '$1 ~ /^execute-build-plan/' "$jobs" | wc -l)"
+            pending="$(awk -F '\t' '$1 !~ /request-triage|emit-dashboard-links/ && $2 != "completed"' "$jobs" | wc -l)"
+            echo "$workflow run $sibling: $planJobs build plan jobs, $pending not completed"
+            if [[ "$pending" -gt 0 || "$planJobs" -eq 0 ]]; then
+              ready=false
+            fi
+          done
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+
+      - name: Create triage session
+        if: steps.siblings.outputs.ready == 'true'
+        env:
+          TRIAGE_TOKEN: ${{ secrets.OPENCB_TRIAGE_TOKEN }}
+          BUILD_ID: ${{ inputs.build-id }}
+        run: |
+          if [[ -z "$TRIAGE_TOKEN" ]]; then
+            echo "::notice::OPENCB_TRIAGE_TOKEN is not configured - skipping automatic triage of $BUILD_ID"
+            exit 0
+          fi
+          response="$(curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $TRIAGE_TOKEN" -H "Content-Type: application/json" \
+            -d "$(jq -n --arg id "$BUILD_ID" '{targetBuildId: $id}')" \
+            "${{ inputs.dashboard-url }}/api/v1/triage/worker/sessions")"
+          echo "$response" | jq .
+          sessionId="$(echo "$response" | jq -r .session.id)"
+          {
+            echo "### Triage session #$sessionId"
+            echo "- Target: \`$BUILD_ID\`, base: \`$(echo "$response" | jq -r .session.baseBuildId)\`"
+            echo "- Cases: $(echo "$response" | jq -r .totalCases)"
+            echo "- ${{ inputs.dashboard-url }}/triage/sessions/$sessionId"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Other builds still running
+        if: steps.siblings.outputs.ready != 'true'
+        run: echo "::notice::Other scheduled builds are still running - the last one to finish requests the triage session"

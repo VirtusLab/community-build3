@@ -33,6 +33,22 @@ Use this skill after the regression is already confirmed and minimized. The goal
    - In `## Output`, include the decisive compile command and the relevant error excerpt, not unrelated warnings.
    - In `## Expectation`, state the expected successful behavior in one sentence.
 
+## Labels
+
+- Always `itype:bug` and `regression`; `stat:needs triage` unless a maintainer already triaged it.
+- `itype:crash` only when the compiler itself crashes (assertion, stack overflow, unhandled exception) - not for
+  regular errors or exceptions thrown by macros.
+- At most two existing `area:*` labels, e.g. `area:typer`, `area:inline`, `area:f-bounds`.
+
+## Examples
+
+Reports in this format: scala/scala3#26887, #26891, #26892, #26816. Long crash output goes into a collapsed
+`<details>` block under `## Output (click arrow to expand)`; multi-file reproducers get one block per file with a
+`// file.scala` header and the commands to run them.
+
+When used by the OpenCB triage worker, the worker assembles the body from this template itself (versions, bisect,
+code, output); the agent only provides the title, a short context paragraph, the expectation and labels.
+
 ## Style Rules
 
 - Preserve exact version strings, commit hashes, and error text.

@@ -3,6 +3,18 @@ set -e
 
 # Simple script to run projects locally based on the current projects config
 
+# Usage: scripts/run.sh [--build-config <buildConfig.json>] <projectName> [scalaVersion]
+# --build-config uses the given build plan instead of .github/workflows/buildConfig.json (implies SKIP_BUILD_SETUP=1)
+buildConfigOverride=""
+if [[ "${1:-}" == "--build-config" ]]; then
+  if [[ -z "${2:-}" || ! -f "$2" ]]; then
+    echo "--build-config requires an existing file"
+    exit 1
+  fi
+  buildConfigOverride="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+  shift 2
+fi
+
 if [ $# -lt 1 ]; then
   echo "Wrong number of script arguments, got $# expected at least 1 <projectName> <scalaVersion?>"
   exit 1
@@ -23,6 +35,11 @@ echo "projectName: $projectName"
 echo "scalaVersion: $scalaVersion"
 
 ConfigFile="${scriptDir}/../.github/workflows/buildConfig.json"
+if [[ -n "$buildConfigOverride" ]]; then
+  ConfigFile="$buildConfigOverride"
+  SKIP_BUILD_SETUP=1
+  echo "buildConfig: $ConfigFile"
+fi
 function config () { 
   path=".\"$projectName\"$@" 
   jq -c -r "$path" $ConfigFile 
